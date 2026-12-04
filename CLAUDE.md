@@ -96,6 +96,9 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-05:** fixed donation deep links (programme and appeal buttons now preselect their cause via
+  `causeId || slug`), added Health, Education, WASH and Community Services causes (presets copied from
+  "Where Most Needed", to be confirmed by the client), default amount follows the cause, form resets on a new donate link.
 - **2026-12-04:** pushed to GitHub for the first time and enabled Pages (repo made public). Fixed
   routing under the `/alkhidmat-khawateen/` subpath. Design QA at 1440/390: impact counters (PKR unit,
   1,902.4M, equal heights), program cards aligned, About CTA button contrast, cause-card overlays,

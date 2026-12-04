@@ -9,7 +9,9 @@ export default function DonateFlow() {
   const initialCause =
     donateCauses.find((c) => c.id === params.get("cause"))?.id ||
     donateCauses[0].id;
-  const initialAmount = Number(params.get("amount")) || donateCauses[0].presets[1];
+  const initialAmount =
+    Number(params.get("amount")) ||
+    donateCauses.find((c) => c.id === initialCause).presets[1];
   const initialFreq = params.get("freq") === "monthly" ? "monthly" : "one";
 
   const [step, setStep] = useState(1);

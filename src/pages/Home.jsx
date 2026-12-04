@@ -168,7 +168,7 @@ export default function Home() {
                     <span><b>{a.raised}%</b> funded</span>
                     <span>Goal: {a.goal}%</span>
                   </div>
-                  <Link to={`/donate?cause=${a.slug}`} className="btn btn--primary btn--block mt-16">
+                  <Link to={`/donate?cause=${a.causeId || a.slug}`} className="btn btn--primary btn--block mt-16">
                     Donate now
                   </Link>
                 </div>

@@ -1,9 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import DonateFlow from "../components/DonateFlow.jsx";
 import Reveal from "../components/Reveal.jsx";
 import { bankDetails } from "../data/content.js";
 
 export default function Donate() {
+  const { search } = useLocation();
   return (
     <>
       <section className="page-hero">
@@ -21,7 +22,7 @@ export default function Donate() {
 
       <section className="section">
         <div className="container">
-          <DonateFlow />
+          <DonateFlow key={search} />
         </div>
       </section>
 

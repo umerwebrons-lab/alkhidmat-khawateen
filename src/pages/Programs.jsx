@@ -54,7 +54,7 @@ export default function Programs() {
                   </div>
                 </div>
                 <Link
-                  to={`/donate?cause=${p.slug}`}
+                  to={`/donate?cause=${p.causeId || p.slug}`}
                   className="btn btn--ghost"
                   style={{ alignSelf: "flex-start", paddingLeft: 0, marginTop: 18 }}
                 >

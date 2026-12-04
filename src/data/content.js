@@ -86,6 +86,7 @@ export const reachStats = [
 export const programs = [
   {
     slug: "disaster-management",
+    causeId: "relief",
     title: "Disaster Management",
     icon: "/images/icons/disaster.svg",
     beneficiaries: "601,117",
@@ -130,6 +131,7 @@ export const programs = [
   },
   {
     slug: "orphan-care",
+    causeId: "orphan",
     title: "Orphan Care (Aghosh)",
     icon: "/images/icons/orphan.svg",
     beneficiaries: "21,856",
@@ -198,6 +200,7 @@ export const appeals = [
   },
   {
     slug: "aghosh",
+    causeId: "orphan",
     title: "Aghosh Homes",
     image: "/images/appeals/aghosh.png",
     text: "Support safe homes, schooling and care for orphaned and vulnerable girls who deserve a loving future.",
@@ -269,6 +272,30 @@ export const donateCauses = [
     name: "Palestine Emergency",
     blurb: "Emergency aid for our brothers and sisters in Palestine.",
     presets: [2000, 5000, 10000, 25000],
+  },
+  {
+    id: "health-services",
+    name: "Health Services",
+    blurb: "Mother-and-child clinics, mobile health units and maternal care.",
+    presets: [1000, 5000, 10000, 25000],
+  },
+  {
+    id: "education",
+    name: "Education",
+    blurb: "Community schools and need-based scholarships for girls.",
+    presets: [1000, 5000, 10000, 25000],
+  },
+  {
+    id: "wash",
+    name: "WASH Program",
+    blurb: "Clean water, sanitation and hygiene facilities.",
+    presets: [1000, 5000, 10000, 25000],
+  },
+  {
+    id: "community-services",
+    name: "Community Services",
+    blurb: "Legal aid, rights counselling and neighbourhood support.",
+    presets: [1000, 5000, 10000, 25000],
   },
 ];
 
@@ -426,7 +453,7 @@ export const navGroups = [
           { label: "All Appeals", to: "/appeals", desc: "Every campaign that needs you now" },
           ...appeals.map((a) => ({
             label: a.title,
-            to: `/donate?cause=${a.slug}`,
+            to: `/donate?cause=${a.causeId || a.slug}`,
             desc: a.text,
           })),
         ],
