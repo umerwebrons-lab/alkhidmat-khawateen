@@ -4,9 +4,12 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import "./styles/global.css";
 
+// VITE_BASE_PATH is set by the GitHub Pages workflow (e.g. "/alkhidmat-khawateen")
+// so routes resolve when the site is served from a project subpath.
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.VITE_BASE_PATH || "/"}>
       <App />
     </BrowserRouter>
   </React.StrictMode>

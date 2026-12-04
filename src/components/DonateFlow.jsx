@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { donateCauses, paymentMethods } from "../data/content.js";
 
 const steps = ["Cause & Amount", "Your Details", "Payment", "Done"];
@@ -269,8 +269,8 @@ export default function DonateFlow() {
                 {details.email || "your email"}.
               </p>
               <div className="flex-wrap-gap" style={{ justifyContent: "center", marginTop: 26 }}>
-                <a className="btn btn--outline" href="/">Back to home</a>
-                <a className="btn btn--primary" href="/programs">See your impact</a>
+                <Link className="btn btn--outline" to="/">Back to home</Link>
+                <Link className="btn btn--primary" to="/programs">See your impact</Link>
               </div>
             </div>
           )}
