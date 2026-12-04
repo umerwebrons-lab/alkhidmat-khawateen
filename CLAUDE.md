@@ -54,14 +54,19 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   appeals/news/gallery sets are still referenced by content.js.
 
 ## Git & deployment state (IMPORTANT)
-- Local `main` is **ahead of origin by 4–5 commits and NOT pushed** (the build sandbox had no GitHub
-  credentials; GitHub connector was unavailable). History: `a381f73` initial build → `1b5976f` rebrand
-  (#0060AE) → `6c561d3` premium typography overhaul → `20666ec` 3D/glass layer → `f199173` logo-only
-  header + mega menu + unified footer logo.
-- **Next step:** `git push origin main` from a machine with auth, then in GitHub enable
-  **Settings → Pages → Source: GitHub Actions**. `.github/workflows/deploy-pages.yml` is already
-  committed: it installs, builds, inlines, and publishes `dist` to Pages automatically.
-- Alternative instant hosting: Netlify Drop with `dist/index.html` (renamed `index.html`).
+- Live site: **https://umerwebrons-lab.github.io/alkhidmat-khawateen/** (GitHub Pages, source = GitHub Actions).
+  Every push to `main` redeploys via `.github/workflows/deploy-pages.yml`. The repo is public (needed for
+  Pages on the free plan). The original local history was squashed into the first pushed commit.
+- **Two builds:**
+  - Default (`npm run build` + `inline-images.mjs`): the single self-contained `dist/index.html` for
+    Netlify Drop / offline sharing. Unchanged.
+  - Pages (`SPLIT_ASSETS=1 VITE_BASE_PATH=/alkhidmat-khawateen npm run build` + `rebase-images.mjs`):
+    normal multi-file build so the page renders before images finish (the 6.4 MB single file took
+    ~80 s to appear on a slow connection). `rebase-images.mjs` prefixes `/images/...` refs with the
+    subpath and fails if any referenced file is missing.
+- Routing under the subpath: `BrowserRouter basename` reads `VITE_BASE_PATH`; the workflow copies
+  `index.html` to `404.html` so deep links (e.g. `/donate?cause=zakat`) load the app.
+- Use router `<Link>` for internal links, never a raw `href="/..."` (it would skip the subpath).
 
 ## Known gotchas (learned the hard way)
 - Full-page screenshots of unscrolled pages show blank bands: Reveal sections animate only after
@@ -79,7 +84,6 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   client, use GitHub Pages (workflow included) or Netlify Drop instead.
 
 ## Pending ideas / next milestones
-- Push to GitHub + enable Pages (see above) — the only blocking task.
 - Wire the Donate flow to a real payment gateway when the client provides one (currently a UI flow with
   bank-transfer/instructions states).
 - News/Events/Gallery are static sample data drawn from alkhidmatkhawateen.org; consider a CMS or
