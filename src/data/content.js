@@ -382,6 +382,7 @@ export const events = [
     title: "Vocational Graduation — Batch 14",
     date: "Upcoming",
     when: "April 20, 2026",
+    isoDate: "2026-04-20",
     location: "Lahore Community Center",
     image: "/images/gallery/g2.jpg",
     text: "Celebrating 180 women completing our flagship livelihood training and launching home enterprises.",
@@ -389,15 +390,15 @@ export const events = [
 ];
 
 export const gallery = [
-  { src: "/images/ref-gallery/g1.jpg", caption: "Flood relief" },
-  { src: "/images/ref-gallery/g2.jpg", caption: "Interest-free finance" },
+  { src: "/images/ref-gallery/g1.jpg", caption: "Gaza winter emergency" },
+  { src: "/images/ref-gallery/g2.jpg", caption: "Youth technology programme" },
   { src: "/images/ref-gallery/g3.jpg", caption: "Zakat distribution" },
-  { src: "/images/ref-gallery/g4.jpg", caption: "Field ration drive" },
-  { src: "/images/ref-gallery/g5.jpg", caption: "Rehabilitation" },
-  { src: "/images/ref-gallery/g6.jpg", caption: "Clean water" },
-  { src: "/images/ref-gallery/g7.jpg", caption: "Orphan care" },
-  { src: "/images/ref-gallery/g8.jpg", caption: "Community event" },
-  { src: "/images/appeals/ramadan.jpg", caption: "Ramadan ration" },
+  { src: "/images/ref-gallery/g4.jpg", caption: "Flood control room" },
+  { src: "/images/ref-gallery/g5.jpg", caption: "Relief cargo" },
+  { src: "/images/ref-gallery/g6.jpg", caption: "World Water Day" },
+  { src: "/images/ref-gallery/g7.jpg", caption: "Orphan sponsorship" },
+  { src: "/images/ref-gallery/g8.jpg", caption: "Plantation drive" },
+  { src: "/images/appeals/ramadan.jpg", caption: "Daily giving" },
 ];
 
 export const getInvolved = [
@@ -416,6 +417,13 @@ export const getInvolved = [
     text: "Donate by cheque or bank draft—call our helpline and a representative will collect it from your door.",
     cta: { label: "Cash Pickup", to: "/contact" },
   },
+];
+
+export const faqs = [
+  { q: "Can I pay online?", a: "Online payment is not connected yet. The donation form prepares a pledge summary you can email to us, or you can arrange doorstep collection." },
+  { q: "How do I give Zakat?", a: "Use the Zakat Calculator to work out what is due, then choose Zakat as the cause in the donation form." },
+  { q: "Can someone collect my donation?", a: "Yes. Call the helpline on 0800-77778 and a representative will collect a cheque or bank draft from your door." },
+  { q: "How do I volunteer?", a: "Fill in the form on the Volunteer page and send us the prepared email." },
 ];
 
 // ---------- Mega-menu navigation (desktop) ----------
@@ -493,7 +501,8 @@ export const navGroups = [
       {
         title: "Ways to give",
         links: [
-          { label: "Donate Now", to: "/donate", desc: "Secure one-time or monthly giving" },
+          { label: "Donate Now", to: "/donate", desc: "One-time or monthly giving" },
+          { label: "Zakat Calculator", to: "/zakat", desc: "Work out what is due" },
           { label: "Bank Transfer", to: "/donate", desc: "Direct deposit to partner banks" },
           { label: "Doorstep Collection", to: "/contact", desc: "We collect cheques from your door" },
         ],

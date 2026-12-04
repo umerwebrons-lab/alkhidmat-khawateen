@@ -108,6 +108,7 @@ export default function Navbar() {
           <button
             className="nav__burger"
             aria-label="Menu"
+            aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
           >
             {open ? (

@@ -27,13 +27,14 @@ export default function DonateCard() {
       <div className="donate-card__head">
         <span className="dot" />
         <div>
-          <h3>Donate in seconds</h3>
-          <div className="donate-card__sub">Secure · Zakat-eligible</div>
+          <h2 className="donate-card__title">Donate in seconds</h2>
+          <div className="donate-card__sub">Zakat-eligible</div>
         </div>
       </div>
 
-      <label className="label">Choose a cause</label>
+      <label className="label" htmlFor="quick-cause">Choose a cause</label>
       <select
+        id="quick-cause"
         className="field"
         value={causeId}
         onChange={(e) => {
@@ -73,6 +74,7 @@ export default function DonateCard() {
           className="field"
           inputMode="numeric"
           placeholder="Other amount"
+          aria-label="Custom amount in PKR"
           value={custom}
           onChange={(e) => setCustom(e.target.value.replace(/[^0-9]/g, ""))}
         />
@@ -80,12 +82,16 @@ export default function DonateCard() {
 
       <div className="freq">
         <button
+          type="button"
+          aria-pressed={freq === "one"}
           className={freq === "one" ? "is-active" : ""}
           onClick={() => setFreq("one")}
         >
           One-time
         </button>
         <button
+          type="button"
+          aria-pressed={freq === "monthly"}
           className={freq === "monthly" ? "is-active" : ""}
           onClick={() => setFreq("monthly")}
         >
@@ -93,7 +99,7 @@ export default function DonateCard() {
         </button>
       </div>
 
-      <button className="btn btn--primary btn--block btn--lg" onClick={go}>
+      <button className="btn btn--primary btn--block btn--lg" onClick={go} disabled={!effective}>
         Donate PKR {effective ? effective.toLocaleString() : "0"}
       </button>
       <p className="muted center" style={{ fontSize: "0.78rem", marginTop: 10 }}>

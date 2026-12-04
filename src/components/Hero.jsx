@@ -5,6 +5,7 @@ import DonateCard from "./DonateCard.jsx";
 
 export default function Hero() {
   const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   // Gentle pointer parallax on the backdrop (desktop only).
   const parallax = (e) => {
@@ -21,15 +22,24 @@ export default function Hero() {
     el.style.setProperty("--py", `${(y * 10).toFixed(1)}px`);
   };
 
+  // Rotation pauses while hovered or focused, and never starts for reduced-motion users.
   useEffect(() => {
-    const t = setInterval(() => setI((p) => (p + 1) % heroSlides.length), 6500);
-    return () => clearInterval(t);
-  }, []);
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setTimeout(() => setI((p) => (p + 1) % heroSlides.length), 6500);
+    return () => clearTimeout(t);
+  }, [i, paused]);
 
   const slide = heroSlides[i];
 
   return (
-    <section className="hero" onMouseMove={parallax}>
+    <section
+      className="hero"
+      onMouseMove={parallax}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
       <div className="hero__slides">
         {heroSlides.map((s, idx) => (
           <div
@@ -64,6 +74,7 @@ export default function Hero() {
                   className={`hero__dot ${idx === i ? "is-active" : ""}`}
                   onClick={() => setI(idx)}
                   aria-label={`Show slide ${idx + 1}`}
+                  aria-current={idx === i}
                 />
               ))}
             </div>

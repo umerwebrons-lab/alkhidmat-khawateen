@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Reveal from "../components/Reveal.jsx";
 import { site } from "../data/content.js";
+import Faq from "../components/Faq.jsx";
+import MailReady from "../components/MailReady.jsx";
+import SectionHeading from "../components/SectionHeading.jsx";
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
@@ -75,37 +78,27 @@ export default function Contact() {
 
             <Reveal delay={1} className="panel">
               {sent ? (
-                <div className="success">
-                  <div className="success__ring">
-                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </div>
-                  <h2 style={{ fontSize: "1.5rem" }}>Message sent!</h2>
-                  <p className="muted" style={{ marginTop: 8 }}>
-                    Thank you, {form.name.split(" ")[0] || "friend"}. We'll get back
-                    to you at {form.email || "your email"} shortly.
-                  </p>
-                  <button className="btn btn--primary mt-24" onClick={() => setSent(false)}>
-                    Send another
-                  </button>
-                </div>
+                <MailReady
+                  subject={`Website enquiry: ${form.subject}`}
+                  lines={[`Name: ${form.name}`, `Email: ${form.email}`, "", form.message]}
+                  onBack={() => setSent(false)}
+                />
               ) : (
                 <form onSubmit={submit}>
                   <h2 style={{ fontSize: "1.4rem", marginBottom: 18 }}>Send a message</h2>
                   <div className="form-grid form-grid--2">
                     <div>
-                      <label className="label">Name</label>
-                      <input className="field" required value={form.name} onChange={update("name")} />
+                      <label className="label" htmlFor="f-name">Name</label>
+                      <input id="f-name" className="field" required value={form.name} onChange={update("name")} />
                     </div>
                     <div>
-                      <label className="label">Email</label>
-                      <input className="field" type="email" required value={form.email} onChange={update("email")} />
+                      <label className="label" htmlFor="f-email">Email</label>
+                      <input id="f-email" className="field" type="email" required value={form.email} onChange={update("email")} />
                     </div>
                   </div>
                   <div style={{ marginTop: 16 }}>
-                    <label className="label">Subject</label>
-                    <select className="field" value={form.subject} onChange={update("subject")}>
+                    <label className="label" htmlFor="f-subject">Subject</label>
+                    <select id="f-subject" className="field" value={form.subject} onChange={update("subject")}>
                       <option>General enquiry</option>
                       <option>Donation & Zakat</option>
                       <option>Volunteering</option>
@@ -114,8 +107,8 @@ export default function Contact() {
                     </select>
                   </div>
                   <div style={{ marginTop: 16 }}>
-                    <label className="label">Message</label>
-                    <textarea
+                    <label className="label" htmlFor="f-message">Message</label>
+                    <textarea id="f-message"
                       className="field"
                       rows={5}
                       required
@@ -125,12 +118,19 @@ export default function Contact() {
                     />
                   </div>
                   <button className="btn btn--primary btn--block btn--lg mt-24" type="submit">
-                    Send message
+                    Prepare message
                   </button>
                 </form>
               )}
             </Reveal>
           </div>
+        </div>
+      </section>
+
+      <section className="section section--soft anchor" id="faqs">
+        <div className="container">
+          <SectionHeading eyebrow="FAQs" title="Common questions" />
+          <Faq />
         </div>
       </section>
     </>

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import DonateFlow from "../components/DonateFlow.jsx";
 import Reveal from "../components/Reveal.jsx";
+import CopyButton from "../components/CopyButton.jsx";
 import { bankDetails } from "../data/content.js";
 
 export default function Donate() {
@@ -14,8 +15,8 @@ export default function Donate() {
           </div>
           <h1>Make a Donation</h1>
           <p>
-            Every gift is Zakat-eligible and reaches the field directly. Give in
-            seconds using the secure form below.
+            Every gift is Zakat-eligible. Choose a cause and amount below, or arrange
+            doorstep collection.
           </p>
         </div>
       </section>
@@ -54,6 +55,14 @@ export default function Donate() {
                     <span className="n" style={{ fontSize: "0.95rem" }}>{b.iban}</span>
                   </div>
                 </div>
+                {/0{6}/.test(b.account) ? (
+                  <p className="notice mt-16">Account details are awaiting confirmation. Please call the helpline before transferring.</p>
+                ) : (
+                  <div className="flex-wrap-gap mt-16">
+                    <CopyButton label="Copy account no." text={b.account} />
+                    <CopyButton label="Copy IBAN" text={b.iban} />
+                  </div>
+                )}
               </Reveal>
             ))}
           </div>

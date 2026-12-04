@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { site, socials, navLinks } from "../data/content.js";
+import { site, socials } from "../data/content.js";
 
 const columns = [
   {
@@ -15,6 +15,7 @@ const columns = [
     title: "Get Involved",
     links: [
       { label: "Donate", to: "/donate" },
+      { label: "Zakat Calculator", to: "/zakat" },
       { label: "Volunteer", to: "/volunteer" },
       { label: "Latest News", to: "/news" },
       { label: "Contact", to: "/contact" },
@@ -24,9 +25,9 @@ const columns = [
     title: "About",
     links: [
       { label: "Who We Are", to: "/about" },
-      { label: "Our Impact", to: "/about" },
-      { label: "Transparency", to: "/about" },
-      { label: "FAQs", to: "/contact" },
+      { label: "Our Impact", to: "/about#impact" },
+      { label: "Transparency", to: "/about#values" },
+      { label: "FAQs", to: "/contact#faqs" },
     ],
   },
 ];
@@ -69,7 +70,7 @@ export default function Footer() {
 
           {columns.map((col) => (
             <div className="footer__col" key={col.title}>
-              <h4>{col.title}</h4>
+              <h2>{col.title}</h2>
               {col.links.map((l, i) => (
                 <Link key={i} to={l.to}>
                   {l.label}
@@ -82,7 +83,7 @@ export default function Footer() {
         <div className="footer__bottom">
           <span>© {new Date().getFullYear()} {site.fullName}. All rights reserved.</span>
           <span>
-            Helpline: <a href={site.phoneHref} style={{ color: "#fff" }}>{site.phone}</a> · {site.email}
+            Helpline: <a className="footer__link" href={site.phoneHref}>{site.phone}</a> · <a className="footer__link" href={`mailto:${site.email}`}>{site.email}</a>
           </span>
         </div>
       </div>

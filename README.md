@@ -18,7 +18,7 @@ npm run dev          # http://localhost:5173
 ```bash
 npm run build
 node scripts/inline-images.mjs   # inlines all images/fonts → dist/index.html (one file, ~6.4 MB)
-node scripts/ssr-check.mjs       # sanity: renders all 11 routes without errors
+node scripts/ssr-check.mjs       # sanity: renders all 12 routes without errors
 ```
 
 `dist/index.html` is fully self-contained — host it anywhere (Netlify Drop, GitHub Pages, S3, a USB stick).

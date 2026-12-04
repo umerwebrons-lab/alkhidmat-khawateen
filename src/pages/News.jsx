@@ -6,7 +6,11 @@ import { news } from "../data/content.js";
 export default function News() {
   const cats = ["All", ...Array.from(new Set(news.map((n) => n.category)))];
   const [cat, setCat] = useState("All");
-  const list = cat === "All" ? news : news.filter((n) => n.category === cat);
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const list = news.filter(
+    (n) => (cat === "All" || n.category === cat) && `${n.title} ${n.excerpt}`.toLowerCase().includes(q)
+  );
 
   return (
     <>
@@ -22,10 +26,21 @@ export default function News() {
 
       <section className="section">
         <div className="container">
+          <h2 className="sr-only">News stories</h2>
+          <input
+            type="search"
+            className="field news-search"
+            placeholder="Search news"
+            aria-label="Search news"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           <div className="flex-wrap-gap" style={{ justifyContent: "center", marginBottom: 34 }}>
             {cats.map((c) => (
               <button
                 key={c}
+                type="button"
+                aria-pressed={cat === c}
                 onClick={() => setCat(c)}
                 className={`btn ${cat === c ? "btn--primary" : "btn--outline"}`}
                 style={{ padding: "10px 22px" }}
@@ -35,11 +50,12 @@ export default function News() {
             ))}
           </div>
 
+          <p className="muted center" role="status">{list.length ? "" : "No news matches your search."}</p>
           <div className="news-grid">
             {list.map((n, i) => (
-              <Reveal key={i} delay={i % 3} className="news-card">
+              <Reveal key={n.title} delay={i % 3} className="news-card">
                 <div className="news-card__img">
-                  <img src={n.image} alt="" />
+                  <img src={n.image} alt="" loading="lazy" />
                 </div>
                 <div className="news-card__body">
                   <span className="tag">{n.category}</span>

@@ -1,22 +1,10 @@
-import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Reveal from "../components/Reveal.jsx";
 import Tilt from "../components/Tilt.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { programs } from "../data/content.js";
 
 export default function Programs() {
-  const { hash } = useLocation();
-
-  // Mega-menu links arrive as /programs#slug — glide to the card.
-  useEffect(() => {
-    if (!hash) return;
-    const t = setTimeout(() => {
-      document.querySelector(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 250);
-    return () => clearTimeout(t);
-  }, [hash]);
-
   return (
     <>
       <section className="page-hero">
@@ -34,6 +22,7 @@ export default function Programs() {
 
       <section className="section">
         <div className="container">
+          <h2 className="sr-only">All programmes</h2>
           <div className="card-grid">
             {programs.map((p, i) => (
               <Reveal key={p.slug} delay={i % 3}>

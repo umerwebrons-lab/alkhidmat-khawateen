@@ -73,7 +73,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section section--soft">
+      <section className="section section--soft anchor" id="impact">
         <div className="container">
           <SectionHeading eyebrow="Our Reach" title="Measured impact, real lives" />
           <div className="reach">
@@ -88,7 +88,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section anchor" id="values">
         <div className="container">
           <SectionHeading eyebrow="What Guides Us" title="Our values" />
           <div className="card-grid value-grid">

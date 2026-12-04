@@ -1,10 +1,30 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Reveal from "../components/Reveal.jsx";
 import { gallery } from "../data/content.js";
 
 export default function Gallery() {
-  const [active, setActive] = useState(null);
+  const [index, setIndex] = useState(null);
+  const dialog = useRef(null);
+  const opener = useRef(null);
+  const open = index !== null;
+  const active = open ? gallery[index] : null;
+  const step = useCallback((d) => setIndex((i) => (i + d + gallery.length) % gallery.length), []);
+
+  useEffect(() => {
+    if (!open) return;
+    dialog.current?.showModal();
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+      opener.current?.focus();
+    };
+  }, [open]);
+
+  const onKey = (e) => {
+    if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowLeft") step(-1);
+  };
 
   return (
     <>
@@ -26,14 +46,18 @@ export default function Gallery() {
           <div className="gallery-grid">
             {gallery.map((g, i) => (
               <Reveal
-                key={i}
+                key={g.src}
+                as="button"
+                type="button"
                 delay={i % 4}
                 className="gallery__item"
-                style={{ cursor: "pointer" }}
-                onClick={() => setActive(g)}
+                onClick={(e) => {
+                  opener.current = e.currentTarget;
+                  setIndex(i);
+                }}
               >
-                <img src={g.src} alt={g.caption} />
-                <div className="gallery__cap">{g.caption}</div>
+                <img src={g.src} alt={g.caption} loading="lazy" />
+                <span className="gallery__cap" aria-hidden="true">{g.caption}</span>
               </Reveal>
             ))}
           </div>
@@ -41,51 +65,22 @@ export default function Gallery() {
       </section>
 
       {active && (
-        <div
-          onClick={() => setActive(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(1,29,54,0.94)",
-            zIndex: 100,
-            display: "grid",
-            placeItems: "center",
-            padding: 24,
-            cursor: "zoom-out",
-          }}
+        <dialog
+          ref={dialog}
+          className="lightbox"
+          aria-label="Photo viewer"
+          onClose={() => setIndex(null)}
+          onKeyDown={onKey}
+          onClick={(e) => e.target === e.currentTarget && setIndex(null)}
         >
-          <button
-            onClick={() => setActive(null)}
-            aria-label="Close"
-            style={{
-              position: "absolute",
-              top: 20,
-              right: 24,
-              color: "#fff",
-              background: "rgba(255,255,255,0.15)",
-              border: "none",
-              width: 46,
-              height: 46,
-              borderRadius: "50%",
-              fontSize: "1.4rem",
-            }}
-          >
-            ×
-          </button>
-          <img
-            src={active.src}
-            alt={active.caption}
-            style={{
-              maxWidth: "92vw",
-              maxHeight: "84vh",
-              borderRadius: 18,
-              boxShadow: "0 30px 80px rgba(0,0,0,0.5)",
-            }}
-          />
-          <div style={{ position: "absolute", bottom: 28, color: "#fff", fontSize: "0.95rem" }}>
-            {active.caption}
+          <img src={active.src} alt={active.caption} />
+          <p aria-live="polite">{active.caption} · {index + 1} of {gallery.length}</p>
+          <div className="lightbox__bar">
+            <button type="button" onClick={() => step(-1)} aria-label="Previous photo">‹</button>
+            <button type="button" onClick={() => setIndex(null)} aria-label="Close" autoFocus>×</button>
+            <button type="button" onClick={() => step(1)} aria-label="Next photo">›</button>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

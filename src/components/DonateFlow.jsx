@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { donateCauses, paymentMethods } from "../data/content.js";
+import { donateCauses, paymentMethods, site } from "../data/content.js";
+import CopyButton from "./CopyButton.jsx";
+import { mailtoLink } from "../lib/contact.js";
 
-const steps = ["Cause & Amount", "Your Details", "Payment", "Done"];
+const steps = ["Cause & Amount", "Your Details", "Payment", "Summary"];
 
 export default function DonateFlow() {
   const [params] = useSearchParams();
@@ -31,7 +33,6 @@ export default function DonateFlow() {
     message: "",
   });
   const [payMethod, setPayMethod] = useState(paymentMethods[0].id);
-  const [processing, setProcessing] = useState(false);
 
   const effective = custom ? Number(custom) : amount;
   const freqLabel = freq === "monthly" ? "Monthly" : "One-time";
@@ -52,13 +53,16 @@ export default function DonateFlow() {
       ? !!payMethod
       : true;
 
-  const submit = () => {
-    setProcessing(true);
-    setTimeout(() => {
-      setProcessing(false);
-      setStep(4);
-    }, 1600);
-  };
+  const pledge = [
+    `Cause: ${cause.name}`,
+    `Amount: PKR ${effective.toLocaleString()} (${freqLabel})`,
+    `Preferred method: ${paymentMethods.find((m) => m.id === payMethod).label}`,
+    `Name: ${details.name}${details.anonymous ? " (please keep anonymous)" : ""}`,
+    `Email: ${details.email}`,
+    details.phone && `Phone: ${details.phone}`,
+    details.message && `Message: ${details.message}`,
+  ].filter(Boolean);
+  const subject = `Donation pledge: ${cause.name}`;
 
   return (
     <div className="donate-layout">
@@ -85,7 +89,7 @@ export default function DonateFlow() {
               </p>
 
               <label className="label">Cause</label>
-              <select className="field" value={causeId} onChange={(e) => setCause(e.target.value)}>
+              <select className="field" aria-label="Cause" value={causeId} onChange={(e) => setCause(e.target.value)}>
                 {donateCauses.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -99,6 +103,7 @@ export default function DonateFlow() {
                     key={a}
                     type="button"
                     className={`chip ${!custom && amount === a ? "is-active" : ""}`}
+                    aria-pressed={!custom && amount === a}
                     onClick={() => {
                       setAmount(a);
                       setCustom("");
@@ -119,6 +124,7 @@ export default function DonateFlow() {
                   className="field"
                   inputMode="numeric"
                   placeholder="Other amount"
+                  aria-label="Custom amount in PKR"
                   value={custom}
                   onChange={(e) => setCustom(e.target.value.replace(/[^0-9]/g, ""))}
                 />
@@ -139,10 +145,15 @@ export default function DonateFlow() {
                 </button>
               </div>
 
+              {causeId === "zakat" && (
+                <p className="muted" style={{ marginBottom: 14, fontSize: "0.9rem" }}>
+                  Not sure of the amount? <Link className="text-link" to="/zakat">Calculate your Zakat</Link>
+                </p>
+              )}
+
               <button
                 className="btn btn--primary btn--block btn--lg"
                 disabled={!canNext}
-                style={{ opacity: canNext ? 1 : 0.5 }}
                 onClick={() => setStep(2)}
               >
                 Continue
@@ -154,12 +165,14 @@ export default function DonateFlow() {
             <div>
               <h2 style={{ fontSize: "1.5rem", marginBottom: 6 }}>Your details</h2>
               <p className="muted" style={{ marginBottom: 22 }}>
-                We'll send your tax-deductible receipt here.
+                These go on your pledge summary so our team can reach you.
               </p>
               <div className="form-grid">
                 <div>
-                  <label className="label">Full name</label>
+                  <label className="label" htmlFor="d-name">Full name</label>
                   <input
+                    id="d-name"
+                    autoComplete="name"
                     className="field"
                     value={details.name}
                     onChange={(e) => setDetails({ ...details, name: e.target.value })}
@@ -167,8 +180,10 @@ export default function DonateFlow() {
                   />
                 </div>
                 <div>
-                  <label className="label">Email</label>
+                  <label className="label" htmlFor="d-email">Email</label>
                   <input
+                    id="d-email"
+                    autoComplete="email"
                     className="field"
                     type="email"
                     value={details.email}
@@ -177,8 +192,11 @@ export default function DonateFlow() {
                   />
                 </div>
                 <div>
-                  <label className="label">Phone (optional)</label>
+                  <label className="label" htmlFor="d-phone">Phone (optional)</label>
                   <input
+                    id="d-phone"
+                    type="tel"
+                    autoComplete="tel"
                     className="field"
                     value={details.phone}
                     onChange={(e) => setDetails({ ...details, phone: e.target.value })}
@@ -186,8 +204,9 @@ export default function DonateFlow() {
                   />
                 </div>
                 <div>
-                  <label className="label">Message (optional)</label>
+                  <label className="label" htmlFor="d-message">Message (optional)</label>
                   <input
+                    id="d-message"
                     className="field"
                     value={details.message}
                     onChange={(e) => setDetails({ ...details, message: e.target.value })}
@@ -224,55 +243,49 @@ export default function DonateFlow() {
             <div>
               <h2 style={{ fontSize: "1.5rem", marginBottom: 6 }}>Payment method</h2>
               <p className="muted" style={{ marginBottom: 22 }}>
-                Choose how you'd like to pay. This is a demo — no real charge is made.
+                Tell us how you would like to pay. Online payment is not connected yet, so nothing is charged.
               </p>
+              <fieldset className="pay-list">
+                <legend className="sr-only">Preferred payment method</legend>
               {paymentMethods.map((m) => (
-                <div
-                  key={m.id}
-                  className={`pay-opt ${payMethod === m.id ? "is-active" : ""}`}
-                  onClick={() => setPayMethod(m.id)}
-                >
-                  <span className="radio" />
-                  <div>
+                <label key={m.id} className={`pay-opt ${payMethod === m.id ? "is-active" : ""}`}>
+                  <input type="radio" name="pay" className="sr-only" checked={payMethod === m.id} onChange={() => setPayMethod(m.id)} />
+                  <span className="radio" aria-hidden="true" />
+                  <span>
                     <b>{m.label}</b>
                     <span>{m.note}</span>
-                  </div>
-                </div>
+                  </span>
+                </label>
               ))}
+              </fieldset>
 
               <div className="flex-wrap-gap" style={{ marginTop: 24 }}>
                 <button className="btn btn--ghost" onClick={() => setStep(2)}>
                   ← Back
                 </button>
-                <button
-                  className="btn btn--primary btn--lg"
-                  disabled={processing}
-                  onClick={submit}
-                >
-                  {processing
-                    ? "Processing…"
-                    : `Pay PKR ${effective.toLocaleString()} ${freq === "monthly" ? "/mo" : ""}`}
+                <button className="btn btn--primary btn--lg" onClick={() => setStep(4)}>
+                  Review pledge
                 </button>
               </div>
             </div>
           )}
 
           {step === 4 && (
-            <div className="success">
-              <div className="success__ring">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </div>
-              <h2 style={{ fontSize: "1.7rem" }}>Thank you, {details.anonymous ? "friend" : details.name.split(" ")[0] || "friend"}!</h2>
-              <p className="muted" style={{ marginTop: 10 }}>
-                Your {freqLabel.toLowerCase()} gift of <b>PKR {effective.toLocaleString()}</b> to{" "}
-                <b>{cause.name}</b> will help change lives. A receipt is on its way to{" "}
-                {details.email || "your email"}.
+            <div>
+              <h2 style={{ fontSize: "1.5rem" }}>Your pledge is ready, {details.name.trim().split(" ")[0] || "friend"}</h2>
+              <p className="muted" style={{ marginTop: 8 }}>
+                <b>Nothing has been charged or sent yet.</b> Email this summary to us, or call {site.phone} to arrange your gift.
               </p>
-              <div className="flex-wrap-gap" style={{ justifyContent: "center", marginTop: 26 }}>
-                <Link className="btn btn--outline" to="/">Back to home</Link>
-                <Link className="btn btn--primary" to="/programs">See your impact</Link>
+              <ul className="pledge__list">
+                {pledge.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <div className="flex-wrap-gap pledge__actions">
+                <a className="btn btn--primary" href={mailtoLink(subject, pledge)}>Email my pledge</a>
+                <CopyButton className="btn btn--outline" label="Copy summary" text={[subject, ...pledge].join("\n")} />
+                <button type="button" className="btn btn--outline" onClick={() => window.print()}>Print</button>
+                <button type="button" className="btn btn--ghost" onClick={() => setStep(1)}>Edit</button>
               </div>
             </div>
           )}
@@ -280,7 +293,7 @@ export default function DonateFlow() {
       </div>
 
       <aside className="summary-card">
-        <h4>Donation summary</h4>
+        <h2 className="summary-card__title">Donation summary</h2>
         <div className="row">
           <span>Cause</span>
           <b>{cause.name}</b>
@@ -296,9 +309,7 @@ export default function DonateFlow() {
             {freq === "monthly" ? "/mo" : ""}
           </span>
         </div>
-        <p style={{ marginTop: 18, fontSize: "0.82rem", color: "#9fc0de" }}>
-          Zakat-eligible · 92% of funds reach the field · Secure encrypted payment.
-        </p>
+        <p className="summary-card__note">Zakat-eligible · No payment is taken on this site yet.</p>
       </aside>
     </div>
   );

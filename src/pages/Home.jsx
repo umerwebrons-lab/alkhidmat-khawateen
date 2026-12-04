@@ -35,7 +35,7 @@ export default function Home() {
                   onClick={() => replay(i)}
                   role="button"
                   tabIndex={0}
-                  aria-label={`${s.label} — click to replay the counter`}
+                  title="Replay counter"
                   onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && replay(i)}
                 >
                   <span className="stat__refresh" aria-hidden="true">
@@ -128,6 +128,9 @@ export default function Home() {
             title="Give in the way that moves you"
             text="From obligatory Zakat to voluntary Sadaqah and interest-free loans — choose the path of giving that fits you."
           />
+          <p className="center zakat-cta">
+            <Link className="btn btn--outline" to="/zakat">Calculate your Zakat →</Link>
+          </p>
           <div className="cause-grid">
             {featuredCauses.map((c, i) => (
               <Reveal key={c.slug} delay={i} className="cause">
@@ -166,7 +169,7 @@ export default function Home() {
                   </div>
                   <div className="appeal__nums">
                     <span><b>{a.raised}%</b> funded</span>
-                    <span>Goal: {a.goal}%</span>
+                    <span>{a.goal - a.raised}% to go</span>
                   </div>
                   <Link to={`/donate?cause=${a.causeId || a.slug}`} className="btn btn--primary btn--block mt-16">
                     Donate now
@@ -214,7 +217,7 @@ export default function Home() {
             {news.slice(0, 3).map((n, i) => (
               <Reveal key={i} delay={i} className="news-card">
                 <div className="news-card__img">
-                  <img src={n.image} alt="" />
+                  <img src={n.image} alt="" loading="lazy" />
                 </div>
                 <div className="news-card__body">
                   <span className="tag">{n.category}</span>

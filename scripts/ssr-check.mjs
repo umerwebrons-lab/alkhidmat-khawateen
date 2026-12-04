@@ -12,7 +12,7 @@ try {
   const { MemoryRouter } = await vite.ssrLoadModule("react-router-dom");
   const pages = [
     "Home", "About", "Programs", "Appeals", "Events",
-    "Gallery", "Volunteer", "News", "Contact", "Donate", "NotFound",
+    "Gallery", "Volunteer", "News", "Contact", "Donate", "Zakat", "NotFound",
   ];
   for (const p of pages) {
     const mod = await vite.ssrLoadModule(`/src/pages/${p}.jsx`);

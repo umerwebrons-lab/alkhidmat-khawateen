@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Reveal from "../components/Reveal.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
+import MailReady from "../components/MailReady.jsx";
 
 const benefits = [
   { title: "Learn new skills", text: "From first aid to field coordination, volunteering builds capabilities that last a lifetime." },
@@ -90,7 +91,7 @@ export default function Volunteer() {
                 left
                 eyebrow="Join Us"
                 title="Register your interest"
-                text="Tell us a little about yourself and our volunteer coordinator will reach out within 48 hours."
+                text="Tell us a little about yourself, then send us the prepared email to register."
               />
               <ul className="info-list" style={{ marginTop: 24 }}>
                 <li>
@@ -112,45 +113,35 @@ export default function Volunteer() {
 
             <Reveal className="panel">
               {sent ? (
-                <div className="success">
-                  <div className="success__ring">
-                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </div>
-                  <h2 style={{ fontSize: "1.5rem" }}>You're on the team!</h2>
-                  <p className="muted" style={{ marginTop: 8 }}>
-                    Thank you, {form.name.split(" ")[0] || "friend"}. We've received
-                    your application and will be in touch soon.
-                  </p>
-                  <Link to="/" className="btn btn--primary mt-24">
-                    Back to home
-                  </Link>
-                </div>
+                <MailReady
+                  subject={`Volunteer application: ${form.interest}`}
+                  lines={[`Name: ${form.name}`, `Phone: ${form.phone}`, `Email: ${form.email}`, `City: ${form.city}`, `Interest: ${form.interest}`, "", form.message]}
+                  onBack={() => setSent(false)}
+                />
               ) : (
                 <form onSubmit={submit}>
                   <h2 style={{ fontSize: "1.4rem", marginBottom: 18 }}>Volunteer form</h2>
                   <div className="form-grid form-grid--2">
                     <div>
-                      <label className="label">Full name</label>
-                      <input className="field" required value={form.name} onChange={update("name")} />
+                      <label className="label" htmlFor="f-full-name">Full name</label>
+                      <input id="f-full-name" className="field" required value={form.name} onChange={update("name")} />
                     </div>
                     <div>
-                      <label className="label">Phone</label>
-                      <input className="field" required value={form.phone} onChange={update("phone")} />
+                      <label className="label" htmlFor="f-phone">Phone</label>
+                      <input id="f-phone" className="field" required value={form.phone} onChange={update("phone")} />
                     </div>
                     <div>
-                      <label className="label">Email</label>
-                      <input className="field" type="email" required value={form.email} onChange={update("email")} />
+                      <label className="label" htmlFor="f-email">Email</label>
+                      <input id="f-email" className="field" type="email" required value={form.email} onChange={update("email")} />
                     </div>
                     <div>
-                      <label className="label">City</label>
-                      <input className="field" value={form.city} onChange={update("city")} />
+                      <label className="label" htmlFor="f-city">City</label>
+                      <input id="f-city" className="field" value={form.city} onChange={update("city")} />
                     </div>
                   </div>
                   <div style={{ marginTop: 16 }}>
-                    <label className="label">Area of interest</label>
-                    <select className="field" value={form.interest} onChange={update("interest")}>
+                    <label className="label" htmlFor="f-area-of-interest">Area of interest</label>
+                    <select id="f-area-of-interest" className="field" value={form.interest} onChange={update("interest")}>
                       {roles.map((r) => (
                         <option key={r} value={r}>
                           {r.replace(/^\s/, "")}
@@ -159,8 +150,8 @@ export default function Volunteer() {
                     </select>
                   </div>
                   <div style={{ marginTop: 16 }}>
-                    <label className="label">Message (optional)</label>
-                    <textarea
+                    <label className="label" htmlFor="f-message">Message (optional)</label>
+                    <textarea id="f-message"
                       className="field"
                       rows={4}
                       value={form.message}
@@ -169,7 +160,7 @@ export default function Volunteer() {
                     />
                   </div>
                   <button className="btn btn--primary btn--block btn--lg mt-24" type="submit">
-                    Submit application
+                    Prepare application
                   </button>
                 </form>
               )}

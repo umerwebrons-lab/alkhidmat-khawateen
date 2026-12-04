@@ -19,6 +19,11 @@ export default function CountUp({
       ([entry]) => {
         if (entry.isIntersecting && !started.current) {
           started.current = true;
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            setDisplay(value);
+            io.disconnect();
+            return;
+          }
           const start = performance.now();
           const tick = (now) => {
             const p = Math.min((now - start) / duration, 1);

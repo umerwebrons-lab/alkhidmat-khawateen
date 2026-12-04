@@ -12,7 +12,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
 - `npm run build` → `node scripts/inline-images.mjs` → produces **`dist/index.html`**: one fully
   self-contained file (~6.4 MB) with every image and font inlined as data URIs
   (vite-plugin-singlefile, assetsInlineLimit 1e8). Deployable anywhere as a single file.
-- `node scripts/ssr-check.mjs` — renders all 11 routes server-side; must print "ALL PAGES RENDERED WITHOUT ERROR".
+- `node scripts/ssr-check.mjs` — renders all 12 routes server-side; must print "ALL PAGES RENDERED WITHOUT ERROR".
 - After every build ALWAYS run the inliner and verify: leftover `/images` refs = 0, no 404s, ssr-check passes.
 
 ## Architecture
@@ -22,7 +22,12 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   `socials` (the `short` keys F/I/L/Y/T/W map to the footer's `socialIcons` SVG path map).
 - `src/components/`: `Hero` (slide rotation + pointer parallax + DonateCard), `Navbar`
   (hover mega-menu panels + grouped mobile drawer), `Footer`, `Tilt` (3D tilt + glare wrapper),
-  `Reveal` (IntersectionObserver fade-up), `CountUp` (replayable counters), `DonateCard`, `SectionHeading`.
+  `Reveal` (IntersectionObserver fade-up), `CountUp` (replayable counters), `DonateCard`, `SectionHeading`,
+  `MailReady` (form hand-off to the visitor's email app), `CopyButton`, `Faq`, `BackToTop`.
+- `src/lib/contact.js` builds mailto links. There is no backend: forms and pledges must never claim
+  that something was sent or charged.
+- Page titles and hash scrolling (`/about#impact`, `/contact#faqs`) live in `App.jsx`.
+- `/zakat` is a client-side calculator; metal prices are entered by the visitor, never hardcoded.
 - `src/pages/`: Home, About, Programs (supports deep links `/programs#slug` — cards have ids and
   `scroll-margin-top`), Appeals, Events, Gallery, News, Donate (4-step flow), Volunteer, Contact, NotFound.
 - `/donate?cause=<slug>&amount=<n>&freq=one|monthly` is the canonical deep link into the donation flow.
@@ -96,6 +101,10 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-05 (audit):** added Zakat Calculator, pledge summary (email / copy / print) replacing the
+  fake payment success, mailto hand-off for contact and volunteer forms, gallery lightbox, news search,
+  FAQs, back-to-top, per-page titles. Fixed form labels, keyboard access, heading order, reduced motion,
+  gallery captions, dated events moving to "Past" automatically, placeholder bank detail warnings.
 - **2026-12-05:** fixed donation deep links (programme and appeal buttons now preselect their cause via
   `causeId || slug`), added Health, Education, WASH and Community Services causes (presets copied from
   "Where Most Needed", to be confirmed by the client), default amount follows the cause, form resets on a new donate link.
@@ -111,8 +120,13 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
   credentials before it can take real payments.
 - **Bank details are placeholders:** `bankDetails` in content.js has `0000-…` account numbers and
   IBANs. Replace with the real Askari Bank and UBL details.
-- **Stale event:** "Vocational Graduation — Batch 14" is marked Upcoming on April 20, 2026 (already
-  past). Needs a new date or moving to past.
+- **Events:** give dated events an `isoDate` so they move to "Past" automatically. Confirm that
+  "Vocational Graduation — Batch 14" (April 20, 2026) took place.
+- **Imagery:** hero and gallery use alkhidmat.org (Alkhidmat Foundation) campaign posters, including a
+  QR code and unrelated campaigns. Needs the client's own photos or permission.
+- **Appeal progress** (19 / 63 / 81 %) needs confirmed figures from the client.
+- **Dependencies:** npm audit reports react-router (high) and vite/esbuild (moderate) advisories;
+  fixes need major upgrades.
 - **News / Events / Gallery** are static samples from alkhidmatkhawateen.org; decide whether the client
   sends updates or a CMS/JSON feed is needed.
 - **Urdu version:** needs translations; plan an `ur` locale toggle (RTL).

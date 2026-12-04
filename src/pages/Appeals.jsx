@@ -39,7 +39,7 @@ export default function Appeals() {
                     <span>
                       <b>{a.raised}%</b> funded
                     </span>
-                    <span>Goal: {a.goal}%</span>
+                    <span>{a.goal - a.raised}% to go</span>
                   </div>
                   <Link to={`/donate?cause=${a.causeId || a.slug}`} className="btn btn--primary btn--block mt-16">
                     Donate to this appeal

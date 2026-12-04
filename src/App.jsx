@@ -13,21 +13,42 @@ import News from "./pages/News.jsx";
 import Contact from "./pages/Contact.jsx";
 import Donate from "./pages/Donate.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import Zakat from "./pages/Zakat.jsx";
+import BackToTop from "./components/BackToTop.jsx";
+
+const homeTitle = "Alkhidmat Khawateen — Empowering Women, Uplifting Communities";
+const titles = {
+  "/": homeTitle, "/about": "About", "/programs": "Programs", "/appeals": "Appeals",
+  "/events": "Events", "/gallery": "Gallery", "/volunteer": "Volunteer", "/news": "News",
+  "/contact": "Contact", "/donate": "Donate", "/zakat": "Zakat Calculator",
+};
 
 function ScrollToTop() {
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
+  useEffect(() => {
+    const title = titles[pathname.replace(/(.)\/$/, "$1")] || "Page not found";
+    document.title = title === homeTitle ? title : `${title} — Alkhidmat Khawateen`;
+  }, [pathname]);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [pathname, search]);
+    if (!hash) return;
+    // wait for the new page to render before gliding to the anchor
+    const t = setTimeout(
+      () => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      250
+    );
+    return () => clearTimeout(t);
+  }, [pathname, search, hash]);
   return null;
 }
 
 export default function App() {
   return (
     <>
+      <a className="skip-link" href="#main">Skip to content</a>
       <Navbar />
       <ScrollToTop />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -39,10 +60,12 @@ export default function App() {
           <Route path="/news" element={<News />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/donate" element={<Donate />} />
+          <Route path="/zakat" element={<Zakat />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
+      <BackToTop />
     </>
   );
 }
