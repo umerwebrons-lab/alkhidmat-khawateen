@@ -1,0 +1,87 @@
+# CLAUDE.md — Alkhidmat Khawateen website
+
+Handoff notes so any session (or agent) can continue this project without re-discovering it.
+Client demo site for **Alkhidmat Khawateen Trust Pakistan** (women-led NGO, content from
+alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
+`https://github.com/umerwebrons-lab/alkhidmat-khawateen` (public).
+
+## Stack & commands
+- **Vite + React** (react-router-dom, BrowserRouter). NOT Next.js. NO Tailwind — all styling is
+  hand-crafted CSS in `src/styles/global.css` (this is a client requirement; don't introduce utility frameworks).
+- `npm install` → `npm run dev` (port 5173)
+- `npm run build` → `node scripts/inline-images.mjs` → produces **`dist/index.html`**: one fully
+  self-contained file (~6.4 MB) with every image and font inlined as data URIs
+  (vite-plugin-singlefile, assetsInlineLimit 1e8). Deployable anywhere as a single file.
+- `node scripts/ssr-check.mjs` — renders all 11 routes server-side; must print "ALL PAGES RENDERED WITHOUT ERROR".
+- After every build ALWAYS run the inliner and verify: leftover `/images` refs = 0, no 404s, ssr-check passes.
+
+## Architecture
+- `src/data/content.js` — ALL copy and data: `navGroups` (mega menu), `heroSlides`
+  (note the `title` + `accent` split: the accent line renders italic serif), `programs`,
+  `featuredCauses`, `appeals`, `news`, `gallery`, `reachStats`, `impactStrip`, `getInvolved`,
+  `socials` (the `short` keys F/I/L/Y/T/W map to the footer's `socialIcons` SVG path map).
+- `src/components/`: `Hero` (slide rotation + pointer parallax + DonateCard), `Navbar`
+  (hover mega-menu panels + grouped mobile drawer), `Footer`, `Tilt` (3D tilt + glare wrapper),
+  `Reveal` (IntersectionObserver fade-up), `CountUp` (replayable counters), `DonateCard`, `SectionHeading`.
+- `src/pages/`: Home, About, Programs (supports deep links `/programs#slug` — cards have ids and
+  `scroll-margin-top`), Appeals, Events, Gallery, News, Donate (4-step flow), Volunteer, Contact, NotFound.
+- `/donate?cause=<slug>&amount=<n>&freq=one|monthly` is the canonical deep link into the donation flow.
+
+## Design system (client-approved — do not drift)
+- Brand blue **#0060AE** scale in `:root` as `--brand-900 … --brand-50` (global.css). Deep navy
+  background `--bg-deep: #011d36`, ink `#0b1a2b`, gold accent `--gold-500: #d6a23c` used sparingly
+  (eyebrow ticks, glow orbs). No green anywhere.
+- Typography is **self-hosted** in `src/assets/fonts/`: Satoshi variable (display + body, weight 300–900)
+  and Instrument Serif (regular + italic, used for the hero's second line `<em>`). Registered via
+  `@font-face` at the top of global.css; inlined at build. Do NOT add Google Fonts <link> tags.
+- Signature elements: eyebrow chips with gradient tick, hero bottom `clip-path: ellipse(...)` curve,
+  frosted-glass impact stat cards (backdrop blur + drifting glow orbs from `.section--deep::before`),
+  3D tilt cards with `translateZ` depth layers on icon/title, mega menu (`.nav__mega`),
+  serif italic hero accents.
+- All motion respects `prefers-reduced-motion` (guards near the end of global.css).
+
+## Media provenance (which image goes where)
+- `public/images/logo.png` — the client's official logo (Urdu + English lockup). `logo-mark.png` is a square crop.
+- `public/images/icons/*.svg` — hand-drawn stroke icons used by program cards (keep these; do not
+  revert to `ref-programs/*` which are multicolor org logos — deprecated).
+- `public/images/photos/*` — clean photos scraped from alkhidmat.org's home slider (buildings, clinic,
+  water) — safe for feature sections.
+- `public/images/featured/cause-*.jpg` — trimmed/flattened crops used by "Give in the way that moves you".
+- `public/images/impact/*.svg` — blue circular glyph icons (self-contained). Used in "Our Reach".
+- `public/images/ref-hero/*` — alkhidmat.org campaign posters with baked-in text (Gaza Winter etc.) —
+  only suitable as dimmed hero/backdrop slides.
+- `public/images/{hero,programs,appeals,events,news,gallery}/*` — legacy alkhidmatkhawateen.org assets;
+  appeals/news/gallery sets are still referenced by content.js.
+
+## Git & deployment state (IMPORTANT)
+- Local `main` is **ahead of origin by 4–5 commits and NOT pushed** (the build sandbox had no GitHub
+  credentials; GitHub connector was unavailable). History: `a381f73` initial build → `1b5976f` rebrand
+  (#0060AE) → `6c561d3` premium typography overhaul → `20666ec` 3D/glass layer → `f199173` logo-only
+  header + mega menu + unified footer logo.
+- **Next step:** `git push origin main` from a machine with auth, then in GitHub enable
+  **Settings → Pages → Source: GitHub Actions**. `.github/workflows/deploy-pages.yml` is already
+  committed: it installs, builds, inlines, and publishes `dist` to Pages automatically.
+- Alternative instant hosting: Netlify Drop with `dist/index.html` (renamed `index.html`).
+
+## Known gotchas (learned the hard way)
+- Full-page screenshots of unscrolled pages show blank bands: Reveal sections animate only after
+  scrolling into view (IntersectionObserver). Scroll through the page before capturing. Not a bug.
+- Playwright horizontal-overflow checks flag `.hero__slide` — intentional (oversized for parallax/zoom). False positive.
+- CSS font URLs are relative to `src/styles/` → must be `../assets/fonts/...`.
+- The hero carousel rotates every 6.5s; slides need a long transform transition for the Ken-Burns feel.
+- `index.html` loads no external fonts/CDNs — everything must stay inline-able.
+
+## Approaches that failed — do not retry
+- Netlify anonymous API deploy → 401. litterbox.catbox.moe → "Invalid uploader". 0x0.st → timeout.
+- Pinggy/SSH tunnels → outbound port 22 blocked. localtunnel → unstable (Bad Gateway for viewers).
+- Cloudflare quick tunnels: URL is random and **changes if the tunnel restarts**; a persistent 530/1033
+  means the registration is dead and only a restart (new URL) fixes it. If you need a stable URL for a
+  client, use GitHub Pages (workflow included) or Netlify Drop instead.
+
+## Pending ideas / next milestones
+- Push to GitHub + enable Pages (see above) — the only blocking task.
+- Wire the Donate flow to a real payment gateway when the client provides one (currently a UI flow with
+  bank-transfer/instructions states).
+- News/Events/Gallery are static sample data drawn from alkhidmatkhawateen.org; consider a CMS or
+  JSON feed if the client wants to update them.
+- Optional: per-page OG/meta images; Urdu (ur) locale toggle (logo already carries Urdu name).

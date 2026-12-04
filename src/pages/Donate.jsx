@@ -1,0 +1,68 @@
+import { Link } from "react-router-dom";
+import DonateFlow from "../components/DonateFlow.jsx";
+import Reveal from "../components/Reveal.jsx";
+import { bankDetails } from "../data/content.js";
+
+export default function Donate() {
+  return (
+    <>
+      <section className="page-hero">
+        <div className="container page-hero__inner">
+          <div className="breadcrumb">
+            <Link to="/">Home</Link> / <span>Donate</span>
+          </div>
+          <h1>Make a Donation</h1>
+          <p>
+            Every gift is Zakat-eligible and reaches the field directly. Give in
+            seconds using the secure form below.
+          </p>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <DonateFlow />
+        </div>
+      </section>
+
+      <section className="section section--soft">
+        <div className="container">
+          <Reveal className="section-head">
+            <span className="eyebrow">Other Ways to Give</span>
+            <h2 style={{ marginTop: 16, fontSize: "clamp(1.8rem,3.6vw,2.6rem)" }}>
+              Bank transfer & doorstep collection
+            </h2>
+            <p>
+              Prefer to give directly? Deposit into any of our accounts or call
+              the helpline for doorstep collection.
+            </p>
+          </Reveal>
+
+          <div className="card-grid" style={{ marginTop: 36 }}>
+            {bankDetails.map((b, i) => (
+              <Reveal key={i} delay={i} className="card">
+                <h3>{b.bank}</h3>
+                <p style={{ marginTop: 8 }}>{b.title}</p>
+                <div className="card__meta" style={{ borderTop: "1px dashed var(--line)", marginTop: 16 }}>
+                  <div>
+                    <span className="l">Account No.</span>
+                    <span className="n" style={{ fontSize: "0.95rem" }}>{b.account}</span>
+                  </div>
+                  <div>
+                    <span className="l">IBAN</span>
+                    <span className="n" style={{ fontSize: "0.95rem" }}>{b.iban}</span>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <p className="muted center mt-32" style={{ fontSize: "0.9rem" }}>
+            For cheque or bank-draft pickup, call <b>0800-77778</b> and our
+            representative will collect it from your door.
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}
