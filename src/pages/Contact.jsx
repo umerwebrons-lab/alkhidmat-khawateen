@@ -26,8 +26,8 @@ export default function Contact() {
           </div>
           <h1>Contact Us</h1>
           <p>
-            Need to know more about us, our projects, bank accounts or phone
-            numbers? We're here to help.
+            Questions about our programmes, a donation or volunteering? Write to
+            us or call the helpline.
           </p>
         </div>
       </section>

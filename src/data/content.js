@@ -192,7 +192,7 @@ export const appeals = [
     slug: "winter",
     title: "Winter Appeal",
     image: "/images/appeals/winter.jpg",
-    text: "Help underprivileged families across Pakistan stay warm this winter with blankets, heaters and warm clothing.",
+    text: "Blankets, heaters and warm clothing for families who would otherwise face the Pakistani winter without them.",
     raised: 19,
     goal: 100,
   },
@@ -208,7 +208,7 @@ export const appeals = [
     slug: "palestine",
     title: "Palestine Emergency",
     image: "/images/appeals/palestine.jpeg",
-    text: "The Palestinian people have endured immense hardship for too long. Stand with them through our emergency appeal.",
+    text: "Palestinian families are living through a humanitarian emergency. Our appeal gets your help to them.",
     raised: 81,
     goal: 100,
   },
@@ -376,12 +376,12 @@ export const gallery = [
 export const getInvolved = [
   {
     title: "Become a Volunteer",
-    text: "Make a difference guided by compassion. Discover the transformative power of volunteerism and change lives.",
+    text: "Give a few hours a month at a relief drive, a clinic camp or behind a desk. Every pair of hands counts.",
     cta: { label: "Join Us", to: "/volunteer" },
   },
   {
     title: "Bank Transfer",
-    text: "Deposit or transfer directly into our accounts at any of our partner banks. Select your preferred bank.",
+    text: "Transfer straight into our Askari Bank or UBL account. Account numbers and IBANs are on the Donate page.",
     cta: { label: "View Bank List", to: "/donate" },
   },
   {

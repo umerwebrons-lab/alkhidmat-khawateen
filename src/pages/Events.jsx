@@ -12,8 +12,8 @@ export default function Events() {
           </div>
           <h1>Events</h1>
           <p>
-            You are invited to witness hope in action. Join our donors and
-            well-wishers at these gatherings.
+            Openings, drives and graduations. Come and meet the women and
+            families your support reaches.
           </p>
         </div>
       </section>

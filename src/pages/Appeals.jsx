@@ -13,8 +13,8 @@ export default function Appeals() {
           </div>
           <h1>Urgent Appeals</h1>
           <p>
-            Support the suffering and the vulnerable by contributing your share to
-            these urgent, time-critical needs.
+            Campaigns where a gift made today reaches women and children this
+            week.
           </p>
         </div>
       </section>

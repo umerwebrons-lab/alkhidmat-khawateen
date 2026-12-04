@@ -46,8 +46,8 @@ export default function Volunteer() {
           </div>
           <h1>Become a Volunteer</h1>
           <p>
-            Are you looking for an opportunity to make a difference? Discover the
-            transformative power of volunteerism and change lives.
+            Relief drives, clinic camps, training centres and fundraising. Tell
+            us what you can give and we will find the right place for you.
           </p>
         </div>
       </section>
