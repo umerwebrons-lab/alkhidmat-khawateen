@@ -83,9 +83,36 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   means the registration is dead and only a restart (new URL) fixes it. If you need a stable URL for a
   client, use GitHub Pages (workflow included) or Netlify Drop instead.
 
-## Pending ideas / next milestones
-- Wire the Donate flow to a real payment gateway when the client provides one (currently a UI flow with
-  bank-transfer/instructions states).
-- News/Events/Gallery are static sample data drawn from alkhidmatkhawateen.org; consider a CMS or
-  JSON feed if the client wants to update them.
-- Optional: per-page OG/meta images; Urdu (ur) locale toggle (logo already carries Urdu name).
+## Resume locally (VS Code)
+```bash
+git clone https://github.com/umerwebrons-lab/alkhidmat-khawateen.git
+cd alkhidmat-khawateen
+npm ci
+npm run dev            # http://localhost:5173 (served at /, no subpath needed locally)
+```
+Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts/ssr-check.mjs`
+(0 leftover `/images` refs, "ALL PAGES RENDERED WITHOUT ERROR"), then check the changed pages at
+1440 and 390 widths. Pushing to `main` deploys to the live site within ~1 minute; watch the
+"Deploy to GitHub Pages" run in the Actions tab.
+
+## Work log
+- **2026-12-04:** pushed to GitHub for the first time and enabled Pages (repo made public). Fixed
+  routing under the `/alkhidmat-khawateen/` subpath. Design QA at 1440/390: impact counters (PKR unit,
+  1,902.4M, equal heights), program cards aligned, About CTA button contrast, cause-card overlays,
+  appeal image crop (4:3), past events show "See photos", 4-up values/benefits grids, gallery
+  duplicate removed + captions on touch, focus rings on navy. Copy polish on 8 generic lines (no
+  facts changed). Pages switched to the split-asset build (~1 s load instead of ~80 s).
+
+## Open items (need input from Umer / the client)
+- **Payment gateway:** Donate flow is UI only (bank / JazzCash / EasyPaisa states). Needs gateway
+  credentials before it can take real payments.
+- **Bank details are placeholders:** `bankDetails` in content.js has `0000-…` account numbers and
+  IBANs. Replace with the real Askari Bank and UBL details.
+- **Stale event:** "Vocational Graduation — Batch 14" is marked Upcoming on April 20, 2026 (already
+  past). Needs a new date or moving to past.
+- **News / Events / Gallery** are static samples from alkhidmatkhawateen.org; decide whether the client
+  sends updates or a CMS/JSON feed is needed.
+- **Urdu version:** needs translations; plan an `ur` locale toggle (RTL).
+- **Custom domain:** optional; if added, set it in Settings → Pages. The workflow reads the base path
+  from `configure-pages`, so routing adapts automatically.
+- Optional: per-page OG/meta images.
