@@ -370,7 +370,7 @@ export const gallery = [
   { src: "/images/ref-gallery/g6.jpg", caption: "Clean water" },
   { src: "/images/ref-gallery/g7.jpg", caption: "Orphan care" },
   { src: "/images/ref-gallery/g8.jpg", caption: "Community event" },
-  { src: "/images/ref-gallery/g3.jpg", caption: "Ramadan ration" },
+  { src: "/images/appeals/ramadan.jpg", caption: "Ramadan ration" },
 ];
 
 export const getInvolved = [

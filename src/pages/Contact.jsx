@@ -67,7 +67,7 @@ export default function Contact() {
                   <span className="ic">🤝</span>
                   <div>
                     <b>Volunteer</b>
-                    <span>Register at /volunteer or call the helpline</span>
+                    <span><Link to="/volunteer" style={{ color: "var(--brand-700)", fontWeight: 600 }}>Sign up online</Link> or call the helpline</span>
                   </div>
                 </li>
               </ul>

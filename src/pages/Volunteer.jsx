@@ -16,7 +16,7 @@ const roles = [
   "Community Fundraiser",
   "Digital & Media Support",
   "Medical / Health Camp Helper",
-  " logistics & Coordination",
+  "Logistics & Coordination",
 ];
 
 export default function Volunteer() {
@@ -58,7 +58,7 @@ export default function Volunteer() {
             eyebrow="Why Volunteer"
             title="Give your time, gain a purpose"
           />
-          <div className="card-grid">
+          <div className="card-grid value-grid">
             {benefits.map((b, i) => (
               <Reveal key={i} delay={i} className="card">
                 <h3>{b.title}</h3>

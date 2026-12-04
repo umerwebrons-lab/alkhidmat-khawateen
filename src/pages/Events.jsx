@@ -31,12 +31,18 @@ export default function Events() {
                 <p>{e.text}</p>
                 <div className="event__loc">📍 {e.location}</div>
                 <div className="flex-wrap-gap mt-16">
-                  <Link to="/contact" className="btn btn--outline">
-                    RSVP
-                  </Link>
-                  {e.date === "Upcoming" && (
-                    <Link to="/donate" className="btn btn--primary">
-                      Support
+                  {e.date === "Upcoming" ? (
+                    <>
+                      <Link to="/contact" className="btn btn--outline">
+                        RSVP
+                      </Link>
+                      <Link to="/donate" className="btn btn--primary">
+                        Support
+                      </Link>
+                    </>
+                  ) : (
+                    <Link to="/gallery" className="btn btn--outline">
+                      See photos
                     </Link>
                   )}
                 </div>

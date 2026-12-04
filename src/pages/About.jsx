@@ -91,7 +91,7 @@ export default function About() {
       <section className="section">
         <div className="container">
           <SectionHeading eyebrow="What Guides Us" title="Our values" />
-          <div className="card-grid">
+          <div className="card-grid value-grid">
             {values.map((v, i) => (
               <Reveal key={i} delay={i} className="value">
                 <h3>{v.title}</h3>
@@ -127,11 +127,7 @@ export default function About() {
               <Link to="/donate" className="btn btn--light btn--lg">
                 Donate now
               </Link>
-              <Link
-                to="/programs"
-                className="btn btn--outline btn--lg"
-                style={{ borderColor: "rgba(255,255,255,0.4)", color: "#fff" }}
-              >
+              <Link to="/programs" className="btn btn--outline-light btn--lg">
                 See our programmes
               </Link>
             </div>

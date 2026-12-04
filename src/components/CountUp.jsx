@@ -39,12 +39,15 @@ export default function CountUp({
 
   const formatted =
     decimals > 0
-      ? display.toFixed(decimals)
+      ? display.toLocaleString("en-US", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        })
       : Math.round(display).toLocaleString();
 
   return (
     <span ref={ref}>
-      {prefix}
+      {prefix && <span className="countup__prefix">{prefix.trim()}</span>}
       {formatted}
       {suffix}
     </span>
