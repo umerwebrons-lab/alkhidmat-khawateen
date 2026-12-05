@@ -1,13 +1,17 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import DonateFlow from "../components/DonateFlow.jsx";
 import CauseGrid from "../components/CauseGrid.jsx";
 import CopyButton from "../components/CopyButton.jsx";
 import Reveal from "../components/Reveal.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
-import { bankDetails } from "../data/content.js";
+import { bankDetails, bankNtn, site } from "../data/content.js";
+
+const cities = [...new Set(bankDetails.map((b) => b.city))];
 
 export default function Donate() {
   const { search } = useLocation();
+  const [city, setCity] = useState(cities[0]);
   const selected = new URLSearchParams(search).get("cause");
 
   const form = (
@@ -58,36 +62,49 @@ export default function Donate() {
             </p>
           </Reveal>
 
-          <div className="card-grid" style={{ marginTop: 36 }}>
-            {bankDetails.map((b, i) => (
-              <Reveal key={i} delay={i} className="card">
-                <h3>{b.bank}</h3>
-                <p style={{ marginTop: 8 }}>{b.title}</p>
-                <div className="card__meta" style={{ borderTop: "1px dashed var(--line)", marginTop: 16 }}>
-                  <div>
-                    <span className="l">Account No.</span>
-                    <span className="n" style={{ fontSize: "0.95rem" }}>{b.account}</span>
-                  </div>
-                  <div>
-                    <span className="l">IBAN</span>
-                    <span className="n" style={{ fontSize: "0.95rem" }}>{b.iban}</span>
-                  </div>
+          <div className="bank-tabs" role="tablist" aria-label="Accounts by city">
+            {cities.map((c) => (
+              <button
+                key={c}
+                type="button"
+                role="tab"
+                aria-selected={city === c}
+                className={`bank-tab ${city === c ? "is-active" : ""}`}
+                onClick={() => setCity(c)}
+              >
+                {c}
+                <span className="bank-tab__n">{bankDetails.filter((b) => b.city === c).length}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="bank-grid" role="tabpanel" aria-label={`${city} accounts`}>
+            {bankDetails.filter((b) => b.city === city).map((b) => (
+              <article key={b.iban} className="bank-card">
+                <header>
+                  <h3>{b.bank}</h3>
+                  <span className="bank-card__city">{b.city}</span>
+                </header>
+                <dl>
+                  <div><dt>Account title</dt><dd>{b.title}</dd></div>
+                  <div><dt>Account no.</dt><dd className="mono">{b.account}</dd></div>
+                  <div><dt>IBAN</dt><dd className="mono">{b.iban.replace(/(.{4})/g, "$1 ").trim()}</dd></div>
+                  <div><dt>Branch</dt><dd>{b.branch}</dd></div>
+                  <div><dt>SWIFT</dt><dd className="mono">{b.swift}</dd></div>
+                  {b.contact && <div><dt>Contact</dt><dd>{b.contact}</dd></div>}
+                </dl>
+                <div className="flex-wrap-gap bank-card__copy">
+                  <CopyButton label="Copy account no." text={b.account} />
+                  <CopyButton label="Copy IBAN" text={b.iban} />
                 </div>
-                {/0{6}/.test(b.account) ? (
-                  <p className="notice mt-16">Account details are awaiting confirmation. Please call the helpline before transferring.</p>
-                ) : (
-                  <div className="flex-wrap-gap mt-16">
-                    <CopyButton label="Copy account no." text={b.account} />
-                    <CopyButton label="Copy IBAN" text={b.iban} />
-                  </div>
-                )}
-              </Reveal>
+              </article>
             ))}
           </div>
 
           <p className="muted center mt-32" style={{ fontSize: "0.9rem" }}>
-            For cheque or bank-draft pickup, call <b>0800-77778</b> and our
-            representative will collect it from your door.
+            NTN {bankNtn}. After transferring, share the receipt with us at <b>{site.phone}</b> or{" "}
+            <a className="text-link" href={`mailto:${site.email}`}>{site.email}</a> so we can confirm your gift.
+            For cheque or bank-draft pickup, call the helpline and our representative will collect it from your door.
           </p>
         </div>
       </section>

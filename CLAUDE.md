@@ -123,6 +123,9 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-06 (bank accounts):** real accounts on /donate, grouped by city tabs (account title, number, IBAN in
+  groups of four, branch, SWIFT, contact, copy buttons), NTN and a "share your receipt" line. IBAN checksum test
+  added to `npm test`. Family Support labelled as one-off. Zakat guidance approved by Umer as written.
 - **2026-12-06 (pricing + Zakat):** donation amounts aligned with the client's live prices (Winter pack 8,000;
   Aghosh 20,000 / Family Support 5,500; Education 3,000–8,000; Microfinance 12,000 / 75,000; WASH 120,000–2.5M;
   Health 3,000–100,000; Community 10,000–2.5M; Sadaqah goat 20,000); named gift options on /donate and "Ways to give"
@@ -169,13 +172,11 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 ## Open items (need input from Umer / the client)
 - **Payment gateway:** Donate flow is UI only (bank / JazzCash / EasyPaisa states). Needs gateway
   credentials before it can take real payments.
-- **Bank details are placeholders:** `bankDetails` in content.js has `0000-…` account numbers and
-  IBANs. The client's causes-to-donate page (read 2026-12-05) lists real accounts (Meezan, MCB, MCB Islamic,
-  Soneri, NBP in Karachi, plus Islamabad, Lahore, Faisalabad and Peshawar branches; NTN 4336457-8), not the Askari
-  Bank / UBL ones assumed here. Copy them in only after the client confirms.
+- **Bank details:** the 9 real accounts (5 Karachi, 1 each in Islamabad, Lahore, Faisalabad, Peshawar; NTN
+  4336457-8) were copied from the client's causes-to-donate page and confirmed by Umer on 2026-12-06; he is
+  cross-checking them. `npm test` validates every IBAN (mod-97) against its account number; never edit one without it.
 - **Prices to confirm:** Disaster Management, Palestine and Zakat have no fixed packages on the client's site
-  (suggested amounts used). Family Support (5,500) gives no period. Masjid rehabilitation and the filtration
-  plant are listed at 2,500,000.
+  (suggested amounts used). Family Support (5,500) is a one-off gift (confirmed 2026-12-06).
 - **Events:** give dated events an `isoDate` so they move to "Past" automatically. Confirm that
   "Vocational Graduation — Batch 14" (April 20, 2026) took place.
 - **Client's live site may be compromised:** its home page held hidden links to gambling domains

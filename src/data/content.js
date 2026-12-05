@@ -258,7 +258,7 @@ export const donateCauses = [
     name: "Orphan Care (Aghosh)",
     blurb: "Safe homes, schooling and care for orphaned girls.",
     options: [
-      { amount: 5500, label: "Family Support: an orphan cared for in their own home" },
+      { amount: 5500, label: "Family Support: a one-off gift for an orphan cared for in their own home" },
       { amount: 20000, label: "At Aghosh: one month of care for a child" },
       { amount: 60000, label: "At Aghosh: three months of care for a child" },
       { amount: 240000, label: "At Aghosh: a full year for a child" },
@@ -382,9 +382,20 @@ export const paymentMethods = [
   { id: "easypaisa", label: "EasyPaisa", note: "Mobile account" },
 ];
 
+// Copied verbatim from alkhidmatkhawateen.org/causes-to-donate (read 2026-12-05), confirmed by the client
+// 2026-12-06. Account titles are kept exactly as listed there (they differ slightly between banks).
+// `npm test` checks every IBAN (mod-97) and that it contains its account number.
+export const bankNtn = "4336457-8";
 export const bankDetails = [
-  { bank: "Askari Bank Limited", title: "Alkhidmat Khawateen Trust Pakistan", account: "0000-0000-000000-0", iban: "PK00 ASCM 0000000000000000" },
-  { bank: "United Bank Limited", title: "Alkhidmat Khawateen Trust Pakistan", account: "0000-0000-000000-0", iban: "PK00 UNIL 0000000000000000" },
+  { city: "Karachi", bank: "Meezan Bank", title: "Al Khidmat Khawateen Trust Pakistan", account: "10270107921348", iban: "PK23MEZN0010270107921348", branch: "Block-J, North Nazimabad (1027), Karachi", swift: "MEZNPKKA" },
+  { city: "Karachi", bank: "MCB Bank", title: "Al Khidmat Trust Khawateen Pakistan", account: "0133701010013602", iban: "PK74MUCB0133701010013602", branch: "Allama Iqbal Road (1337), Karachi", swift: "MUCBPKKA" },
+  { city: "Karachi", bank: "MCB Islamic Bank", title: "Al Khidmat Khawateen Trust Pakistan", account: "0011000189710001", iban: "PK71MCIB0011000189710001", branch: "Shahrah-e-Faisal (001), Karachi", swift: "MCIBPKKI" },
+  { city: "Karachi", bank: "Soneri Bank", title: "Al Khidmat Khawateen Trust Pakistan", account: "20010483795", iban: "PK70SONE0007020010483795", branch: "Zaibunnisa Street (0070), Karachi", swift: "SONEPKKA" },
+  { city: "Karachi", bank: "National Bank of Pakistan", title: "Al Khidmat Khawateen Trust Pakistan", account: "3002768889", iban: "PK22NBPA2288003002768889", branch: "NBP Aitemaad, Gulistan-e-Johar (2288), Karachi", swift: "NBPAPKKA" },
+  { city: "Islamabad", bank: "Meezan Bank", title: "Alkhidmat Khawateen Trust", account: "03330113607508", iban: "PK25MEZN0003330113607508", branch: "D12 Markaz Branch (0333), Islamabad", swift: "MEZNPKKA", contact: "0333-5132205 · 0335-3480032" },
+  { city: "Lahore", bank: "MCB Bank", title: "Alkhidmat Trust Khawateen Pakistan", account: "0138801010016193", iban: "PK56MUCB0138801010016193", branch: "Z Block, Phase-3, DHA (1388), Lahore", swift: "MUCBPKKA", contact: "042 3592 4021-22 · WhatsApp 0317-8403770" },
+  { city: "Faisalabad", bank: "MCB Islamic Bank", title: "Alkhidmat Khawateen Trust Pakistan", account: "0011000189710002", iban: "PK44MCIB0011000189710002", branch: "Shahrah-e-Faisal (001)", swift: "MCIBPKKI", contact: "041-8542926 · 0321-8655536" },
+  { city: "Peshawar", bank: "MCB Bank", title: "Alkhidmat Khawateen Trust Pakistan", account: "0144801010007770", iban: "PK60MUCB0144801010007770", branch: "Phase-5, Hayatabad (1448), Peshawar", swift: "MUCBPKKA", contact: "091-3096086 · 0336-5957693" },
 ];
 
 export const values = [
@@ -487,7 +498,7 @@ export const getInvolved = [
   {
     title: "Bank Transfer",
     image: "/images/work/microfinance/g1.jpg",
-    text: "Transfer straight into our Askari Bank or UBL account. Account numbers and IBANs are on the Donate page.",
+    text: "Transfer straight into our Meezan, MCB, MCB Islamic, Soneri or NBP accounts in five cities. Account numbers and IBANs are on the Donate page.",
     cta: { label: "View Bank List", to: "/donate" },
   },
   {

@@ -7,7 +7,7 @@
     "dev": "vite --host",
     "build": "vite build",
     "build:hostinger": "node scripts/build-hostinger.mjs",
-    "test": "node scripts/test-zakat.mjs",
+    "test": "node scripts/test-zakat.mjs && node scripts/test-banks.mjs",
     "preview": "vite preview --host"
   },
   "dependencies": {
