@@ -6,8 +6,8 @@ import DonateCard from "./DonateCard.jsx";
 const count = heroSlides.length;
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Full-width hero: donate box on the left, campaign slider (artwork never cropped
-// or covered) on the right, over a blurred copy of the current banner.
+// Full-width hero: donate box on the right, campaign slider (artwork never cropped
+// or covered) on the left, over a blurred copy of the current banner.
 export default function Hero() {
   const [i, setI] = useState(0);
   const [hover, setHover] = useState(false);
@@ -46,10 +46,6 @@ export default function Hero() {
       <h1 className="sr-only">Alkhidmat Khawateen Trust Pakistan</h1>
       <div key={heroSlides[i].image} className="hero__bg" style={{ backgroundImage: `url(${heroSlides[i].image})` }} aria-hidden="true" />
       <div className="hero__grid">
-      <div className="hero__donate">
-        <DonateCard />
-      </div>
-
       <div
         className="slider"
         aria-roledescription="carousel"
@@ -102,6 +98,9 @@ export default function Hero() {
         </div>
       </div>
 
+      <div className="hero__donate">
+        <DonateCard />
+      </div>
       </div>
     </section>
   );

@@ -48,7 +48,18 @@ function ScrollToTop() {
 export default function App() {
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          const main = document.getElementById("main");
+          main.setAttribute("tabindex", "-1");
+          main.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <Navbar />
       <ScrollToTop />
       <main id="main" tabIndex={-1}>

@@ -22,13 +22,14 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   `socials` (the `short` keys F/I/L/Y/T/W map to the footer's `socialIcons` SVG path map).
 - `src/data/programPages.js` — detail content for the 7 programmes at `/programs/:slug`
   (`ProgramDetail.jsx`), paraphrased from alkhidmatkhawateen.org.
-- `src/components/`: `Hero` (donate box left, campaign slider right), `ProgramExplorer`
+- `src/components/`: `Hero` (campaign slider left, donate box right), `ProgramExplorer`
   (home picker), `PhotoGrid` (tiles + lightbox), `CauseGrid` (filterable cards on /donate), `Navbar`
   (hover mega-menu panels + grouped mobile drawer), `Footer`, `Tilt` (3D tilt + glare wrapper),
   `Reveal` (IntersectionObserver fade-up), `CountUp` (replayable counters), `DonateCard`, `SectionHeading`,
   `MailReady` (form hand-off to the visitor's email app), `CopyButton`, `Faq`, `BackToTop`.
 - `src/lib/contact.js` builds mailto links. There is no backend: forms and pledges must never claim
   that something was sent or charged.
+- Opened from disk (`file:`), `main.jsx` switches to HashRouter so the single-file build works offline.
 - Page titles and hash scrolling (`/about#impact`, `/contact#faqs`) live in `App.jsx`.
 - `/zakat` is a client-side calculator; metal prices are entered by the visitor, never hardcoded.
 - `src/pages/`: Home, About, Programs ("Our Work"), ProgramDetail, Appeals, Events, Gallery, News, Donate (4-step flow), Volunteer, Contact, NotFound.
@@ -45,7 +46,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   `@font-face` at the top of global.css; inlined at build. Do NOT add Google Fonts <link> tags.
 - Signature elements: eyebrow chips with gradient tick, frosted-glass impact stat cards (backdrop blur + drifting glow orbs from `.section--deep::before`),
   3D tilt cards with `translateZ` depth layers on icon/title, mega menu (`.nav__mega`).
-- Hero (client request): full width, no overlaid headline text, donate box on the left, banner artwork
+- Hero (client request): full width, no overlaid headline text, donate box on the right, banner artwork
   never cropped or covered. Inner pages have a photo banner (`.page-hero__photo`).
 - All motion respects `prefers-reduced-motion` (guards near the end of global.css).
 
@@ -106,6 +107,7 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-05:** donate box moved to the right of the hero; all H1 titles capitalized via CSS.
 - **2026-12-05 (redesign):** client banner slider; full-width hero with donate box on the left; monthly
   giving removed; 7 programme pages and "Our Work" menu; picture cards for all causes on /donate;
   home programme picker, photo reach tiles, photo wall; photo banners on inner pages.
