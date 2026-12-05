@@ -36,51 +36,32 @@ export const navLinks = [
   { href: "/contact", label: "Contact" },
 ];
 
+// Campaign artwork for the home slider, in the order supplied (slide-1 to slide-6).
+// The wording is part of each image, so the alt text repeats it.
 export const heroSlides = [
-  {
-    image: "/images/ref-hero/floods.jpg",
-    eyebrow: "Emergency Relief",
-    title: "When disaster strikes,",
-    accent: "we are already there",
-    text: "Floods, earthquakes and inflation hit women and children hardest. Our volunteers mobilise within hours to deliver food, shelter and cash assistance.",
-    cta: { label: "Send Emergency Aid", to: "/donate?cause=relief" },
-    secondary: { label: "Our Work", to: "/programs" },
-  },
-  {
-    image: "/images/ref-hero/akim.jpg",
-    eyebrow: "Islamic Microfinance",
-    title: "Finance a future —",
-    accent: "interest-free.",
-    text: "Through Mawakhat, we extend Qarz-e-Hasna to women entrepreneurs, freeing families from usury and building lasting independence.",
-    cta: { label: "Fund a Loan", to: "/donate?cause=microfinance" },
-    secondary: { label: "Programs", to: "/programs" },
-  },
-  {
-    image: "/images/ref-hero/zakat.jpg",
-    eyebrow: "Give Zakat",
-    title: "Your Zakat is",
-    accent: "someone's lifeline.",
-    text: "Purify your wealth and lift a family out of poverty. Your Zakat is distributed in full, to those who qualify, with complete transparency.",
-    cta: { label: "Pay Your Zakat", to: "/donate?cause=zakat" },
-    secondary: { label: "Ways to Give", to: "/donate" },
-  },
+  { image: "/images/slider/slide-1.jpg", alt: "Gaza Winter Emergency 2026", to: "/donate?cause=palestine" },
+  { image: "/images/slider/slide-2.jpg", alt: "Winter Appeal: PKR 8,000 per package. Donate now", to: "/donate?cause=winter&amount=8000" },
+  { image: "/images/slider/slide-3.jpg", alt: "Support Gaza: let kindness reach the devastated families in Gaza", to: "/donate?cause=palestine" },
+  { image: "/images/slider/slide-4.jpg", alt: "Your 2.5% can be 100% for someone. Give Zakat, support a family", to: "/donate?cause=zakat" },
+  { image: "/images/slider/slide-5.jpg", alt: "Support an orphan in Aghosh Homes: PKR 20,000 per month or PKR 240,000 per year per student", to: "/donate?cause=orphan&amount=20000" },
+  { image: "/images/slider/slide-6.jpg", alt: "Famine in Thar once again: affected families are waiting for attention", to: "/donate?cause=relief" },
 ];
 
 export const impactStrip = [
   { value: 1.4, suffix: "M+", label: "People served" },
-  { value: 1902.4, prefix: "PKR ", suffix: "M", label: "Aid delivered (2023–25)" },
+  { value: 1955.3, prefix: "PKR ", suffix: "M", label: "Total expenditure (2023–25)" },
   { value: 25, suffix: "+", label: "Years of service" },
   { value: 7, label: "Core programmes" },
 ];
 
 // "By the numbers" band — figures from the organisation's reporting.
 export const reachStats = [
-  { icon: "/images/impact/lives.svg", value: "1.4M+", label: "Women & children served" },
-  { icon: "/images/impact/food.svg", value: "15,000+", label: "Ramadhan ration packs" },
-  { icon: "/images/impact/water.svg", value: "4.9M+", label: "Clean-water beneficiaries" },
-  { icon: "/images/impact/orphans.svg", value: "21,856", label: "Orphans under care" },
-  { icon: "/images/impact/loan.svg", value: "68,770", label: "Interest-free loans" },
-  { icon: "/images/impact/schools.svg", value: "7,895", label: "Girls educated" },
+  { icon: "/images/impact/lives.svg", value: "1.4M+", label: "People served", photo: "/images/work/community-services/g4.jpg", to: "/programs" },
+  { icon: "/images/impact/hospitals.svg", value: "153,981", label: "Health beneficiaries", photo: "/images/work/health-services/camps.jpg", to: "/programs/health-services" },
+  { icon: "/images/impact/water.svg", value: "21,201", label: "Clean-water beneficiaries", photo: "/images/work/wash/g2.jpg", to: "/programs/wash" },
+  { icon: "/images/impact/schools.svg", value: "6,031", label: "Education beneficiaries", photo: "/images/work/education/g4.jpg", to: "/programs/education" },
+  { icon: "/images/impact/loan.svg", value: "1,442", label: "Microfinance beneficiaries", photo: "/images/work/microfinance/g3.jpg", to: "/programs/microfinance" },
+  { icon: "/images/impact/orphans.svg", value: "856", label: "Orphan care beneficiaries", photo: "/images/work/orphan-care/g4.jpg", to: "/programs/orphan-care" },
 ];
 
 export const programs = [
@@ -89,8 +70,9 @@ export const programs = [
     causeId: "relief",
     title: "Disaster Management",
     icon: "/images/icons/disaster.svg",
-    beneficiaries: "601,117",
-    spend: "PKR 4,043 M",
+    beneficiaries: "14,179",
+    spend: "PKR 560.93 M+",
+    photo: "/images/work/disaster-management/relief.jpg",
     summary:
       "Rapid relief and rehabilitation when floods, earthquakes and climate shocks displace vulnerable families.",
     description:
@@ -100,8 +82,9 @@ export const programs = [
     slug: "health-services",
     title: "Health Services",
     icon: "/images/icons/health.svg",
-    beneficiaries: "9.97M",
-    spend: "PKR 100.36 M+",
+    beneficiaries: "153,981",
+    spend: "PKR 129.93 M+",
+    photo: "/images/work/health-services/camps.jpg",
     summary:
       "Mother-and-child clinics, mobile health units and maternal care for families who cannot afford private treatment.",
     description:
@@ -111,8 +94,9 @@ export const programs = [
     slug: "education",
     title: "Education",
     icon: "/images/icons/education.svg",
-    beneficiaries: "7,895",
-    spend: "PKR 99.70 M+",
+    beneficiaries: "6,031",
+    spend: "PKR 114.89 M+",
+    photo: "/images/work/education/g2.jpg",
     summary:
       "Community schools and need-based scholarships so every girl can learn, grow and lead.",
     description:
@@ -122,8 +106,9 @@ export const programs = [
     slug: "wash",
     title: "WASH Program",
     icon: "/images/icons/wash.svg",
-    beneficiaries: "4.91M",
-    spend: "PKR 50.61 M+",
+    beneficiaries: "21,201",
+    spend: "PKR 63.82 M+",
+    photo: "/images/work/wash/handpump.jpg",
     summary:
       "Clean water, sanitation and hygiene facilities that keep communities healthy.",
     description:
@@ -134,8 +119,9 @@ export const programs = [
     causeId: "orphan",
     title: "Orphan Care (Aghosh)",
     icon: "/images/icons/orphan.svg",
-    beneficiaries: "21,856",
-    spend: "PKR 661.11 M+",
+    beneficiaries: "856",
+    spend: "PKR 685.14 M+",
+    photo: "/images/work/orphan-care/g4.jpg",
     summary:
       "Safe homes, schooling and emotional care for orphaned and vulnerable girls.",
     description:
@@ -145,8 +131,9 @@ export const programs = [
     slug: "microfinance",
     title: "Islamic Microfinance (Mawakhat)",
     icon: "/images/icons/microfinance.svg",
-    beneficiaries: "68,770",
-    spend: "PKR 5.33 M+",
+    beneficiaries: "1,442",
+    spend: "PKR 12.51 M+",
+    photo: "/images/work/microfinance/loan.jpg",
     summary:
       "Interest-free loans that turn hard work into a sustainable livelihood.",
     description:
@@ -156,8 +143,9 @@ export const programs = [
     slug: "community-services",
     title: "Community Services",
     icon: "/images/icons/community.svg",
-    beneficiaries: "3.01M",
-    spend: "PKR 370.80 M+",
+    beneficiaries: "304,443",
+    spend: "PKR 388.12 M+",
+    photo: "/images/work/community-services/ramadan.jpg",
     summary:
       "Legal aid, rights counselling and neighbourhood support that hold families together.",
     description:
@@ -169,14 +157,14 @@ export const featuredCauses = [
   {
     slug: "zakat",
     title: "Give Zakat",
-    image: "/images/featured/cause-zakat.jpg",
+    image: "/images/work/community-services/g4.jpg",
     text: "Purify your wealth and lift a family out of poverty. Your Zakat is distributed to those who qualify, in full.",
     to: "/donate?cause=zakat",
   },
   {
     slug: "sadaqah",
     title: "Give Sadaqah",
-    image: "/images/featured/cause-sadaqah.jpg",
+    image: "/images/work/wash/pump.jpg",
     text: "\"Who is it that will lend to Allah a goodly loan so He may multiply it?\" — a voluntary gift that never diminishes.",
     to: "/donate?cause=sadaqah",
   },
@@ -202,7 +190,7 @@ export const appeals = [
     slug: "aghosh",
     causeId: "orphan",
     title: "Aghosh Homes",
-    image: "/images/appeals/aghosh.png",
+    image: "/images/work/orphan-care/g3.jpg",
     text: "Support safe homes, schooling and care for orphaned and vulnerable girls who deserve a loving future.",
     raised: 63,
     goal: 100,
@@ -221,83 +209,131 @@ export const appeals = [
 export const donateCauses = [
   {
     id: "general",
+    group: "Giving",
+    image: "/images/work/community-services/g2.jpg",
     name: "Where Most Needed",
     blurb: "Flexible support for our highest-priority work.",
     presets: [1000, 5000, 10000, 25000],
   },
   {
     id: "winter",
+    group: "Appeals",
+    image: "/images/slider/slide-2.jpg",
+    focus: "right",
     name: "Winter Appeal",
     blurb: "Blankets, heaters and warm clothing for freezing families.",
     presets: [3000, 5000, 12000, 25000],
   },
   {
     id: "skills",
+    group: "Programmes",
+    image: "/images/work/education/sdc.jpg",
+    page: "/programs/education",
     name: "Skill Development Center",
     blurb: "Fund vocational training and toolkits for women.",
     presets: [5000, 15000, 30000, 50000],
   },
   {
     id: "relief",
+    group: "Programmes",
+    image: "/images/work/disaster-management/relief.jpg",
+    page: "/programs/disaster-management",
     name: "Emergency Relief",
     blurb: "Food, shelter and cash for families hit by disaster.",
     presets: [2000, 5000, 10000, 50000],
   },
   {
     id: "orphan",
+    group: "Programmes",
+    image: "/images/work/orphan-care/g4.jpg",
+    page: "/programs/orphan-care",
     name: "Orphan Care (Aghosh)",
     blurb: "Safe homes, schooling and care for orphaned girls.",
     presets: [3000, 6000, 12000, 30000],
   },
   {
     id: "microfinance",
+    group: "Programmes",
+    image: "/images/work/microfinance/loan.jpg",
+    page: "/programs/microfinance",
     name: "Islamic Microfinance",
     blurb: "An interest-free loan (Qarz-e-Hasna) for a woman entrepreneur.",
     presets: [25000, 50000, 100000, 150000],
   },
   {
     id: "zakat",
+    group: "Giving",
+    image: "/images/slider/slide-4.jpg",
+    focus: "right",
     name: "Zakat",
     blurb: "Your obligatory charity, distributed in full to those who qualify.",
     presets: [2500, 5000, 10000, 25000],
   },
   {
     id: "sadaqah",
+    group: "Giving",
+    image: "/images/work/wash/pump.jpg",
     name: "Sadaqah",
     blurb: "A voluntary gift that never diminishes your wealth.",
     presets: [500, 1000, 5000, 10000],
   },
   {
     id: "palestine",
+    group: "Appeals",
+    image: "/images/slider/slide-3.jpg",
+    focus: "right",
     name: "Palestine Emergency",
     blurb: "Emergency aid for our brothers and sisters in Palestine.",
     presets: [2000, 5000, 10000, 25000],
   },
   {
     id: "health-services",
+    group: "Programmes",
+    image: "/images/work/health-services/camps.jpg",
+    page: "/programs/health-services",
     name: "Health Services",
     blurb: "Mother-and-child clinics, mobile health units and maternal care.",
     presets: [1000, 5000, 10000, 25000],
   },
   {
     id: "education",
+    group: "Programmes",
+    image: "/images/work/education/g2.jpg",
+    page: "/programs/education",
     name: "Education",
     blurb: "Community schools and need-based scholarships for girls.",
     presets: [1000, 5000, 10000, 25000],
   },
   {
     id: "wash",
+    group: "Programmes",
+    image: "/images/work/wash/handpump.jpg",
+    page: "/programs/wash",
     name: "WASH Program",
     blurb: "Clean water, sanitation and hygiene facilities.",
     presets: [1000, 5000, 10000, 25000],
   },
   {
     id: "community-services",
+    group: "Programmes",
+    image: "/images/work/community-services/ramadan.jpg",
+    page: "/programs/community-services",
     name: "Community Services",
     blurb: "Legal aid, rights counselling and neighbourhood support.",
     presets: [1000, 5000, 10000, 25000],
   },
+  {
+    id: "metabolic",
+    name: "Children with Metabolic Disorders",
+    blurb: "Formula milk, medicines and doctor care for children who cannot digest ordinary food.",
+    presets: [2000, 5000, 10000, 25000],
+    group: "Appeals",
+    image: "/images/work/health-services/metabolic.jpg",
+    page: "/programs/health-services",
+  },
 ];
+
+export const causeGroups = ["Programmes", "Appeals", "Giving"];
 
 export const paymentMethods = [
   { id: "card", label: "Debit / Credit Card", note: "Visa, Mastercard" },
@@ -323,7 +359,7 @@ export const timeline = [
   { year: "2005", text: "First Skill Development Centers (SDCs) opened for underprivileged women." },
   { year: "2012", text: "Mawakhat interest-free microfinance launched for women entrepreneurs." },
   { year: "2020", text: "COVID-19 and flood relief delivered to millions of vulnerable households." },
-  { year: "2025", text: "Over 1.4 million people served; PKR 1,902.4M in aid delivered." },
+  { year: "2025", text: "Over 1.4 million people served; PKR 1,955.3M spent across 2023–25." },
 ];
 
 export const news = [
@@ -404,16 +440,19 @@ export const gallery = [
 export const getInvolved = [
   {
     title: "Become a Volunteer",
+    image: "/images/work/disaster-management/rehab.jpg",
     text: "Give a few hours a month at a relief drive, a clinic camp or behind a desk. Every pair of hands counts.",
     cta: { label: "Join Us", to: "/volunteer" },
   },
   {
     title: "Bank Transfer",
+    image: "/images/work/microfinance/g1.jpg",
     text: "Transfer straight into our Askari Bank or UBL account. Account numbers and IBANs are on the Donate page.",
     cta: { label: "View Bank List", to: "/donate" },
   },
   {
     title: "Doorstep Collection",
+    image: "/images/work/community-services/g3.jpg",
     text: "Donate by cheque or bank draft—call our helpline and a representative will collect it from your door.",
     cta: { label: "Cash Pickup", to: "/contact" },
   },
@@ -432,16 +471,17 @@ export const navGroups = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   {
-    label: "Programs",
+    label: "Our Work",
     href: "/programs",
     mega: [
       {
         title: "What we do",
-        links: programs.map((p) => ({
-          label: p.title,
-          to: `/programs#${p.slug}`,
-          desc: p.summary,
-        })),
+        links: [
+          ...["orphan-care", "education", "wash", "health-services", "community-services", "microfinance", "disaster-management"]
+            .map((slug) => programs.find((p) => p.slug === slug))
+            .map((p) => ({ label: p.title, to: `/programs/${p.slug}`, desc: p.summary })),
+          { label: "All programmes", to: "/programs", desc: "See our work side by side" },
+        ],
       },
     ],
     feature: {
@@ -501,7 +541,7 @@ export const navGroups = [
       {
         title: "Ways to give",
         links: [
-          { label: "Donate Now", to: "/donate", desc: "One-time or monthly giving" },
+          { label: "Donate Now", to: "/donate", desc: "Zakat, Sadaqah and every appeal" },
           { label: "Zakat Calculator", to: "/zakat", desc: "Work out what is due" },
           { label: "Bank Transfer", to: "/donate", desc: "Direct deposit to partner banks" },
           { label: "Doorstep Collection", to: "/contact", desc: "We collect cheques from your door" },
@@ -516,4 +556,17 @@ export const navGroups = [
       },
     ],
   },
+];
+
+// Photo wall on the home page.
+export const moments = [
+  { src: "/images/work/education/g2.jpg", caption: "In class at a community school" },
+  { src: "/images/work/wash/handpump.jpg", caption: "A new hand pump in Tharparkar" },
+  { src: "/images/work/health-services/g4.jpg", caption: "Mobile health unit for flood-affected families" },
+  { src: "/images/work/community-services/g4.jpg", caption: "Winter package distribution" },
+  { src: "/images/work/orphan-care/g1.jpg", caption: "Study time at Aghosh" },
+  { src: "/images/work/microfinance/g2.jpg", caption: "Sewing machines for new livelihoods" },
+  { src: "/images/work/disaster-management/relief.jpg", caption: "Relief for displaced families" },
+  { src: "/images/work/wash/g1.jpg", caption: "Collecting clean water" },
+  { src: "/images/work/orphan-care/g2.jpg", caption: "Mealtime at Aghosh" },
 ];

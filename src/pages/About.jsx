@@ -7,6 +7,7 @@ export default function About() {
   return (
     <>
       <section className="page-hero">
+        <img className="page-hero__photo" src="/images/work/education/sdc.jpg" alt="" />
         <div className="container page-hero__inner">
           <div className="breadcrumb">
             <Link to="/">Home</Link> / <span>About</span>

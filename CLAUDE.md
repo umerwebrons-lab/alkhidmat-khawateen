@@ -10,17 +10,20 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   hand-crafted CSS in `src/styles/global.css` (this is a client requirement; don't introduce utility frameworks).
 - `npm install` → `npm run dev` (port 5173)
 - `npm run build` → `node scripts/inline-images.mjs` → produces **`dist/index.html`**: one fully
-  self-contained file (~6.4 MB) with every image and font inlined as data URIs
+  self-contained file (~11 MB) with every image and font inlined as data URIs
   (vite-plugin-singlefile, assetsInlineLimit 1e8). Deployable anywhere as a single file.
-- `node scripts/ssr-check.mjs` — renders all 12 routes server-side; must print "ALL PAGES RENDERED WITHOUT ERROR".
+- `node scripts/ssr-check.mjs` — renders every route server-side; must print "ALL PAGES RENDERED WITHOUT ERROR".
 - After every build ALWAYS run the inliner and verify: leftover `/images` refs = 0, no 404s, ssr-check passes.
 
 ## Architecture
 - `src/data/content.js` — ALL copy and data: `navGroups` (mega menu), `heroSlides`
-  (note the `title` + `accent` split: the accent line renders italic serif), `programs`,
+  (`image`, `alt`, `to`; the wording is baked into each banner), `programs`, `moments`,
   `featuredCauses`, `appeals`, `news`, `gallery`, `reachStats`, `impactStrip`, `getInvolved`,
   `socials` (the `short` keys F/I/L/Y/T/W map to the footer's `socialIcons` SVG path map).
-- `src/components/`: `Hero` (slide rotation + pointer parallax + DonateCard), `Navbar`
+- `src/data/programPages.js` — detail content for the 7 programmes at `/programs/:slug`
+  (`ProgramDetail.jsx`), paraphrased from alkhidmatkhawateen.org.
+- `src/components/`: `Hero` (donate box left, campaign slider right), `ProgramExplorer`
+  (home picker), `PhotoGrid` (tiles + lightbox), `CauseGrid` (filterable cards on /donate), `Navbar`
   (hover mega-menu panels + grouped mobile drawer), `Footer`, `Tilt` (3D tilt + glare wrapper),
   `Reveal` (IntersectionObserver fade-up), `CountUp` (replayable counters), `DonateCard`, `SectionHeading`,
   `MailReady` (form hand-off to the visitor's email app), `CopyButton`, `Faq`, `BackToTop`.
@@ -28,24 +31,27 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   that something was sent or charged.
 - Page titles and hash scrolling (`/about#impact`, `/contact#faqs`) live in `App.jsx`.
 - `/zakat` is a client-side calculator; metal prices are entered by the visitor, never hardcoded.
-- `src/pages/`: Home, About, Programs (supports deep links `/programs#slug` — cards have ids and
-  `scroll-margin-top`), Appeals, Events, Gallery, News, Donate (4-step flow), Volunteer, Contact, NotFound.
-- `/donate?cause=<slug>&amount=<n>&freq=one|monthly` is the canonical deep link into the donation flow.
+- `src/pages/`: Home, About, Programs ("Our Work"), ProgramDetail, Appeals, Events, Gallery, News, Donate (4-step flow), Volunteer, Contact, NotFound.
+- `/donate?cause=<id>&amount=<n>` is the canonical deep link into the donation flow. Monthly giving
+  was removed at the client's request (2026-12-05); do not add it back.
+- **Write image paths as literal strings** — both production builds find and rewrite them by text.
 
 ## Design system (client-approved — do not drift)
 - Brand blue **#0060AE** scale in `:root` as `--brand-900 … --brand-50` (global.css). Deep navy
   background `--bg-deep: #011d36`, ink `#0b1a2b`, gold accent `--gold-500: #d6a23c` used sparingly
   (eyebrow ticks, glow orbs). No green anywhere.
 - Typography is **self-hosted** in `src/assets/fonts/`: Satoshi variable (display + body, weight 300–900)
-  and Instrument Serif (regular + italic, used for the hero's second line `<em>`). Registered via
+  and Instrument Serif (regular + italic). Registered via
   `@font-face` at the top of global.css; inlined at build. Do NOT add Google Fonts <link> tags.
-- Signature elements: eyebrow chips with gradient tick, hero bottom `clip-path: ellipse(...)` curve,
-  frosted-glass impact stat cards (backdrop blur + drifting glow orbs from `.section--deep::before`),
-  3D tilt cards with `translateZ` depth layers on icon/title, mega menu (`.nav__mega`),
-  serif italic hero accents.
+- Signature elements: eyebrow chips with gradient tick, frosted-glass impact stat cards (backdrop blur + drifting glow orbs from `.section--deep::before`),
+  3D tilt cards with `translateZ` depth layers on icon/title, mega menu (`.nav__mega`).
+- Hero (client request): full width, no overlaid headline text, donate box on the left, banner artwork
+  never cropped or covered. Inner pages have a photo banner (`.page-hero__photo`).
 - All motion respects `prefers-reduced-motion` (guards near the end of global.css).
 
 ## Media provenance (which image goes where)
+- `public/images/slider/slide-1..6.jpg` — banners supplied by the client, in the numbered order.
+- `public/images/work/<slug>/` — programme photos from alkhidmatkhawateen.org.
 - `public/images/logo.png` — the client's official logo (Urdu + English lockup). `logo-mark.png` is a square crop.
 - `public/images/icons/*.svg` — hand-drawn stroke icons used by program cards (keep these; do not
   revert to `ref-programs/*` which are multicolor org logos — deprecated).
@@ -76,9 +82,8 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
 ## Known gotchas (learned the hard way)
 - Full-page screenshots of unscrolled pages show blank bands: Reveal sections animate only after
   scrolling into view (IntersectionObserver). Scroll through the page before capturing. Not a bug.
-- Playwright horizontal-overflow checks flag `.hero__slide` — intentional (oversized for parallax/zoom). False positive.
 - CSS font URLs are relative to `src/styles/` → must be `../assets/fonts/...`.
-- The hero carousel rotates every 6.5s; slides need a long transform transition for the Ken-Burns feel.
+- The hero slider rotates every 6s and pauses on hover, focus, the pause button and reduced motion.
 - `index.html` loads no external fonts/CDNs — everything must stay inline-able.
 
 ## Approaches that failed — do not retry
@@ -101,6 +106,9 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-05 (redesign):** client banner slider; full-width hero with donate box on the left; monthly
+  giving removed; 7 programme pages and "Our Work" menu; picture cards for all causes on /donate;
+  home programme picker, photo reach tiles, photo wall; photo banners on inner pages.
 - **2026-12-05 (audit):** added Zakat Calculator, pledge summary (email / copy / print) replacing the
   fake payment success, mailto hand-off for contact and volunteer forms, gallery lightbox, news search,
   FAQs, back-to-top, per-page titles. Fixed form labels, keyboard access, heading order, reduced motion,
@@ -122,7 +130,12 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
   IBANs. Replace with the real Askari Bank and UBL details.
 - **Events:** give dated events an `isoDate` so they move to "Past" automatically. Confirm that
   "Vocational Graduation — Batch 14" (April 20, 2026) took place.
-- **Imagery:** hero and gallery use alkhidmat.org (Alkhidmat Foundation) campaign posters, including a
+- **Client's live site may be compromised:** its home page held hidden links to gambling domains
+  (casinotest2.com, jetx-bd.com) when read on 2026-12-05.
+- **Not copied from the live site:** the metabolic-disorder appeal's bank account and WhatsApp number
+  (needs client confirmation). Its expenditure and beneficiary figures also differ between pages.
+- **Aghosh banner** (slide 5) advertises a per-month price although monthly giving was removed.
+- **Imagery:** gallery and some cards use alkhidmat.org (Alkhidmat Foundation) campaign posters, including a
   QR code and unrelated campaigns. Needs the client's own photos or permission.
 - **Appeal progress** (19 / 63 / 81 %) needs confirmed figures from the client.
 - **Dependencies:** npm audit reports react-router (high) and vite/esbuild (moderate) advisories;

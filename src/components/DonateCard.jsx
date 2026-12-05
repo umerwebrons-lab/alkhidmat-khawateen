@@ -2,30 +2,26 @@ import { useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
 import { donateCauses } from "../data/content.js";
 
-// Compact "donate in seconds" card used in the hero and sidebars.
+// "Donate in seconds" box shown on the left of the hero.
 export default function DonateCard() {
   const navigate = useNavigate();
   const [causeId, setCauseId] = useState(donateCauses[0].id);
   const cause = donateCauses.find((c) => c.id === causeId) || donateCauses[0];
   const [amount, setAmount] = useState(cause.presets[1]);
   const [custom, setCustom] = useState("");
-  const [freq, setFreq] = useState("one");
 
   const effective = custom ? Number(custom) : amount;
 
-  const go = () => {
-    const params = new URLSearchParams({
-      cause: causeId,
-      amount: String(effective || 0),
-      freq,
-    });
-    navigate(`/donate?${params.toString()}`);
+  const submit = (e) => {
+    e.preventDefault();
+    if (!effective) return;
+    navigate(`/donate?${new URLSearchParams({ cause: causeId, amount: String(effective) })}`);
   };
 
   return (
-    <div className="donate-card">
+    <form className="donate-card" onSubmit={submit} aria-label="Quick donation">
       <div className="donate-card__head">
-        <span className="dot" />
+        <img key={cause.id} className="donate-card__thumb" src={cause.image} alt="" style={{ objectPosition: cause.focus }} />
         <div>
           <h2 className="donate-card__title">Donate in seconds</h2>
           <div className="donate-card__sub">Zakat-eligible</div>
@@ -45,9 +41,7 @@ export default function DonateCard() {
         }}
       >
         {donateCauses.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
+          <option key={c.id} value={c.id}>{c.name}</option>
         ))}
       </select>
 
@@ -57,6 +51,7 @@ export default function DonateCard() {
             key={a}
             type="button"
             className={`chip ${!custom && amount === a ? "is-active" : ""}`}
+            aria-pressed={!custom && amount === a}
             onClick={() => {
               setAmount(a);
               setCustom("");
@@ -80,31 +75,12 @@ export default function DonateCard() {
         />
       </div>
 
-      <div className="freq">
-        <button
-          type="button"
-          aria-pressed={freq === "one"}
-          className={freq === "one" ? "is-active" : ""}
-          onClick={() => setFreq("one")}
-        >
-          One-time
-        </button>
-        <button
-          type="button"
-          aria-pressed={freq === "monthly"}
-          className={freq === "monthly" ? "is-active" : ""}
-          onClick={() => setFreq("monthly")}
-        >
-          Monthly
-        </button>
-      </div>
-
-      <button className="btn btn--primary btn--block btn--lg" onClick={go} disabled={!effective}>
+      <button className="btn btn--primary btn--block btn--lg donate-card__go" type="submit" disabled={!effective}>
         Donate PKR {effective ? effective.toLocaleString() : "0"}
       </button>
-      <p className="muted center" style={{ fontSize: "0.78rem", marginTop: 10 }}>
-        Prefer to browse? <Link to="/donate" style={{ color: "var(--brand-700)", fontWeight: 600 }}>All ways to give →</Link>
+      <p className="muted center donate-card__foot">
+        Prefer to browse? <Link to="/donate" className="text-link">All ways to give →</Link>
       </p>
-    </div>
+    </form>
   );
 }

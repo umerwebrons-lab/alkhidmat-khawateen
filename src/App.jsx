@@ -14,11 +14,13 @@ import Contact from "./pages/Contact.jsx";
 import Donate from "./pages/Donate.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Zakat from "./pages/Zakat.jsx";
+import ProgramDetail from "./pages/ProgramDetail.jsx";
+import { programPage } from "./data/programPages.js";
 import BackToTop from "./components/BackToTop.jsx";
 
 const homeTitle = "Alkhidmat Khawateen — Empowering Women, Uplifting Communities";
 const titles = {
-  "/": homeTitle, "/about": "About", "/programs": "Programs", "/appeals": "Appeals",
+  "/": homeTitle, "/about": "About", "/programs": "Our Work", "/appeals": "Appeals",
   "/events": "Events", "/gallery": "Gallery", "/volunteer": "Volunteer", "/news": "News",
   "/contact": "Contact", "/donate": "Donate", "/zakat": "Zakat Calculator",
 };
@@ -26,7 +28,8 @@ const titles = {
 function ScrollToTop() {
   const { pathname, search, hash } = useLocation();
   useEffect(() => {
-    const title = titles[pathname.replace(/(.)\/$/, "$1")] || "Page not found";
+    const path = pathname.replace(/(.)\/$/, "$1");
+    const title = titles[path] || programPage(path.replace(/^\/programs\//, ""))?.title || "Page not found";
     document.title = title === homeTitle ? title : `${title} — Alkhidmat Khawateen`;
   }, [pathname]);
   useEffect(() => {
@@ -53,6 +56,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/programs" element={<Programs />} />
+          <Route path="/programs/:slug" element={<ProgramDetail />} />
           <Route path="/appeals" element={<Appeals />} />
           <Route path="/events" element={<Events />} />
           <Route path="/gallery" element={<Gallery />} />

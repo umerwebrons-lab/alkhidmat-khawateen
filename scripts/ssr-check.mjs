@@ -22,6 +22,19 @@ try {
     );
     console.log("OK  ", p, "→", html.length, "chars");
   }
+  // programme pages need their route parameter
+  const { Routes, Route } = await vite.ssrLoadModule("react-router-dom");
+  const { programPages } = await vite.ssrLoadModule("/src/data/programPages.js");
+  const Detail = (await vite.ssrLoadModule("/src/pages/ProgramDetail.jsx")).default;
+  for (const { slug, title } of programPages) {
+    const html = renderToStaticMarkup(
+      React.createElement(MemoryRouter, { initialEntries: [`/programs/${slug}`] },
+        React.createElement(Routes, null,
+          React.createElement(Route, { path: "/programs/:slug", element: React.createElement(Detail) })))
+    );
+    if (!html.includes(title.replace("&", "&amp;"))) throw new Error(`programme page ${slug} did not render`);
+    console.log("OK  ", `/programs/${slug}`, "→", html.length, "chars");
+  }
   console.log("\nALL PAGES RENDERED WITHOUT ERROR");
 } catch (e) {
   console.error("\nSSR RENDER ERROR:\n", e);

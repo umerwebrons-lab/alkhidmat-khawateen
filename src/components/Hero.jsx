@@ -1,89 +1,107 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { heroSlides } from "../data/content.js";
 import DonateCard from "./DonateCard.jsx";
 
+const count = heroSlides.length;
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Full-width hero: donate box on the left, campaign slider (artwork never cropped
+// or covered) on the right, over a blurred copy of the current banner.
 export default function Hero() {
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const startX = useRef(null);
+  const swiped = useRef(false);
 
-  // Gentle pointer parallax on the backdrop (desktop only).
-  const parallax = (e) => {
-    const el = e.currentTarget;
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      window.matchMedia("(hover: none)").matches
-    )
-      return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty("--px", `${(x * 16).toFixed(1)}px`);
-    el.style.setProperty("--py", `${(y * 10).toFixed(1)}px`);
+  const go = (n) => setI((n + count) % count);
+
+  useEffect(() => {
+    if (hover || stopped || reducedMotion()) return;
+    const t = setTimeout(() => go(i + 1), 6000);
+    return () => clearTimeout(t);
+  }, [i, hover, stopped]);
+
+  const down = (e) => {
+    startX.current = e.clientX;
+    swiped.current = false;
+  };
+  const up = (e) => {
+    if (startX.current === null) return;
+    const dx = e.clientX - startX.current;
+    startX.current = null;
+    if (Math.abs(dx) > 45) {
+      swiped.current = true;
+      go(i + (dx < 0 ? 1 : -1));
+    }
+  };
+  const key = (e) => {
+    if (e.key === "ArrowRight") go(i + 1);
+    if (e.key === "ArrowLeft") go(i - 1);
   };
 
-  // Rotation pauses while hovered or focused, and never starts for reduced-motion users.
-  useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => setI((p) => (p + 1) % heroSlides.length), 6500);
-    return () => clearTimeout(t);
-  }, [i, paused]);
-
-  const slide = heroSlides[i];
-
   return (
-    <section
-      className="hero"
-      onMouseMove={parallax}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
-      <div className="hero__slides">
-        {heroSlides.map((s, idx) => (
-          <div
-            key={idx}
-            className={`hero__slide ${idx === i ? "is-active" : ""}`}
-            style={{ backgroundImage: `url(${s.image})` }}
-          />
-        ))}
+    <section className="hero" aria-label="Campaigns">
+      <h1 className="sr-only">Alkhidmat Khawateen Trust Pakistan</h1>
+      <div key={heroSlides[i].image} className="hero__bg" style={{ backgroundImage: `url(${heroSlides[i].image})` }} aria-hidden="true" />
+      <div className="hero__grid">
+      <div className="hero__donate">
+        <DonateCard />
       </div>
-      <div className="hero__overlay" />
 
-      <div className="container hero__inner">
-        <div className="hero__content" key={i}>
-          <div className="hero__copy">
-            <span className="eyebrow hero__eyebrow">{slide.eyebrow}</span>
-            <h1 className="hero__title" style={{ marginTop: 18 }}>
-              {slide.title} <em>{slide.accent}</em>
-            </h1>
-            <p className="hero__text">{slide.text}</p>
-            <div className="hero__cta">
-              <Link to={slide.cta.to} className="btn btn--primary btn--lg">
-                {slide.cta.label}
+      <div
+        className="slider"
+        aria-roledescription="carousel"
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        onFocus={() => setHover(true)}
+        onBlur={() => setHover(false)}
+        onKeyDown={key}
+      >
+        <div className="slider__window">
+          <div
+            className="slider__track"
+            style={{ transform: `translateX(-${i * 100}%)` }}
+            onPointerDown={down}
+            onPointerUp={up}
+            onPointerCancel={() => (startX.current = null)}
+          >
+            {heroSlides.map((s, n) => (
+              <Link
+                key={s.image}
+                to={s.to}
+                className="slider__slide"
+                draggable="false"
+                tabIndex={n === i ? 0 : -1}
+                aria-hidden={n !== i}
+                onClick={(e) => swiped.current && e.preventDefault()}
+              >
+                <img src={s.image} alt={s.alt} draggable="false" />
               </Link>
-              <Link to={slide.secondary.to} className="btn btn--light btn--lg">
-                {slide.secondary.label}
-              </Link>
-            </div>
-            <div className="hero__dots">
-              {heroSlides.map((_, idx) => (
-                <button
-                  key={idx}
-                  className={`hero__dot ${idx === i ? "is-active" : ""}`}
-                  onClick={() => setI(idx)}
-                  aria-label={`Show slide ${idx + 1}`}
-                  aria-current={idx === i}
-                />
-              ))}
-            </div>
+            ))}
           </div>
+          <button type="button" className="slider__arrow slider__arrow--prev" aria-label="Previous slide" onClick={() => go(i - 1)}>‹</button>
+          <button type="button" className="slider__arrow slider__arrow--next" aria-label="Next slide" onClick={() => go(i + 1)}>›</button>
         </div>
 
-        <div className="hero__donate">
-          <DonateCard />
+        <div className="slider__controls">
+          {heroSlides.map((s, n) => (
+            <button
+              key={s.image}
+              type="button"
+              className={`slider__dot ${n === i ? "is-active" : ""}`}
+              aria-label={`Show slide ${n + 1}`}
+              aria-current={n === i}
+              onClick={() => go(n)}
+            />
+          ))}
+          <button type="button" className="slider__pause" aria-label={stopped ? "Play slideshow" : "Pause slideshow"} onClick={() => setStopped(!stopped)}>
+            {stopped ? "▶" : "❚❚"}
+          </button>
         </div>
+      </div>
+
       </div>
     </section>
   );

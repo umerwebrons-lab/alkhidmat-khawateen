@@ -1,31 +1,49 @@
 import { Link, useLocation } from "react-router-dom";
 import DonateFlow from "../components/DonateFlow.jsx";
-import Reveal from "../components/Reveal.jsx";
+import CauseGrid from "../components/CauseGrid.jsx";
 import CopyButton from "../components/CopyButton.jsx";
+import Reveal from "../components/Reveal.jsx";
+import SectionHeading from "../components/SectionHeading.jsx";
 import { bankDetails } from "../data/content.js";
 
 export default function Donate() {
   const { search } = useLocation();
+  const selected = new URLSearchParams(search).get("cause");
+
+  const form = (
+    <section className="section" id="give" key="form">
+      <div className="container">
+        <DonateFlow key={search} />
+      </div>
+    </section>
+  );
+  const offers = (
+    <section className="section section--soft" id="causes" key="causes">
+      <div className="container">
+        <SectionHeading eyebrow="Choose Where to Give" title="All programmes and appeals" />
+        <CauseGrid selected={selected} />
+      </div>
+    </section>
+  );
+
   return (
     <>
       <section className="page-hero">
+        <img className="page-hero__photo" src="/images/work/community-services/g4.jpg" alt="" />
         <div className="container page-hero__inner">
           <div className="breadcrumb">
             <Link to="/">Home</Link> / <span>Donate</span>
           </div>
           <h1>Make a Donation</h1>
           <p>
-            Every gift is Zakat-eligible. Choose a cause and amount below, or arrange
-            doorstep collection.
+            Every gift is Zakat-eligible. Pick a programme or appeal, then choose
+            your amount, or arrange doorstep collection.
           </p>
         </div>
       </section>
 
-      <section className="section">
-        <div className="container">
-          <DonateFlow key={search} />
-        </div>
-      </section>
+      {/* Arriving with a chosen cause goes straight to the form; otherwise browse first. */}
+      {selected ? [form, offers] : [offers, form]}
 
       <section className="section section--soft">
         <div className="container">

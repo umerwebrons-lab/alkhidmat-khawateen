@@ -14,7 +14,6 @@ export default function DonateFlow() {
   const initialAmount =
     Number(params.get("amount")) ||
     donateCauses.find((c) => c.id === initialCause).presets[1];
-  const initialFreq = params.get("freq") === "monthly" ? "monthly" : "one";
 
   const [step, setStep] = useState(1);
   const [causeId, setCauseId] = useState(initialCause);
@@ -23,7 +22,6 @@ export default function DonateFlow() {
   const [custom, setCustom] = useState(
     cause.presets.includes(initialAmount) ? "" : String(initialAmount)
   );
-  const [freq, setFreq] = useState(initialFreq);
 
   const [details, setDetails] = useState({
     name: "",
@@ -35,7 +33,6 @@ export default function DonateFlow() {
   const [payMethod, setPayMethod] = useState(paymentMethods[0].id);
 
   const effective = custom ? Number(custom) : amount;
-  const freqLabel = freq === "monthly" ? "Monthly" : "One-time";
 
   const setCause = (id) => {
     const c = donateCauses.find((x) => x.id === id);
@@ -55,7 +52,7 @@ export default function DonateFlow() {
 
   const pledge = [
     `Cause: ${cause.name}`,
-    `Amount: PKR ${effective.toLocaleString()} (${freqLabel})`,
+    `Amount: PKR ${effective.toLocaleString()}`,
     `Preferred method: ${paymentMethods.find((m) => m.id === payMethod).label}`,
     `Name: ${details.name}${details.anonymous ? " (please keep anonymous)" : ""}`,
     `Email: ${details.email}`,
@@ -130,21 +127,6 @@ export default function DonateFlow() {
                 />
               </div>
 
-              <div className="freq" style={{ marginTop: 16 }}>
-                <button
-                  className={freq === "one" ? "is-active" : ""}
-                  onClick={() => setFreq("one")}
-                >
-                  One-time
-                </button>
-                <button
-                  className={freq === "monthly" ? "is-active" : ""}
-                  onClick={() => setFreq("monthly")}
-                >
-                  Monthly
-                </button>
-              </div>
-
               {causeId === "zakat" && (
                 <p className="muted" style={{ marginBottom: 14, fontSize: "0.9rem" }}>
                   Not sure of the amount? <Link className="text-link" to="/zakat">Calculate your Zakat</Link>
@@ -152,7 +134,7 @@ export default function DonateFlow() {
               )}
 
               <button
-                className="btn btn--primary btn--block btn--lg"
+                className="btn btn--primary btn--block btn--lg mt-16"
                 disabled={!canNext}
                 onClick={() => setStep(2)}
               >
@@ -293,20 +275,16 @@ export default function DonateFlow() {
       </div>
 
       <aside className="summary-card">
+        <img key={cause.id} className="summary-card__photo" src={cause.image} alt="" style={{ objectPosition: cause.focus }} />
         <h2 className="summary-card__title">Donation summary</h2>
         <div className="row">
           <span>Cause</span>
           <b>{cause.name}</b>
         </div>
-        <div className="row">
-          <span>Frequency</span>
-          <b>{freqLabel}</b>
-        </div>
         <div className="total">
           <span>Total</span>
           <span className="amt">
             PKR {effective.toLocaleString()}
-            {freq === "monthly" ? "/mo" : ""}
           </span>
         </div>
         <p className="summary-card__note">Zakat-eligible · No payment is taken on this site yet.</p>

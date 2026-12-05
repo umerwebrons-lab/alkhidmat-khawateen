@@ -5,7 +5,7 @@ const columns = [
   {
     title: "Our Work",
     links: [
-      { label: "Programs", to: "/programs" },
+      { label: "Our Work", to: "/programs" },
       { label: "Appeals", to: "/appeals" },
       { label: "Events", to: "/events" },
       { label: "Gallery", to: "/gallery" },

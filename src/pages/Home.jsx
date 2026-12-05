@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Hero from "../components/Hero.jsx";
+import ProgramExplorer from "../components/ProgramExplorer.jsx";
+import PhotoGrid from "../components/PhotoGrid.jsx";
 import Tilt from "../components/Tilt.jsx";
 import Reveal from "../components/Reveal.jsx";
 import CountUp from "../components/CountUp.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import {
   impactStrip,
-  programs,
+  moments,
   reachStats,
   featuredCauses,
   appeals,
@@ -69,29 +71,7 @@ export default function Home() {
             title="Relief, care and dignity for women and families"
             text="For over two decades we have stood with Pakistan's most vulnerable — through disaster, illness, poverty and loss."
           />
-          <div className="card-grid">
-            {programs.slice(0, 3).map((p, i) => (
-              <Reveal key={p.slug} delay={i % 3}>
-                <Tilt className="card" max={7}>
-                <div className="card__icon">
-                  <img src={p.icon} alt="" />
-                </div>
-                <h3>{p.title}</h3>
-                <p>{p.summary}</p>
-                <div className="card__meta">
-                  <div>
-                    <span className="n">{p.beneficiaries}</span>
-                    <span className="l">Beneficiaries</span>
-                  </div>
-                  <div>
-                    <span className="n">{p.spend}</span>
-                    <span className="l">Spend</span>
-                  </div>
-                </div>
-                </Tilt>
-              </Reveal>
-            ))}
-          </div>
+          <ProgramExplorer />
           <div className="center mt-32">
             <Link to="/programs" className="btn btn--outline btn--lg">
               Explore all programmes →
@@ -110,10 +90,14 @@ export default function Home() {
           />
           <div className="reach">
             {reachStats.map((r, i) => (
-              <Reveal key={i} delay={i % 3} className="reach__item">
-                <img src={r.icon} alt="" />
-                <div className="reach__value">{r.value}</div>
-                <div className="reach__label">{r.label}</div>
+              <Reveal key={i} delay={i % 3}>
+                <Link to={r.to} className="reach__item">
+                  <img className="reach__photo" src={r.photo} alt="" loading="lazy" />
+                  <span className="reach__text">
+                    <span className="reach__value">{r.value}</span>
+                    <span className="reach__label">{r.label}</span>
+                  </span>
+                </Link>
               </Reveal>
             ))}
           </div>
@@ -192,7 +176,8 @@ export default function Home() {
           <div className="card-grid">
             {getInvolved.map((g, i) => (
               <Reveal key={i} delay={i % 3}>
-                <Tilt className="card" max={7}>
+                <Tilt className="card card--photo" max={7}>
+                <div className="card__photo"><img src={g.image} alt="" loading="lazy" /></div>
                 <h3>{g.title}</h3>
                 <p>{g.text}</p>
                 <Link to={g.cta.to} className="btn btn--ghost" style={{ alignSelf: "flex-start", paddingLeft: 0 }}>
@@ -201,6 +186,21 @@ export default function Home() {
                 </Tilt>
               </Reveal>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Photo wall */}
+      <section className="section section--deep">
+        <div className="container">
+          <SectionHeading
+            eyebrow="Moments"
+            title="See your support at work"
+            text="Tap any photograph to look closer."
+          />
+          <PhotoGrid photos={moments} className="gallery-grid moments" />
+          <div className="center mt-32">
+            <Link to="/gallery" className="btn btn--outline-light btn--lg">Open the gallery →</Link>
           </div>
         </div>
       </section>
@@ -239,7 +239,8 @@ export default function Home() {
       {/* CTA */}
       <section className="section">
         <div className="container">
-          <Reveal className="cta-banner">
+          <Reveal className="cta-banner cta-banner--photo">
+            <img className="cta-banner__photo" src="/images/work/orphan-care/g4.jpg" alt="" loading="lazy" />
             <h2>Your generosity is someone's lifeline.</h2>
             <p>
               Every gift — small or large — reaches a woman or child who needs it
