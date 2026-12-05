@@ -107,6 +107,22 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-05 (visual upgrade):** hero rebuilt — framed slider (banner still uncropped, no overlay text) over
+  animated orbs + dot grid, glass arrows, timed progress dots + counter, donate card with accent bar and trust row;
+  programme ticker (`components/Ticker.jsx`) under the hero. Mega menu is now a compact floating panel (two-column
+  icon links for Our Work) with a page scrim rendered outside `<header>` (its backdrop-filter traps fixed children).
+  Nav shrinks on scroll + reading-progress line. Tighter section rhythm. Motion: blur-in reveals, page fade on
+  route change, appeal bars fill, button sheen, card gradient rings. `*word*` in a SectionHeading title renders as
+  the serif-italic accent. All motion is disabled under prefers-reduced-motion (polish layer at end of global.css).
+- **2026-12-05 (UI/UX QA, 14 routes at 1440 + 390):** About "Our Reach" switched to the photo tiles (old icon
+  markup was unstyled after the redesign); cropped the torn white edge off `featured/cause-micro.jpg`; CTA headline
+  kept off the photo; removed the leftover double divider in the donation and Zakat summary cards; removed the
+  white strip above the footer; emoji icons replaced by stroke SVGs (`components/Icon.jsx`); helpline/email are
+  now tel:/mailto: links; /donate cause cards are compact rows on phones (page 10.3k → 6.7k px); larger tap
+  targets (slider dots, breadcrumbs, text links); "Donate" first on Our Work cards; reworded the "Homes and
+  construction" copy. Still needs the client: orphan-care banner is lime green with a typo ("VULERABLE");
+  metabolic poster file is cropped at source; Aghosh inauguration (poster dated 24 Dec 2025) still shows
+  "Upcoming"; "Mega Plantation Drive" date has no year.
 - **2026-12-05:** donate box moved to the right of the hero; all H1 titles capitalized via CSS.
 - **2026-12-05 (redesign):** client banner slider; full-width hero with donate box on the left; monthly
   giving removed; 7 programme pages and "Our Work" menu; picture cards for all causes on /donate;

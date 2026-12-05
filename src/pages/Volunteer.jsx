@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import Reveal from "../components/Reveal.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import MailReady from "../components/MailReady.jsx";
+import Icon from "../components/Icon.jsx";
+import { site } from "../data/content.js";
 
 const benefits = [
   { title: "Learn new skills", text: "From first aid to field coordination, volunteering builds capabilities that last a lifetime." },
@@ -58,7 +60,7 @@ export default function Volunteer() {
         <div className="container">
           <SectionHeading
             eyebrow="Why Volunteer"
-            title="Give your time, gain a purpose"
+            title="Give your time, *gain a purpose*"
           />
           <div className="card-grid value-grid">
             {benefits.map((b, i) => (
@@ -73,7 +75,7 @@ export default function Volunteer() {
 
       <section className="section section--soft">
         <div className="container">
-          <SectionHeading eyebrow="Open Roles" title="Where you can help" />
+          <SectionHeading eyebrow="Open Roles" title="Where you can *help*" />
           <div className="card-grid">
             {roles.map((r, i) => (
               <Reveal key={i} delay={i % 3} className="value">
@@ -91,22 +93,22 @@ export default function Volunteer() {
               <SectionHeading
                 left
                 eyebrow="Join Us"
-                title="Register your interest"
+                title="Register your *interest*"
                 text="Tell us a little about yourself, then send us the prepared email to register."
               />
               <ul className="info-list" style={{ marginTop: 24 }}>
                 <li>
-                  <span className="ic">📞</span>
+                  <span className="ic"><Icon name="phone" /></span>
                   <div>
                     <b>Helpline</b>
-                    <span>0800-77778 · Mon–Sat, 9am–6pm</span>
+                    <span><a href={`tel:${site.phone.replace(/\D/g, "")}`}>{site.phone}</a> · Mon–Sat, 9am–6pm</span>
                   </div>
                 </li>
                 <li>
-                  <span className="ic">✉️</span>
+                  <span className="ic"><Icon name="mail" /></span>
                   <div>
                     <b>Email</b>
-                    <span>info@alkhidmatkhawateen.org</span>
+                    <span><a href={`mailto:${site.email}`}>{site.email}</a></span>
                   </div>
                 </li>
               </ul>

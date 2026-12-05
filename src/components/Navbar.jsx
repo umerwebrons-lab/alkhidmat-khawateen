@@ -38,6 +38,30 @@ export default function Navbar() {
     setOpen(false);
   }, [pathname]);
 
+  // Compact bar + reading-progress line once the page scrolls
+  const [scrolled, setScrolled] = useState(false);
+  const progress = useRef(null);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        setScrolled(y > 12);
+        if (progress.current) progress.current.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
+
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") {
@@ -55,7 +79,11 @@ export default function Navbar() {
   const openGroup = navGroups.find((g) => g.label === mega);
 
   return (
-    <header className="nav">
+    <>
+    {/* Outside <header>: its backdrop-filter would trap a fixed-position child */}
+    {openGroup && <div className="nav__scrim" aria-hidden="true" onClick={() => setMega(null)} />}
+    <header className={`nav ${scrolled ? "is-scrolled" : ""} ${openGroup ? "has-mega" : ""}`}>
+      <span className="nav__progress" ref={progress} aria-hidden="true" />
       <div className="container nav__inner" onMouseLeave={leave}>
         <Link
           to="/"
@@ -126,22 +154,32 @@ export default function Navbar() {
 
       {/* Desktop mega panel */}
       {openGroup && (
-        <div className="nav__mega" onMouseEnter={keepOpen} onMouseLeave={leave}>
-          <div className="container nav__mega-grid">
+        <div className="container nav__mega-wrap" onMouseEnter={keepOpen} onMouseLeave={leave}>
+        <div className="nav__mega">
+          <div className={`nav__mega-grid ${openGroup.feature ? "has-feature" : ""}`}>
             {openGroup.mega.map((col) => (
-              <div className="nav__mega-col" key={col.title}>
+              <div className={`nav__mega-col ${col.wide ? "is-wide" : ""}`} key={col.title}>
                 <span className="nav__mega-title">{col.title}</span>
-                {col.links.map((l) => (
-                  <Link
-                    key={l.label}
-                    to={l.to}
-                    className="nav__mega-link"
-                    onClick={() => setMega(null)}
-                  >
-                    <b>{l.label}</b>
-                    {l.desc && <span>{l.desc}</span>}
-                  </Link>
-                ))}
+                <div className="nav__mega-links">
+                  {col.links.map((l) => (
+                    <Link
+                      key={l.label}
+                      to={l.to}
+                      className={`nav__mega-link ${l.icon ? "has-icon" : ""}`}
+                      onClick={() => setMega(null)}
+                    >
+                      {l.icon && (
+                        <span className="nav__mega-ic">
+                          <img src={l.icon} alt="" />
+                        </span>
+                      )}
+                      <span className="nav__mega-text">
+                        <b>{l.label}</b>
+                        {l.desc && <span>{l.desc}</span>}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
               </div>
             ))}
             {openGroup.feature && (
@@ -158,6 +196,7 @@ export default function Navbar() {
               </Link>
             )}
           </div>
+        </div>
         </div>
       )}
 
@@ -191,5 +230,6 @@ export default function Navbar() {
         </Link>
       </div>
     </header>
+    </>
   );
 }

@@ -25,7 +25,7 @@ export const programPages = [
     services: [
       { title: "Orphan Family Support", image: "/images/work/orphan-care/family.jpg", text: "At-home assistance for children who have lost one or both parents, restoring a vital source of stability in their lives. The programme currently operates in three cities in Pakistan." },
       { title: "Aghosh Homes", image: "/images/work/orphan-care/aghosh.jpg", text: "Free residential care and a better educational environment for children who have lost their parents or paternal support. Mentoring and counselling build their confidence and prepare them to become productive citizens." },
-      { title: "Homes and construction", image: "/images/work/orphan-care/karachi.jpg", text: "The programme page lists Aghosh Homes for girls in Sheikhupura, Soan Gardens (Islamabad) and Karachi, with a further home under construction in Faisal Town, Islamabad." },
+      { title: "Homes and construction", image: "/images/work/orphan-care/karachi.jpg", text: "Aghosh Homes for girls operate in Sheikhupura, Soan Gardens (Islamabad) and Karachi, with a further home under construction in Faisal Town, Islamabad." },
     ],
     gallery: [["/images/work/orphan-care/g1.jpg", "Study time in the library"], ["/images/work/orphan-care/g2.jpg", "Dining hall"], ["/images/work/orphan-care/g3.jpg", "Morning assembly"], ["/images/work/orphan-care/g4.jpg", "Aghosh Girls Hostel"]],
   }),

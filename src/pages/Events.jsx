@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Reveal from "../components/Reveal.jsx";
+import Icon from "../components/Icon.jsx";
 import { events } from "../data/content.js";
 
 // Dated events move to "Past" on their own once the day has gone by.
@@ -39,7 +40,7 @@ export default function Events() {
                 </span>
                 <h3>{e.title}</h3>
                 <p>{e.text}</p>
-                <div className="event__loc">📍 {e.location}</div>
+                <div className="event__loc"><Icon name="pin" size={16} /> {e.location}</div>
                 <div className="flex-wrap-gap mt-16">
                   {e.date === "Upcoming" ? (
                     <>

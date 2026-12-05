@@ -24,7 +24,7 @@ export default function Appeals() {
         <div className="container">
           <SectionHeading
             eyebrow="Answer the Call"
-            title="Where help is needed now"
+            title="Where help is needed *now*"
           />
           <div className="appeal-grid">
             {appeals.map((a, i) => (

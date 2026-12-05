@@ -476,10 +476,11 @@ export const navGroups = [
     mega: [
       {
         title: "What we do",
+        wide: true, // two columns of links so the panel stays short
         links: [
           ...["orphan-care", "education", "wash", "health-services", "community-services", "microfinance", "disaster-management"]
             .map((slug) => programs.find((p) => p.slug === slug))
-            .map((p) => ({ label: p.title, to: `/programs/${p.slug}`, desc: p.summary })),
+            .map((p) => ({ label: p.title, to: `/programs/${p.slug}`, desc: p.summary, icon: p.icon })),
           { label: "All programmes", to: "/programs", desc: "See our work side by side" },
         ],
       },

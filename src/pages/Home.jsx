@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Hero from "../components/Hero.jsx";
+import Ticker from "../components/Ticker.jsx";
 import ProgramExplorer from "../components/ProgramExplorer.jsx";
 import PhotoGrid from "../components/PhotoGrid.jsx";
 import Tilt from "../components/Tilt.jsx";
@@ -24,6 +25,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Ticker />
 
       {/* Impact strip */}
       <section className="section--deep" style={{ paddingBlock: "clamp(40px,6vw,64px)" }}>
@@ -68,7 +70,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             eyebrow="What We Do"
-            title="Relief, care and dignity for women and families"
+            title="Relief, care and dignity for *women and families*"
             text="For over two decades we have stood with Pakistan's most vulnerable — through disaster, illness, poverty and loss."
           />
           <ProgramExplorer />
@@ -85,7 +87,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             eyebrow="Our Reach"
-            title="Measured impact, real lives"
+            title="Measured impact, *real lives*"
             text="Numbers drawn from our published programme reporting — every figure is a person we served."
           />
           <div className="reach">
@@ -109,7 +111,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             eyebrow="Featured Causes"
-            title="Give in the way that moves you"
+            title="Give in the way that *moves you*"
             text="From obligatory Zakat to voluntary Sadaqah and interest-free loans — choose the path of giving that fits you."
           />
           <p className="center zakat-cta">
@@ -138,7 +140,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             eyebrow="Urgent Appeals"
-            title="Answer the call"
+            title="Answer *the call*"
             text="Time-critical campaigns where your support changes outcomes immediately."
           />
           <div className="appeal-grid">
@@ -170,7 +172,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             eyebrow="Get Involved"
-            title="Three ways to stand with us"
+            title="Three ways to *stand with us*"
             text="However you can help, there is a place for you in this work."
           />
           <div className="card-grid">
@@ -195,7 +197,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             eyebrow="Moments"
-            title="See your support at work"
+            title="See your support *at work*"
             text="Tap any photograph to look closer."
           />
           <PhotoGrid photos={moments} className="gallery-grid moments" />
@@ -210,7 +212,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             eyebrow="Latest News"
-            title="Stories from the field"
+            title="Stories from *the field*"
             text="Updates on relief, rehabilitation and the people behind the mission."
           />
           <div className="news-grid">
@@ -241,7 +243,7 @@ export default function Home() {
         <div className="container">
           <Reveal className="cta-banner cta-banner--photo">
             <img className="cta-banner__photo" src="/images/work/orphan-care/g4.jpg" alt="" loading="lazy" />
-            <h2>Your generosity is someone's lifeline.</h2>
+            <h2>Your generosity is someone's <em>lifeline.</em></h2>
             <p>
               Every gift — small or large — reaches a woman or child who needs it
               most. Give today and watch your impact grow.

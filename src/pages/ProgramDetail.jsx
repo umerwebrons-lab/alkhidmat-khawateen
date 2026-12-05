@@ -55,7 +55,7 @@ export default function ProgramDetail() {
       {page.stats && (
         <section className="section section--soft">
           <div className="container">
-            <SectionHeading eyebrow="Programme Highlights" title="At a glance" />
+            <SectionHeading eyebrow="Programme Highlights" title="At a *glance*" />
             <ul className="facts">
               {page.stats.map(([value, label]) => (
                 <li key={label}>
@@ -117,7 +117,7 @@ export default function ProgramDetail() {
 
       <section className="section section--soft">
         <div className="container">
-          <SectionHeading eyebrow="Gallery" title="From the programme" />
+          <SectionHeading eyebrow="Gallery" title="From the *programme*" />
           <div className="shots">
             {page.gallery.map((g) => (
               <figure key={g.src}>

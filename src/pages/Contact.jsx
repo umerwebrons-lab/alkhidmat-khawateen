@@ -5,6 +5,7 @@ import { site } from "../data/content.js";
 import Faq from "../components/Faq.jsx";
 import MailReady from "../components/MailReady.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
+import Icon from "../components/Icon.jsx";
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
@@ -47,31 +48,31 @@ export default function Contact() {
               </p>
               <ul className="info-list">
                 <li>
-                  <span className="ic">📞</span>
+                  <span className="ic"><Icon name="phone" /></span>
                   <div>
                     <b>Helpline</b>
-                    <span>{site.phone} · Mon–Sat, 9am–6pm</span>
+                    <span><a href={`tel:${site.phone.replace(/\D/g, "")}`}>{site.phone}</a> · Mon–Sat, 9am–6pm</span>
                   </div>
                 </li>
                 <li>
-                  <span className="ic">✉️</span>
+                  <span className="ic"><Icon name="mail" /></span>
                   <div>
                     <b>Email</b>
-                    <span>{site.email}</span>
+                    <span><a href={`mailto:${site.email}`}>{site.email}</a></span>
                   </div>
                 </li>
                 <li>
-                  <span className="ic">📍</span>
+                  <span className="ic"><Icon name="pin" /></span>
                   <div>
                     <b>Head Office</b>
                     <span>{site.address}</span>
                   </div>
                 </li>
                 <li>
-                  <span className="ic">🤝</span>
+                  <span className="ic"><Icon name="heart" /></span>
                   <div>
                     <b>Volunteer</b>
-                    <span><Link to="/volunteer" style={{ color: "var(--brand-700)", fontWeight: 600 }}>Sign up online</Link> or call the helpline</span>
+                    <span><Link to="/volunteer">Sign up online</Link> or call the helpline</span>
                   </div>
                 </li>
               </ul>
@@ -130,7 +131,7 @@ export default function Contact() {
 
       <section className="section section--soft anchor" id="faqs">
         <div className="container">
-          <SectionHeading eyebrow="FAQs" title="Common questions" />
+          <SectionHeading eyebrow="FAQs" title="Common *questions*" />
           <Faq />
         </div>
       </section>

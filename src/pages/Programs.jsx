@@ -42,11 +42,11 @@ export default function Programs() {
                     </div>
                   </div>
                   <div className="offer__actions mt-16">
-                    <Link to={`/programs/${p.slug}`} className="btn btn--outline btn--sm">
-                      Read more<span className="sr-only"> about {p.title}</span>
-                    </Link>
                     <Link to={`/donate?cause=${p.causeId || p.slug}`} className="btn btn--primary btn--sm">
                       Donate<span className="sr-only"> to {p.title}</span>
+                    </Link>
+                    <Link to={`/programs/${p.slug}`} className="btn btn--outline btn--sm">
+                      Read more<span className="sr-only"> about {p.title}</span>
                     </Link>
                   </div>
                 </div>

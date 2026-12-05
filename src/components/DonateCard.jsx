@@ -1,6 +1,6 @@
 import { useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
-import { donateCauses } from "../data/content.js";
+import { donateCauses, site } from "../data/content.js";
 
 // "Donate in seconds" box shown on the left of the hero.
 export default function DonateCard() {
@@ -24,7 +24,7 @@ export default function DonateCard() {
         <img key={cause.id} className="donate-card__thumb" src={cause.image} alt="" style={{ objectPosition: cause.focus }} />
         <div>
           <h2 className="donate-card__title">Donate in seconds</h2>
-          <div className="donate-card__sub">Zakat-eligible</div>
+          <div className="donate-card__sub">Pick a cause, choose an amount</div>
         </div>
       </div>
 
@@ -81,6 +81,20 @@ export default function DonateCard() {
       <p className="muted center donate-card__foot">
         Prefer to browse? <Link to="/donate" className="text-link">All ways to give →</Link>
       </p>
+      <ul className="donate-card__trust">
+        <li>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+          Zakat-eligible
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
+          {site.phone}
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          Since 2000
+        </li>
+      </ul>
     </form>
   );
 }

@@ -20,7 +20,7 @@ export default function Donate() {
   const offers = (
     <section className="section section--soft" id="causes" key="causes">
       <div className="container">
-        <SectionHeading eyebrow="Choose Where to Give" title="All programmes and appeals" />
+        <SectionHeading eyebrow="Choose Where to Give" title="All programmes and *appeals*" />
         <CauseGrid selected={selected} />
       </div>
     </section>
@@ -49,8 +49,8 @@ export default function Donate() {
         <div className="container">
           <Reveal className="section-head">
             <span className="eyebrow">Other Ways to Give</span>
-            <h2 style={{ marginTop: 16, fontSize: "clamp(1.8rem,3.6vw,2.6rem)" }}>
-              Bank transfer & doorstep collection
+            <h2 className="section-head__title">
+              Bank transfer & <em>doorstep collection</em>
             </h2>
             <p>
               Prefer to give directly? Deposit into any of our accounts or call

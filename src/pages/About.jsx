@@ -24,7 +24,7 @@ export default function About() {
             <Reveal delay={1}>
               <span className="eyebrow">Who We Are</span>
               <h2 style={{ marginTop: 16, fontSize: "clamp(1.7rem,3.4vw,2.4rem)" }}>
-                A women-led movement of compassion
+                A women-led movement of <em>compassion</em>
               </h2>
               <p className="lead" style={{ marginTop: 14 }}>
                 Alkhidmat Khawateen Trust Pakistan is an independent,
@@ -76,13 +76,17 @@ export default function About() {
 
       <section className="section section--soft anchor" id="impact">
         <div className="container">
-          <SectionHeading eyebrow="Our Reach" title="Measured impact, real lives" />
+          <SectionHeading eyebrow="Our Reach" title="Measured impact, *real lives*" />
           <div className="reach">
             {reachStats.map((r, i) => (
-              <Reveal key={i} delay={i % 3} className="reach__item">
-                <img src={r.icon} alt="" />
-                <div className="reach__value">{r.value}</div>
-                <div className="reach__label">{r.label}</div>
+              <Reveal key={i} delay={i % 3}>
+                <Link to={r.to} className="reach__item">
+                  <img className="reach__photo" src={r.photo} alt="" loading="lazy" />
+                  <span className="reach__text">
+                    <span className="reach__value">{r.value}</span>
+                    <span className="reach__label">{r.label}</span>
+                  </span>
+                </Link>
               </Reveal>
             ))}
           </div>
@@ -91,7 +95,7 @@ export default function About() {
 
       <section className="section anchor" id="values">
         <div className="container">
-          <SectionHeading eyebrow="What Guides Us" title="Our values" />
+          <SectionHeading eyebrow="What Guides Us" title="Our *values*" />
           <div className="card-grid value-grid">
             {values.map((v, i) => (
               <Reveal key={i} delay={i} className="value">
@@ -105,7 +109,7 @@ export default function About() {
 
       <section className="section section--soft">
         <div className="container">
-          <SectionHeading eyebrow="Our Journey" title="Twenty-five years of service" />
+          <SectionHeading eyebrow="Our Journey" title="Twenty-five years of *service*" />
           <ul className="timeline">
             {timeline.map((t, i) => (
               <Reveal as="li" key={i} delay={i}>

@@ -46,6 +46,7 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
   return (
     <>
       <a
@@ -63,6 +64,8 @@ export default function App() {
       <Navbar />
       <ScrollToTop />
       <main id="main" tabIndex={-1}>
+        {/* keyed wrapper replays the page-enter fade on every route change */}
+        <div key={pathname} className="page-enter">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -78,6 +81,7 @@ export default function App() {
           <Route path="/zakat" element={<Zakat />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </div>
       </main>
       <Footer />
       <BackToTop />
