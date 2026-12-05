@@ -27,8 +27,9 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   (hover mega-menu panels + grouped mobile drawer), `Footer`, `Tilt` (3D tilt + glare wrapper),
   `Reveal` (IntersectionObserver fade-up), `CountUp` (replayable counters), `DonateCard`, `SectionHeading`,
   `MailReady` (form hand-off to the visitor's email app), `CopyButton`, `Faq`, `BackToTop`.
-- `src/lib/contact.js` builds mailto links. There is no backend: forms and pledges must never claim
-  that something was sent or charged.
+- `src/lib/contact.js` builds mailto links. Forms and pledges must never claim that something was charged.
+  They are saved through the PHP API when it is there (Hostinger) and fall back to the mailto hand-off when it
+  is not (GitHub Pages, the offline single file); see "Donor accounts" below.
 - Opened from disk (`file:`), `main.jsx` switches to HashRouter so the single-file build works offline.
 - Page titles and hash scrolling (`/about#impact`, `/contact#faqs`) live in `App.jsx`.
 - `/zakat` is a client-side calculator; metal prices are entered by the visitor, never hardcoded. The rules live
@@ -45,6 +46,45 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
 - `/donate?cause=<id>&amount=<n>` is the canonical deep link into the donation flow. Monthly giving
   was removed at the client's request (2026-12-05); do not add it back.
 - **Write image paths as literal strings** — both production builds find and rewrite them by text.
+
+## Donor accounts (PHP API in `server/api`, added 2026-12-06)
+- **Server:** plain PHP 8 + PDO (MySQL on Hostinger, SQLite in dev), no framework, no Composer. One file per endpoint
+  (`auth/`, `account/`, `donations/`, `admin/`, `forms/`), helpers in `lib/`, schema in `schema/mysql.sql`.
+  `_bootstrap.php` loads `config.php` (secrets, never in git, never in the build) or `config.dev.php` when `AKT_DEV=1`.
+  `api/.htaccess` blocks `lib/`, `schema/`, `assets/`, `_data/` and the config files from the web.
+- **Sessions:** cookie `akt_sid` (httponly, SameSite=Lax, 30 days), files in `api/_data/sessions` (or `data_dir`).
+  Every POST needs the `X-CSRF-Token` header; `auth/me.php` hands out the token.
+- **Anti-spam** on register, pledge, contact, volunteer and forgot-password: hidden honeypot field `website`, form
+  timing (`elapsedMs`, minimum `min_form_ms`), per-IP rate limits, and Cloudflare Turnstile when keys are configured.
+  Login: honeypot + Turnstile + lockout (20 failures per IP or 8 per email in 15 min).
+- **Accounts:** email + password (min 8 chars, not digits only) or Google (ID token checked with Google's tokeninfo:
+  aud, iss, exp, email_verified). Email verification links last 3 days, reset links 1 hour (stored hashed).
+  Guest pledges and office donations join an account only after its email is verified. Linking Google to an
+  account whose email was never verified removes that account's password (someone else may have registered it).
+- **Donations:** status `pledged` → `received` (staff confirm in `/admin`; a receipt number `AKT-R-YYYY-00001` is
+  issued once and kept) or `cancelled`. Pledge references look like `AKT-261206-7KQ3`. PDFs (`donations/pdf.php`):
+  "DONATION RECEIPT" once received, "PLEDGE SUMMARY" (clearly not a receipt, with bank details) before; drawn by the
+  tiny writer in `lib/pdf.php` (built-in Helvetica, embedded JPEG logo). Admins are the verified emails in
+  `admin_emails`.
+- **Frontend:** `src/lib/api.js` (fetch + CSRF; `ApiError.offline` when there is no PHP), `src/lib/auth.jsx`
+  (`AuthProvider`/`useAuth`; works without a provider for ssr-check, and loads third-party scripts only when
+  configured), `components/AntiSpam.jsx` (`useAntiSpam`), `GoogleButton.jsx`, `AuthShell.jsx` (layout + fields).
+  Pages: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/account` (stats, history
+  with filters/search/year, PDF downloads, profile & password), `/admin` (confirm payments, record office donations,
+  messages). Header: Log in / Register, or the account menu once signed in.
+- **Dev:** `npm run dev:api` (PHP on :8787; Vite proxies `/api`; emails go to `server/api/_data/mail.log`; Turnstile
+  uses Cloudflare's always-pass test keys; `admin@akt.test` is the dev admin). `npm run test:api` = 40 API tests on a
+  throwaway server. Windows PHP from winget has no php.ini or CA certificates: `scripts/php-args.mjs` passes the
+  extensions and writes Node's root certificates to a temp file for curl.
+- **Hostinger setup (once):**
+  1. hPanel → Databases → MySQL: create a database + user; phpMyAdmin → Import `api/schema/mysql.sql`.
+  2. Upload `release/alkhidmat-hostinger.zip` to public_html and extract (it contains `api/` but no `config.php`).
+  3. File Manager: copy `api/config.sample.php` to `api/config.php` and fill in db, `app_url`, `mail_from` (an address
+     created in hPanel → Emails), `mail_to`, `admin_emails`, and optionally `google_client_id` and `turnstile` keys.
+  4. Google sign-in: Google Cloud console → Credentials → OAuth client ID (Web), Authorised JavaScript origin = the site.
+  5. Turnstile: Cloudflare dashboard → Turnstile → add the domain → site key + secret.
+  6. Register on the site with an `admin_emails` address, confirm the email, then open `/admin`.
+  If Turnstile or Google calls fail, the PHP error log shows `[akt-api] ...` lines with the reason.
 
 ## Design system (client-approved — do not drift)
 - Brand blue **#0060AE** scale in `:root` as `--brand-900 … --brand-50` (global.css). Deep navy
@@ -123,6 +163,11 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-06 (donor accounts):** register/login (email or Google), donor dashboard with full history, filters,
+  per-cause totals and PDF receipts/pledge summaries, staff admin panel, anti-spam on every public form, Log in /
+  Register buttons in the header. Pledges, contact and volunteer forms now save through the API on Hostinger and keep
+  the email fallback elsewhere. Checked end to end in a browser at 1440/1100/390 (30 checks: register → pledge →
+  admin confirms → donor downloads the receipt), plus the no-PHP fallback on a static server.
 - **2026-12-06 (bank accounts):** real accounts on /donate, grouped by city tabs (account title, number, IBAN in
   groups of four, branch, SWIFT, contact, copy buttons), NTN and a "share your receipt" line. IBAN checksum test
   added to `npm test`. Family Support labelled as one-off. Zakat guidance approved by Umer as written.
@@ -170,6 +215,9 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
   facts changed). Pages switched to the split-asset build (~1 s load instead of ~80 s).
 
 ## Open items (need input from Umer / the client)
+- **Donor accounts go-live:** needs the Hostinger setup above (MySQL database, `api/config.php`, a sending email
+  address, admin emails). Google sign-in and Turnstile stay hidden until their keys are added. Accounts do not work
+  on GitHub Pages (no PHP); there the site explains this and falls back to email.
 - **Payment gateway:** Donate flow is UI only (bank / JazzCash / EasyPaisa states). Needs gateway
   credentials before it can take real payments.
 - **Bank details:** the 9 real accounts (5 Karachi, 1 each in Islamabad, Lahore, Faisalabad, Peshawar; NTN

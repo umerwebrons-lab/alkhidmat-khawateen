@@ -1,0 +1,14 @@
+# API folder: only the endpoint scripts may be reached from the web.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Private folders: helpers, database schema, sessions, local data
+  RewriteRule ^(lib|schema|assets|_data)(/|$) - [F,L]
+  # Configuration and bootstrap files are never served
+  RewriteRule ^(config(\.sample|\.dev)?\.php|_bootstrap\.php)$ - [F,L]
+</IfModule>
+
+<FilesMatch "\.(sql|log|sqlite|md|ini)$">
+  Require all denied
+</FilesMatch>

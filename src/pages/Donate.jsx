@@ -49,7 +49,7 @@ export default function Donate() {
       {/* Arriving with a chosen cause goes straight to the form; otherwise browse first. */}
       {selected ? [form, offers] : [offers, form]}
 
-      <section className="section section--soft">
+      <section className="section section--soft anchor" id="bank-accounts">
         <div className="container">
           <Reveal className="section-head">
             <span className="eyebrow">Other Ways to Give</span>

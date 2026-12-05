@@ -17,12 +17,19 @@ import Zakat from "./pages/Zakat.jsx";
 import ProgramDetail from "./pages/ProgramDetail.jsx";
 import { programPage } from "./data/programPages.js";
 import BackToTop from "./components/BackToTop.jsx";
+import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
+import Account from "./pages/Account.jsx";
+import Admin from "./pages/Admin.jsx";
+import { ForgotPassword, ResetPassword, VerifyEmail } from "./pages/AccountRecovery.jsx";
 
 const homeTitle = "Alkhidmat Khawateen — Empowering Women, Uplifting Communities";
 const titles = {
   "/": homeTitle, "/about": "About", "/programs": "Our Work", "/appeals": "Appeals",
   "/events": "Events", "/gallery": "Gallery", "/volunteer": "Volunteer", "/news": "News",
   "/contact": "Contact", "/donate": "Donate", "/zakat": "Zakat Calculator",
+  "/login": "Log in", "/register": "Create an account", "/account": "My donations", "/admin": "Donations admin",
+  "/forgot-password": "Reset your password", "/reset-password": "Choose a new password", "/verify-email": "Confirm your email",
 };
 
 function ScrollToTop() {
@@ -79,6 +86,13 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/donate" element={<Donate />} />
           <Route path="/zakat" element={<Zakat />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </div>

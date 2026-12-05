@@ -21,6 +21,8 @@ export default defineConfig({
     host: true,
     port: 5173,
     allowedHosts: true,
+    // Donor accounts: `npm run dev:api` serves the PHP API on 8787
+    proxy: { "/api": `http://127.0.0.1:${process.env.AKT_API_PORT || 8787}` },
   },
   preview: {
     host: true,

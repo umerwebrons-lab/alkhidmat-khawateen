@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { navGroups } from "../data/content.js";
+import { useAuth } from "../lib/auth.jsx";
+import { initials } from "../lib/format.js";
 
 const Chevron = ({ className }) => (
   <svg
@@ -17,7 +19,73 @@ const Chevron = ({ className }) => (
   </svg>
 );
 
+const UserIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="8.5" r="3.8" />
+    <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+  </svg>
+);
+
+function AccountMenu({ user, logout }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => !box.current?.contains(e.target) && setOpen(false);
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  return (
+    <div className="acct-menu" ref={box}>
+      <button
+        type="button"
+        className="acct-menu__btn"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="avatar" aria-hidden="true">{initials(user.name)}</span>
+        <span className="acct-menu__name">{user.name.split(" ")[0]}</span>
+        <Chevron />
+        <span className="sr-only">Account menu</span>
+      </button>
+      {open && (
+        <div className="acct-menu__panel">
+          <div className="acct-menu__who">
+            <b>{user.name}</b>
+            <small>{user.email}</small>
+          </div>
+          <Link to="/account">My donations</Link>
+          <Link to="/account?tab=profile">Profile &amp; security</Link>
+          {user.isAdmin && <Link to="/admin">Admin panel</Link>}
+          <button
+            type="button"
+            onClick={async () => {
+              setOpen(false);
+              await logout();
+              navigate("/");
+            }}
+          >
+            Log out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Navbar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false); // mobile drawer
   const [mega, setMega] = useState(null); // open mega group label
@@ -130,6 +198,19 @@ export default function Navbar() {
         </nav>
 
         <div className="nav__actions">
+          {user ? (
+            <AccountMenu user={user} logout={logout} />
+          ) : (
+            <>
+              <Link to="/login" className="nav__login">
+                <UserIcon />
+                <span>Log in</span>
+              </Link>
+              <Link to="/register" className="btn btn--outline btn--sm nav__register">
+                Register
+              </Link>
+            </>
+          )}
           <Link to="/donate" className="btn btn--primary btn--sm">
             Donate
           </Link>
@@ -221,6 +302,38 @@ export default function Navbar() {
             )}
           </div>
         ))}
+        <div className="nav__drawer-account">
+          {user ? (
+            <>
+              <div className="nav__drawer-user">
+                <span className="avatar" aria-hidden="true">{initials(user.name)}</span>
+                <span>
+                  <b>{user.name}</b>
+                  <small>{user.email}</small>
+                </span>
+              </div>
+              <Link to="/account" className="nav__drawer-sub" onClick={() => setOpen(false)}>My donations</Link>
+              <Link to="/account?tab=profile" className="nav__drawer-sub" onClick={() => setOpen(false)}>Profile &amp; security</Link>
+              {user.isAdmin && <Link to="/admin" className="nav__drawer-sub" onClick={() => setOpen(false)}>Admin panel</Link>}
+              <button
+                type="button"
+                className="nav__drawer-sub nav__drawer-logout"
+                onClick={async () => {
+                  setOpen(false);
+                  await logout();
+                  navigate("/");
+                }}
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <div className="nav__drawer-auth">
+              <Link to="/login" className="btn btn--outline" onClick={() => setOpen(false)}>Log in</Link>
+              <Link to="/register" className="btn btn--outline" onClick={() => setOpen(false)}>Register</Link>
+            </div>
+          )}
+        </div>
         <Link
           to="/donate"
           className="nav__drawer-cta"

@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, HashRouter } from "react-router-dom";
 import App from "./App.jsx";
+import { AuthProvider } from "./lib/auth.jsx";
 import "./styles/global.css";
 
 // VITE_BASE_PATH is set by the GitHub Pages workflow (e.g. "/alkhidmat-khawateen")
@@ -18,7 +19,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       basename={offline ? "/" : import.meta.env.VITE_BASE_PATH || "/"}
       future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
     >
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </Router>
   </React.StrictMode>
 );

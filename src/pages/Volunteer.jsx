@@ -3,6 +3,10 @@ import { Link } from "react-router-dom";
 import Reveal from "../components/Reveal.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import MailReady from "../components/MailReady.jsx";
+import FormSent from "../components/FormSent.jsx";
+import { useAntiSpam } from "../components/AntiSpam.jsx";
+import { useAuth } from "../lib/auth.jsx";
+import { post } from "../lib/api.js";
 import Icon from "../components/Icon.jsx";
 import { site } from "../data/content.js";
 
@@ -23,7 +27,11 @@ const roles = [
 ];
 
 export default function Volunteer() {
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState(false); // false | "mail" | "api"
+  const { status } = useAuth();
+  const spam = useAntiSpam();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -35,9 +43,22 @@ export default function Volunteer() {
 
   const update = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setSent(true);
+    if (status !== "ready") return setSent("mail");
+    if (!spam.ready) return setError("Please complete the security check.");
+    setBusy(true);
+    setError("");
+    try {
+      await post("forms/volunteer.php", { ...form, ...spam.payload() });
+      setSent("api");
+    } catch (err) {
+      if (err.offline) return setSent("mail");
+      setError(err.message);
+      spam.reset();
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -94,7 +115,7 @@ export default function Volunteer() {
                 left
                 eyebrow="Join Us"
                 title="Register your *interest*"
-                text="Tell us a little about yourself, then send us the prepared email to register."
+                text={status === "ready" ? "Tell us a little about yourself and our volunteer team will be in touch." : "Tell us a little about yourself, then send us the prepared email to register."}
               />
               <ul className="info-list" style={{ marginTop: 24 }}>
                 <li>
@@ -115,7 +136,12 @@ export default function Volunteer() {
             </div>
 
             <Reveal className="panel">
-              {sent ? (
+              {sent === "api" ? (
+                <FormSent
+                  title="Application received. JazakAllah khair!"
+                  text={`Our volunteer team will call you on ${form.phone} to find the right role for you.`}
+                />
+              ) : sent ? (
                 <MailReady
                   subject={`Volunteer application: ${form.interest}`}
                   lines={[`Name: ${form.name}`, `Phone: ${form.phone}`, `Email: ${form.email}`, `City: ${form.city}`, `Interest: ${form.interest}`, "", form.message]}
@@ -162,8 +188,10 @@ export default function Volunteer() {
                       style={{ resize: "vertical" }}
                     />
                   </div>
-                  <button className="btn btn--primary btn--block btn--lg mt-24" type="submit">
-                    Prepare application
+                  {status === "ready" && <div className="mt-16">{spam.fields}</div>}
+                  {error && <div className="form-error mt-16" role="alert">{error}</div>}
+                  <button className="btn btn--primary btn--block btn--lg mt-24" type="submit" disabled={busy}>
+                    {busy ? "Sending…" : status === "ready" ? "Send application" : "Prepare application"}
                   </button>
                 </form>
               )}

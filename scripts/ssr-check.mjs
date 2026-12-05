@@ -13,6 +13,7 @@ try {
   const pages = [
     "Home", "About", "Programs", "Appeals", "Events",
     "Gallery", "Volunteer", "News", "Contact", "Donate", "Zakat", "NotFound",
+    "Login", "Register", "Account", "Admin",
   ];
   for (const p of pages) {
     const mod = await vite.ssrLoadModule(`/src/pages/${p}.jsx`);
@@ -21,6 +22,12 @@ try {
       React.createElement(MemoryRouter, null, React.createElement(Comp))
     );
     console.log("OK  ", p, "→", html.length, "chars");
+  }
+  // account recovery pages share one module
+  const rec = await vite.ssrLoadModule("/src/pages/AccountRecovery.jsx");
+  for (const name of ["ForgotPassword", "ResetPassword", "VerifyEmail"]) {
+    const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(rec[name])));
+    console.log("OK  ", name, "->", html.length, "chars");
   }
   // programme pages need their route parameter
   const { Routes, Route } = await vite.ssrLoadModule("react-router-dom");

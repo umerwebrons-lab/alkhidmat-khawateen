@@ -1,5 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useAuth } from "../lib/auth.jsx";
+import { apiUrl, post } from "../lib/api.js";
+import { useAntiSpam } from "./AntiSpam.jsx";
+import { DownloadIcon } from "../pages/Account.jsx";
 import { donateCauses, paymentMethods, site } from "../data/content.js";
 import CopyButton from "./CopyButton.jsx";
 import { mailtoLink } from "../lib/contact.js";
@@ -36,6 +40,49 @@ export default function DonateFlow() {
     message: "",
   });
   const [payMethod, setPayMethod] = useState(paymentMethods[0].id);
+
+  // Saved pledge from the server (null until saved, or when the site has no API)
+  const { user, status } = useAuth();
+  const spam = useAntiSpam();
+  const [saved, setSaved] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
+
+  // Logged-in donors don't retype their details
+  useEffect(() => {
+    if (user) setDetails((d) => ({ ...d, name: d.name || user.name, email: d.email || user.email, phone: d.phone || user.phone || "" }));
+  }, [user]);
+
+  const submitPledge = async () => {
+    if (status !== "ready") return setStep(4); // no server here: fall back to the email summary
+    if (!spam.ready) return setSendError("Please complete the security check.");
+    setSending(true);
+    setSendError("");
+    try {
+      const { donation } = await post("donations/create.php", {
+        causeId: cause.id,
+        cause: cause.name,
+        gift: chosen?.label || "",
+        amount: effective,
+        method: payMethod,
+        ...details,
+        ...spam.payload(),
+      });
+      setSaved(donation);
+      setStep(4);
+    } catch (e) {
+      if (e.offline) return setStep(4);
+      setSendError(e.message);
+      spam.reset();
+    } finally {
+      setSending(false);
+    }
+  };
+  const startOver = () => {
+    setSaved(null);
+    setStep(1);
+    spam.reset();
+  };
 
   const chosen = !custom ? cause.options[pick] : null;
   const effective = custom ? Number(custom) : chosen?.amount || 0;
@@ -268,18 +315,25 @@ export default function DonateFlow() {
               ))}
               </fieldset>
 
+              {status === "ready" && <div className="mt-16">{spam.fields}</div>}
+              {sendError && <div className="form-error mt-16" role="alert">{sendError}</div>}
+
               <div className="flex-wrap-gap" style={{ marginTop: 24 }}>
                 <button className="btn btn--ghost" onClick={() => setStep(2)}>
                   ← Back
                 </button>
-                <button className="btn btn--primary btn--lg" onClick={() => setStep(4)}>
-                  Review pledge
+                <button className="btn btn--primary btn--lg" onClick={submitPledge} disabled={sending}>
+                  {sending ? "Saving your pledge…" : status === "ready" ? "Confirm pledge" : "Review pledge"}
                 </button>
               </div>
             </div>
           )}
 
-          {step === 4 && (
+          {step === 4 && saved && (
+            <PledgeSaved saved={saved} user={user} email={details.email} onAgain={startOver} />
+          )}
+
+          {step === 4 && !saved && (
             <div>
               <h2 style={{ fontSize: "1.5rem" }}>Your pledge is ready, {details.name.trim().split(" ")[0] || "friend"}</h2>
               <p className="muted" style={{ marginTop: 8 }}>
@@ -322,6 +376,74 @@ export default function DonateFlow() {
         </div>
         <p className="summary-card__note">Zakat-eligible · No payment is taken on this site yet.</p>
       </aside>
+    </div>
+  );
+}
+
+const payNext = {
+  bank: "Transfer the amount to any of our bank accounts (listed below), quoting your reference, then send us the transfer slip.",
+  jazzcash: "Our team will call you with the JazzCash account to send it to. You can also call the helpline any time.",
+  easypaisa: "Our team will call you with the EasyPaisa account to send it to. You can also call the helpline any time.",
+  card: "Card payments online are coming soon. Our team will contact you to arrange your gift, or you can use a bank transfer.",
+};
+
+function PledgeSaved({ saved, user, email, onAgain }) {
+  return (
+    <div className="pledge-done" role="status">
+      <span className="pledge-done__ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m5 12.5 4.2 4.2L19 7" />
+        </svg>
+      </span>
+      <h2>Your pledge is saved. JazakAllah khair!</h2>
+      <p className="muted">Nothing has been charged. Our team has been told about your pledge.</p>
+
+      <div className="pledge-done__ref">
+        <span>Your reference</span>
+        <b>{saved.ref}</b>
+        <CopyButton className="btn btn--sm btn--ghost" label="Copy" text={saved.ref} />
+      </div>
+
+      <div className="pledge-done__next">
+        <h3>To complete your gift of PKR {saved.amount.toLocaleString()}</h3>
+        <p>{payNext[saved.method]}</p>
+        {saved.method === "bank" && (
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => document.getElementById("bank-accounts")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          >
+            Show bank accounts ↓
+          </button>
+        )}
+        <p className="muted">
+          Questions? Call {site.phone} or email {site.email} and quote {saved.ref}.
+        </p>
+      </div>
+
+      {user ? (
+        <div className="pledge-done__acct">
+          <p>This pledge is now in your account. Your official receipt appears there once the payment reaches us.</p>
+          <div className="flex-wrap-gap">
+            <Link className="btn btn--primary" to="/account">View my donations</Link>
+            <a className="btn btn--outline dl-btn" href={apiUrl(`donations/pdf.php?id=${saved.id}`)} download>
+              <DownloadIcon /> Pledge PDF
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div className="pledge-done__acct">
+          <p>
+            <b>Track this gift and download your receipt online.</b> Create a free donor account with <b>{email}</b> and
+            confirm the address: this pledge joins your account automatically.
+          </p>
+          <div className="flex-wrap-gap">
+            <Link className="btn btn--primary" to="/register?next=/account">Create my account</Link>
+            <Link className="btn btn--outline" to="/login?next=/account">I have an account</Link>
+          </div>
+        </div>
+      )}
+      <button type="button" className="btn btn--ghost mt-16" onClick={onAgain}>Make another donation</button>
     </div>
   );
 }

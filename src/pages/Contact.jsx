@@ -4,11 +4,19 @@ import Reveal from "../components/Reveal.jsx";
 import { site } from "../data/content.js";
 import Faq from "../components/Faq.jsx";
 import MailReady from "../components/MailReady.jsx";
+import FormSent from "../components/FormSent.jsx";
+import { useAntiSpam } from "../components/AntiSpam.jsx";
+import { useAuth } from "../lib/auth.jsx";
+import { post } from "../lib/api.js";
 import SectionHeading from "../components/SectionHeading.jsx";
 import Icon from "../components/Icon.jsx";
 
 export default function Contact() {
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState(false); // false | "mail" (hand-off to email app) | "api" (saved)
+  const { status } = useAuth();
+  const spam = useAntiSpam();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -16,9 +24,22 @@ export default function Contact() {
     message: "",
   });
   const update = (k) => (e) => setForm({ ...form, [k]: e.target.value });
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setSent(true);
+    if (status !== "ready") return setSent("mail");
+    if (!spam.ready) return setError("Please complete the security check.");
+    setBusy(true);
+    setError("");
+    try {
+      await post("forms/contact.php", { ...form, ...spam.payload() });
+      setSent("api");
+    } catch (err) {
+      if (err.offline) return setSent("mail");
+      setError(err.message);
+      spam.reset();
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -79,7 +100,17 @@ export default function Contact() {
             </Reveal>
 
             <Reveal delay={1} className="panel">
-              {sent ? (
+              {sent === "api" ? (
+                <FormSent
+                  title="Message sent. Thank you!"
+                  text={`We have your message and will reply to ${form.email}, usually within two working days.`}
+                  onAgain={() => {
+                    setForm({ ...form, message: "" });
+                    setSent(false);
+                    spam.reset();
+                  }}
+                />
+              ) : sent ? (
                 <MailReady
                   subject={`Website enquiry: ${form.subject}`}
                   lines={[`Name: ${form.name}`, `Email: ${form.email}`, "", form.message]}
@@ -119,8 +150,10 @@ export default function Contact() {
                       style={{ resize: "vertical" }}
                     />
                   </div>
-                  <button className="btn btn--primary btn--block btn--lg mt-24" type="submit">
-                    Prepare message
+                  {status === "ready" && <div className="mt-16">{spam.fields}</div>}
+                  {error && <div className="form-error mt-16" role="alert">{error}</div>}
+                  <button className="btn btn--primary btn--block btn--lg mt-24" type="submit" disabled={busy}>
+                    {busy ? "Sending…" : status === "ready" ? "Send message" : "Prepare message"}
                   </button>
                 </form>
               )}

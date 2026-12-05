@@ -31,6 +31,9 @@ Options -MultiViews -Indexes
   # RewriteCond %{HTTPS} off
   # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # The PHP API (donor accounts) answers for itself; never fall back to the app there
+  RewriteRule ^api/ - [L]
+
   # Single-page app: real files and folders are served as-is, every other URL loads index.html
   RewriteRule ^index\\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
@@ -69,6 +72,15 @@ Options -MultiViews -Indexes
 `;
 fs.writeFileSync(path.resolve("dist/.htaccess"), htaccess);
 console.log("Wrote dist/.htaccess");
+
+// PHP API for donor accounts. Secrets (api/config.php) and local data are never shipped: config.php is
+// created once on the server from config.sample.php, and later uploads leave it in place.
+const skip = new Set(["config.php", "config.dev.php", "_data"]);
+fs.cpSync(path.resolve("server/api"), path.resolve("dist/api"), {
+  recursive: true,
+  filter: (src) => !skip.has(path.basename(src)),
+});
+console.log("Copied server/api -> dist/api (without config.php and local data)");
 
 // Zip (Windows 10+ and macOS ship bsdtar, which writes zip files with -a)
 fs.mkdirSync("release", { recursive: true });

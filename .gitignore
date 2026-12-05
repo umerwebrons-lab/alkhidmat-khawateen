@@ -28,3 +28,7 @@ release
 # Env
 .env
 .env.*
+
+# Donor accounts API: live config and local data never go in git
+server/api/config.php
+server/api/_data/
