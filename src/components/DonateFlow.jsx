@@ -11,17 +11,22 @@ export default function DonateFlow() {
   const initialCause =
     donateCauses.find((c) => c.id === params.get("cause"))?.id ||
     donateCauses[0].id;
-  const initialAmount =
-    Number(params.get("amount")) ||
-    donateCauses.find((c) => c.id === initialCause).presets[1];
+  const startOptions = donateCauses.find((c) => c.id === initialCause).options;
+  // ?option=<index> picks a package directly; otherwise ?amount= matches the first package with that price.
+  const optParam = params.get("option");
+  const askedAmount = Number(params.get("amount")) || 0;
+  const initialPick =
+    optParam !== null && startOptions[Number(optParam)]
+      ? Number(optParam)
+      : askedAmount
+      ? startOptions.findIndex((o) => o.amount === askedAmount)
+      : Math.min(1, startOptions.length - 1);
 
   const [step, setStep] = useState(1);
   const [causeId, setCauseId] = useState(initialCause);
   const cause = donateCauses.find((c) => c.id === causeId) || donateCauses[0];
-  const [amount, setAmount] = useState(initialAmount);
-  const [custom, setCustom] = useState(
-    cause.presets.includes(initialAmount) ? "" : String(initialAmount)
-  );
+  const [pick, setPick] = useState(initialPick);
+  const [custom, setCustom] = useState(initialPick < 0 && askedAmount ? String(askedAmount) : "");
 
   const [details, setDetails] = useState({
     name: "",
@@ -32,12 +37,13 @@ export default function DonateFlow() {
   });
   const [payMethod, setPayMethod] = useState(paymentMethods[0].id);
 
-  const effective = custom ? Number(custom) : amount;
+  const chosen = !custom ? cause.options[pick] : null;
+  const effective = custom ? Number(custom) : chosen?.amount || 0;
 
   const setCause = (id) => {
     const c = donateCauses.find((x) => x.id === id);
     setCauseId(id);
-    setAmount(c.presets[1]);
+    setPick(Math.min(1, c.options.length - 1));
     setCustom("");
   };
 
@@ -52,6 +58,7 @@ export default function DonateFlow() {
 
   const pledge = [
     `Cause: ${cause.name}`,
+    chosen?.label && `Gift: ${chosen.label}`,
     `Amount: PKR ${effective.toLocaleString()}`,
     `Preferred method: ${paymentMethods.find((m) => m.id === payMethod).label}`,
     `Name: ${details.name}${details.anonymous ? " (please keep anonymous)" : ""}`,
@@ -94,23 +101,43 @@ export default function DonateFlow() {
                 ))}
               </select>
 
-              <div className="chips" style={{ marginTop: 16 }}>
-                {cause.presets.map((a) => (
-                  <button
-                    key={a}
-                    type="button"
-                    className={`chip ${!custom && amount === a ? "is-active" : ""}`}
-                    aria-pressed={!custom && amount === a}
-                    onClick={() => {
-                      setAmount(a);
-                      setCustom("");
-                    }}
-                  >
-                    <small>PKR</small>
-                    {a.toLocaleString()}
-                  </button>
-                ))}
-              </div>
+              {cause.options.some((o) => o.label) ? (
+                <div className="gift-opts" role="group" aria-label="Giving options">
+                  {cause.options.map((o, n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={`gift-opt ${!custom && pick === n ? "is-active" : ""}`}
+                      aria-pressed={!custom && pick === n}
+                      onClick={() => {
+                        setPick(n);
+                        setCustom("");
+                      }}
+                    >
+                      <span className="gift-opt__amt"><small>PKR</small> {o.amount.toLocaleString()}</span>
+                      <span className="gift-opt__label">{o.label || "Any amount helps"}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="chips" style={{ marginTop: 16 }}>
+                  {cause.options.map((o, n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={`chip ${!custom && pick === n ? "is-active" : ""}`}
+                      aria-pressed={!custom && pick === n}
+                      onClick={() => {
+                        setPick(n);
+                        setCustom("");
+                      }}
+                    >
+                      <small>PKR</small>
+                      {o.amount.toLocaleString()}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <label className="label" style={{ marginTop: 6 }}>
                 Or enter a custom amount
@@ -281,6 +308,12 @@ export default function DonateFlow() {
           <span>Cause</span>
           <b>{cause.name}</b>
         </div>
+        {chosen?.label && (
+          <div className="row">
+            <span>Gift</span>
+            <b>{chosen.label}</b>
+          </div>
+        )}
         <div className="total">
           <span>Total</span>
           <span className="amt">

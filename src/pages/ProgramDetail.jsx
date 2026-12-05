@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import Reveal from "../components/Reveal.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import NotFound from "./NotFound.jsx";
-import { programs } from "../data/content.js";
+import { programs, donateCauses } from "../data/content.js";
 import { programPage, programPages } from "../data/programPages.js";
 
 export default function ProgramDetail() {
@@ -11,6 +11,8 @@ export default function ProgramDetail() {
   if (!page) return <NotFound />;
   const summary = programs.find((p) => p.slug === slug);
   const donate = `/donate?cause=${page.cause}`;
+  const cause = donateCauses.find((c) => c.id === page.cause);
+  const gifts = (cause?.options || []).map((o, n) => ({ o, n })).filter(({ o }) => o.label);
 
   return (
     <>
@@ -51,6 +53,28 @@ export default function ProgramDetail() {
           </div>
         </div>
       </section>
+
+      {gifts.length > 0 && (
+        <section className="section gifts-section">
+          <div className="container">
+            <SectionHeading eyebrow="Ways to Give" title="What your gift *provides*" />
+            <div className="gift-grid">
+              {gifts.map(({ o, n }) => (
+                <Link key={n} to={`/donate?cause=${cause.id}&option=${n}`} className="gift-card">
+                  <span className="gift-card__amt"><small>PKR</small> {o.amount.toLocaleString()}</span>
+                  <span className="gift-card__label">{o.label}</span>
+                  <span className="gift-card__go">Give this →</span>
+                </Link>
+              ))}
+              <Link to={donate} className="gift-card gift-card--any">
+                <span className="gift-card__amt">Any amount</span>
+                <span className="gift-card__label">Choose your own amount for {summary.title}</span>
+                <span className="gift-card__go">Donate →</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {page.stats && (
         <section className="section section--soft">

@@ -31,7 +31,16 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   that something was sent or charged.
 - Opened from disk (`file:`), `main.jsx` switches to HashRouter so the single-file build works offline.
 - Page titles and hash scrolling (`/about#impact`, `/contact#faqs`) live in `App.jsx`.
-- `/zakat` is a client-side calculator; metal prices are entered by the visitor, never hardcoded.
+- `/zakat` is a client-side calculator; metal prices are entered by the visitor, never hardcoded. The rules live
+  in `src/lib/zakat.js` (Hanafi: 7.5 tola gold / 52.5 tola silver nisab, gold-only wealth uses the gold nisab and
+  mixed wealth the silver one, karat purity, debts due now subtracted, 2.5% of the whole net amount rounded up,
+  lunar-year check). `npm test` (`scripts/test-zakat.mjs`) checks them, including the worked example shown on the page.
+- **Donation prices:** each cause in `donateCauses` has `options: [{ amount, label? }]`. Labelled options are the
+  client's own package prices from alkhidmatkhawateen.org/causes-to-donate and its programme pages (read 2026-12-05);
+  unlabelled ones are suggested amounts. Never label an amount with a package the client doesn't price for that cause.
+  `presets` (hero chips) is derived from options. The donate form tracks the chosen option (two packages can share a
+  price), puts "Gift: <label>" in the pledge, and accepts `?option=<index>` as well as `?amount=`. Programme pages show
+  the labelled options as "Ways to give" cards.
 - `src/pages/`: Home, About, Programs ("Our Work"), ProgramDetail, Appeals, Events, Gallery, News, Donate (4-step flow), Volunteer, Contact, NotFound.
 - `/donate?cause=<id>&amount=<n>` is the canonical deep link into the donation flow. Monthly giving
   was removed at the client's request (2026-12-05); do not add it back.
@@ -114,6 +123,11 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-06 (pricing + Zakat):** donation amounts aligned with the client's live prices (Winter pack 8,000;
+  Aghosh 20,000 / Family Support 5,500; Education 3,000–8,000; Microfinance 12,000 / 75,000; WASH 120,000–2.5M;
+  Health 3,000–100,000; Community 10,000–2.5M; Sadaqah goat 20,000); named gift options on /donate and "Ways to give"
+  cards on programme pages. Zakat calculator rebuilt: tola/gram, gold by karat, nisab choice, lunar year, field
+  hints, how-it-works steps, include/exclude lists, worked example, FAQs, sticky result bar on phones; 15 rule tests.
 - **2026-12-05 (hero round 3 + Hostinger build):** hero gets a rotating light border on the slider frame
   (`@property --frame-angle` conic gradient + blurred bloom), a pointer-following spotlight, rising sparks,
   thumbnail slide picker with a progress line (dots on phones), and an "Appeals open" chip on the donate card
@@ -156,7 +170,12 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 - **Payment gateway:** Donate flow is UI only (bank / JazzCash / EasyPaisa states). Needs gateway
   credentials before it can take real payments.
 - **Bank details are placeholders:** `bankDetails` in content.js has `0000-…` account numbers and
-  IBANs. Replace with the real Askari Bank and UBL details.
+  IBANs. The client's causes-to-donate page (read 2026-12-05) lists real accounts (Meezan, MCB, MCB Islamic,
+  Soneri, NBP in Karachi, plus Islamabad, Lahore, Faisalabad and Peshawar branches; NTN 4336457-8), not the Askari
+  Bank / UBL ones assumed here. Copy them in only after the client confirms.
+- **Prices to confirm:** Disaster Management, Palestine and Zakat have no fixed packages on the client's site
+  (suggested amounts used). Family Support (5,500) gives no period. Masjid rehabilitation and the filtration
+  plant are listed at 2,500,000.
 - **Events:** give dated events an `isoDate` so they move to "Past" automatically. Confirm that
   "Vocational Graduation — Batch 14" (April 20, 2026) took place.
 - **Client's live site may be compromised:** its home page held hidden links to gambling domains

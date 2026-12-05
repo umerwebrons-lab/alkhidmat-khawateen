@@ -206,6 +206,9 @@ export const appeals = [
 ];
 
 // Causes power the donate widget / donate page. Amounts are in PKR.
+// `options` are the giving packages. Named ones (label) are the client's own prices from
+// alkhidmatkhawateen.org/causes-to-donate and its programme pages (read 2026-12-05); unnamed ones are
+// suggested amounts. `presets` (the quick chips) is derived from options at the end of this list.
 export const donateCauses = [
   {
     id: "general",
@@ -213,7 +216,7 @@ export const donateCauses = [
     image: "/images/work/community-services/g2.jpg",
     name: "Where Most Needed",
     blurb: "Flexible support for our highest-priority work.",
-    presets: [1000, 5000, 10000, 25000],
+    options: [{ amount: 1000 }, { amount: 5000 }, { amount: 10000 }, { amount: 25000 }],
   },
   {
     id: "winter",
@@ -221,8 +224,13 @@ export const donateCauses = [
     image: "/images/slider/slide-2.jpg",
     focus: "right",
     name: "Winter Appeal",
-    blurb: "Blankets, heaters and warm clothing for freezing families.",
-    presets: [3000, 5000, 12000, 25000],
+    blurb: "Winter Family Packs (warm clothing, blankets and essentials) for families facing the cold.",
+    options: [
+      { amount: 8000, label: "1 Winter Family Pack" },
+      { amount: 16000, label: "2 Winter Family Packs" },
+      { amount: 40000, label: "5 Winter Family Packs" },
+      { amount: 80000, label: "10 Winter Family Packs" },
+    ],
   },
   {
     id: "skills",
@@ -231,7 +239,7 @@ export const donateCauses = [
     page: "/programs/education",
     name: "Skill Development Center",
     blurb: "Fund vocational training and toolkits for women.",
-    presets: [5000, 15000, 30000, 50000],
+    options: [{ amount: 5000 }, { amount: 15000 }, { amount: 30000 }, { amount: 50000 }],
   },
   {
     id: "relief",
@@ -239,8 +247,8 @@ export const donateCauses = [
     image: "/images/work/disaster-management/relief.jpg",
     page: "/programs/disaster-management",
     name: "Emergency Relief",
-    blurb: "Food, shelter and cash for families hit by disaster.",
-    presets: [2000, 5000, 10000, 50000],
+    blurb: "Pakistan Emergency Flood relief: food, shelter and cash for families hit by disaster.",
+    options: [{ amount: 2000 }, { amount: 5000 }, { amount: 10000 }, { amount: 50000 }],
   },
   {
     id: "orphan",
@@ -249,7 +257,12 @@ export const donateCauses = [
     page: "/programs/orphan-care",
     name: "Orphan Care (Aghosh)",
     blurb: "Safe homes, schooling and care for orphaned girls.",
-    presets: [3000, 6000, 12000, 30000],
+    options: [
+      { amount: 5500, label: "Family Support: an orphan cared for in their own home" },
+      { amount: 20000, label: "At Aghosh: one month of care for a child" },
+      { amount: 60000, label: "At Aghosh: three months of care for a child" },
+      { amount: 240000, label: "At Aghosh: a full year for a child" },
+    ],
   },
   {
     id: "microfinance",
@@ -258,7 +271,11 @@ export const donateCauses = [
     page: "/programs/microfinance",
     name: "Islamic Microfinance",
     blurb: "An interest-free loan (Qarz-e-Hasna) for a woman entrepreneur.",
-    presets: [25000, 50000, 100000, 150000],
+    options: [
+      { amount: 12000, label: "A sewing machine" },
+      { amount: 75000, label: "An interest-free loan (Qarz-e-Hasna)" },
+      { amount: 150000, label: "Two interest-free loans" },
+    ],
   },
   {
     id: "zakat",
@@ -267,7 +284,7 @@ export const donateCauses = [
     focus: "right",
     name: "Zakat",
     blurb: "Your obligatory charity, distributed in full to those who qualify.",
-    presets: [2500, 5000, 10000, 25000],
+    options: [{ amount: 2500 }, { amount: 5000 }, { amount: 10000 }, { amount: 25000 }],
   },
   {
     id: "sadaqah",
@@ -275,7 +292,7 @@ export const donateCauses = [
     image: "/images/work/wash/pump.jpg",
     name: "Sadaqah",
     blurb: "A voluntary gift that never diminishes your wealth.",
-    presets: [500, 1000, 5000, 10000],
+    options: [{ amount: 1000 }, { amount: 5000 }, { amount: 10000 }, { amount: 20000, label: "Sadaqah goat" }],
   },
   {
     id: "palestine",
@@ -284,7 +301,7 @@ export const donateCauses = [
     focus: "right",
     name: "Palestine Emergency",
     blurb: "Emergency aid for our brothers and sisters in Palestine.",
-    presets: [2000, 5000, 10000, 25000],
+    options: [{ amount: 2000 }, { amount: 5000 }, { amount: 10000 }, { amount: 25000 }],
   },
   {
     id: "health-services",
@@ -293,7 +310,12 @@ export const donateCauses = [
     page: "/programs/health-services",
     name: "Health Services",
     blurb: "Mother-and-child clinics, mobile health units and maternal care.",
-    presets: [1000, 5000, 10000, 25000],
+    options: [
+      { amount: 3000, label: "Medical supplies" },
+      { amount: 50000, label: "Metabolic disorder aid for a child" },
+      { amount: 75000, label: "A medical camp" },
+      { amount: 100000, label: "A clinic's monthly expenses" },
+    ],
   },
   {
     id: "education",
@@ -302,7 +324,12 @@ export const donateCauses = [
     page: "/programs/education",
     name: "Education",
     blurb: "Community schools and need-based scholarships for girls.",
-    presets: [1000, 5000, 10000, 25000],
+    options: [
+      { amount: 3000, label: "Child Protection Centres" },
+      { amount: 3000, label: "Hifz & Nazra Quran" },
+      { amount: 5000, label: "Educational kits" },
+      { amount: 8000, label: "Alfalah scholarship" },
+    ],
   },
   {
     id: "wash",
@@ -311,7 +338,12 @@ export const donateCauses = [
     page: "/programs/wash",
     name: "WASH Program",
     blurb: "Clean water, sanitation and hygiene facilities.",
-    presets: [1000, 5000, 10000, 25000],
+    options: [
+      { amount: 120000, label: "A community hand pump" },
+      { amount: 220000, label: "A water well" },
+      { amount: 800000, label: "A solar submersible pump" },
+      { amount: 2500000, label: "A water filtration plant" },
+    ],
   },
   {
     id: "community-services",
@@ -319,19 +351,27 @@ export const donateCauses = [
     image: "/images/work/community-services/ramadan.jpg",
     page: "/programs/community-services",
     name: "Community Services",
-    blurb: "Legal aid, rights counselling and neighbourhood support.",
-    presets: [1000, 5000, 10000, 25000],
+    blurb: "Food and winter packages, wedding support, Sadaqah and masjid rehabilitation.",
+    options: [
+      { amount: 10000, label: "A food package" },
+      { amount: 10000, label: "A winter package" },
+      { amount: 20000, label: "Sadaqah goat" },
+      { amount: 25000, label: "A wedding package" },
+      { amount: 2500000, label: "Masjid rehabilitation" },
+    ],
   },
   {
     id: "metabolic",
     name: "Children with Metabolic Disorders",
     blurb: "Formula milk, medicines and doctor care for children who cannot digest ordinary food.",
-    presets: [2000, 5000, 10000, 25000],
+    options: [{ amount: 10000 }, { amount: 25000 }, { amount: 50000, label: "Metabolic disorder aid for a child" }, { amount: 100000, label: "Aid for two children" }],
     group: "Appeals",
     image: "/images/work/health-services/metabolic.jpg",
     page: "/programs/health-services",
   },
 ];
+// Quick-pick amounts for the hero box: the distinct option amounts (at most four).
+for (const c of donateCauses) c.presets = [...new Set(c.options.map((o) => o.amount))].slice(0, 4);
 
 export const causeGroups = ["Programmes", "Appeals", "Giving"];
 

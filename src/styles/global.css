@@ -1159,3 +1159,96 @@ h1 em, h2 em {
   .btn::after { display: none; }
   .section-head .eyebrow::before { width: 22px; transition: none; }
 }
+
+/* ---------- giving options (donate form) + "Ways to give" cards (programme pages) ---------- */
+.gift-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 16px 0 12px; }
+.gift-opt {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink);
+  transition: transform 0.18s var(--ease-out), border-color 0.18s, box-shadow 0.18s, background 0.18s;
+}
+.gift-opt:hover { border-color: var(--brand-400); transform: translateY(-2px); box-shadow: 0 8px 16px -10px rgba(0,96,174,0.5); }
+.gift-opt__amt { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+.gift-opt__amt small { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+.gift-opt__label { font-size: 0.84rem; color: var(--muted); line-height: 1.35; }
+.gift-opt.is-active { background: linear-gradient(150deg, var(--brand-500), var(--brand-700)); border-color: var(--brand-600); color: #fff; box-shadow: 0 10px 20px -10px rgba(0,96,174,0.8); }
+.gift-opt.is-active small, .gift-opt.is-active .gift-opt__label { color: #d9eaf9; }
+.summary-card .row b { text-align: right; max-width: 62%; }
+.summary-card .row { gap: 12px; }
+
+.gift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.gift-card {
+  display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; border-radius: var(--radius);
+  background: #fff; border: 1px solid var(--line); color: var(--ink); box-shadow: var(--shadow-sm);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s, border-color 0.2s;
+}
+.gift-card:hover { transform: translateY(-4px); border-color: var(--brand-300, var(--brand-400)); box-shadow: 0 18px 34px -20px rgba(0,96,174,0.55); }
+.gift-card__amt { font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; color: var(--brand-700); }
+.gift-card__amt small { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.gift-card__label { color: var(--muted); font-size: 0.92rem; line-height: 1.4; flex: 1; }
+.gift-card__go { font-weight: 700; font-size: 0.86rem; color: var(--brand-600); margin-top: 6px; }
+.gift-card--any { background: linear-gradient(150deg, var(--brand-600), var(--brand-800)); border-color: transparent; }
+.gift-card--any .gift-card__amt, .gift-card--any .gift-card__go { color: #fff; }
+.gift-card--any .gift-card__label { color: #d9eaf9; }
+
+/* ---------- Zakat calculator ---------- */
+.zk-how { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; counter-reset: none; }
+.zk-how li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px; box-shadow: var(--shadow-sm); }
+.zk-how__n {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; margin-bottom: 12px;
+  background: linear-gradient(150deg, var(--brand-500), var(--brand-700)); color: #fff; font-weight: 800; font-family: var(--font-display);
+}
+.zk-how b { display: block; font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 6px; }
+.zk-how p { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+
+.zk-step { border: 0; padding: 0; margin: 0 0 30px; min-width: 0; }
+.zk-step:last-child { margin-bottom: 0; }
+.zk-step legend { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; margin-bottom: 6px; padding: 0; }
+.zk-step__n {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; flex: none;
+  background: var(--brand-50); color: var(--brand-700); font-size: 0.9rem; border: 1px solid var(--brand-100, #d6e7f6);
+}
+.zk-intro { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+.zk-hint { color: var(--muted); font-size: 0.78rem; line-height: 1.45; margin-top: 6px; }
+.zk-unit { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--brand-50); margin-bottom: 14px; }
+.zk-unit__opt { padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; color: var(--brand-700); transition: background 0.18s, color 0.18s; }
+.zk-unit__opt.is-active { background: var(--brand-600); color: #fff; }
+.zk-gold { display: grid; grid-template-columns: 1fr 150px auto; gap: 12px; align-items: end; margin-bottom: 10px; }
+.zk-remove { width: 44px; height: 46px; border-radius: 12px; border: 1px solid var(--line); font-size: 1.3rem; color: var(--muted); }
+.zk-remove:hover { border-color: var(--brand-400); color: var(--brand-700); }
+.zk-add { font-size: 0.9rem; padding: 8px 0; border: 0; background: none; cursor: pointer; }
+.zk-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 0.92rem; line-height: 1.45; cursor: pointer; }
+.zk-check input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--brand-600); }
+.zk-formula { text-align: right; font-size: 0.82rem; color: #b8d6f2; margin-top: 2px; }
+.zk-result .row span { color: #cfe2f5; }
+
+.zk-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.zk-list { border-radius: var(--radius); padding: 24px; border: 1px solid var(--line); background: #fff; }
+.zk-list h3 { font-size: 1.1rem; margin-bottom: 12px; }
+.zk-list li { position: relative; padding: 7px 0 7px 30px; font-size: 0.93rem; line-height: 1.45; }
+.zk-list li::before { content: ""; position: absolute; left: 0; top: 8px; width: 20px; height: 20px; border-radius: 50%; background-position: center; background-repeat: no-repeat; background-size: 12px; }
+.zk-list--yes li::before { background-color: var(--brand-600); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E"); }
+.zk-list--no li::before { background-color: #e3e9f0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23566475' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E"); }
+.zk-example { margin: 22px 0 0; padding: 24px 26px; border-radius: var(--radius); background: var(--brand-50); border: 1px solid var(--brand-100, #d6e7f6); }
+.zk-example p { margin: 10px 0; line-height: 1.6; }
+.zk-example ol { list-style: decimal; padding-left: 20px; display: grid; gap: 6px; font-size: 0.93rem; }
+@media (max-width: 560px) {
+  .zk-gold { grid-template-columns: 1fr 120px auto; gap: 8px; }
+  .gift-opts { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift-opt, .gift-card { transition: none; }
+  .gift-opt:hover, .gift-card:hover { transform: none; }
+}.zk-unit__opt { border: 0; background: none; cursor: pointer; }
+.zk-unit__opt.is-active { background: var(--brand-600); }
+.zk-mini { display: none; }
+@media (max-width: 939px) {
+  .zk-mini {
+    position: sticky; bottom: 76px; z-index: 5; margin-top: 24px;
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px;
+    background: var(--brand-900); color: #eaf3fc; box-shadow: 0 18px 40px -14px rgba(1,29,54,0.7);
+    font-size: 0.85rem;
+  }
+  .zk-mini b { font-family: var(--font-display); font-size: 1.1rem; color: #fff; margin-right: auto; }
+  .zk-mini__go { color: #9fd0ff; font-weight: 700; }
+}
