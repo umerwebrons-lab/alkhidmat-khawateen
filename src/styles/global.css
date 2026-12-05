@@ -401,6 +401,76 @@ p { margin: 0; }
   .slider__controls { margin-top: 8px; }
 }
 
+/* ---------- hero, round 3: live frame, thumbnails, spotlight, sparks ---------- */
+@property --frame-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.slider__frame {
+  background:
+    conic-gradient(from var(--frame-angle),
+      rgba(255,255,255,0.08) 0deg, rgba(59,147,221,0.9) 50deg, #ffffff 80deg, rgba(214,162,60,0.95) 110deg,
+      rgba(255,255,255,0.08) 170deg, rgba(255,255,255,0.08) 190deg, rgba(10,116,201,0.9) 240deg, #9fd0ff 270deg,
+      rgba(255,255,255,0.08) 330deg);
+  animation: frameSpin 9s linear infinite;
+  isolation: isolate;
+}
+@keyframes frameSpin { to { --frame-angle: 360deg; } }
+.slider__frame::after { /* soft bloom of the travelling light */
+  content: ""; position: absolute; inset: -14px; z-index: -1; border-radius: 30px;
+  background: inherit; filter: blur(22px); opacity: 0.45;
+}
+
+.hero__spot {
+  position: absolute; inset: 0;
+  background: radial-gradient(460px circle at var(--mx, 72%) var(--my, 28%), rgba(59,147,221,0.24), transparent 62%);
+}
+.hero__spark {
+  position: absolute; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px 1px rgba(159,208,255,0.9), 0 0 14px 2px rgba(59,147,221,0.5);
+  opacity: 0; animation: sparkRise 9s ease-in-out infinite;
+}
+@keyframes sparkRise {
+  0% { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.6); }
+  20% { opacity: 0.9; }
+  60% { opacity: 0.5; }
+  100% { opacity: 0; transform: translate3d(12px, -90px, 0) scale(1.1); }
+}
+
+/* thumbnails replace the dots from 640px up */
+.slider__thumb { display: none; }
+@media (min-width: 640px) {
+  .slider__controls { gap: 16px; margin-top: 16px; }
+  .slider__dots { gap: 10px; }
+  .slider__dot {
+    width: 86px; height: auto; aspect-ratio: 96 / 41; border-radius: 9px; overflow: hidden;
+    display: block; background: #021a31;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.18);
+    transition: transform 0.35s var(--ease-out, ease), box-shadow 0.35s, opacity 0.35s;
+  }
+  .slider__dot::before { display: none; }
+  .slider__thumb { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; filter: saturate(0.7); transition: opacity 0.3s, filter 0.3s; }
+  .slider__dot:hover { transform: translateY(-3px); }
+  .slider__dot:hover .slider__thumb { opacity: 0.85; filter: none; }
+  .slider__dot.is-active { transform: translateY(-4px) scale(1.06); box-shadow: 0 0 0 2px #fff, 0 12px 26px -10px rgba(59,147,221,0.9); }
+  .slider__dot.is-active .slider__thumb { opacity: 1; filter: none; }
+  .slider__progress { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 3px; margin: 0; border-radius: 0; background: linear-gradient(90deg, var(--gold-500), #fff); }
+}
+
+/* "Appeals open" live badge on the donate card */
+.donate-card__live {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  padding: 5px 12px 5px 10px; border-radius: 100px;
+  font-family: var(--font-display); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--brand-700); background: var(--brand-50); box-shadow: inset 0 0 0 1px var(--brand-100); transition: background 0.2s;
+}
+.donate-card__live:hover { background: var(--brand-100); }
+.donate-card__pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--gold-500); }
+.donate-card__pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--gold-500); animation: pulseRing 1.8s ease-out infinite; }
+@keyframes pulseRing { from { transform: scale(1); opacity: 0.7; } to { transform: scale(3); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .slider__frame, .hero__spark, .donate-card__pulse::after { animation: none; }
+  .hero__spark { opacity: 0.5; }
+}
+
 /* ---------- programme ticker under the hero ---------- */
 .ticker { position: relative; overflow: hidden; background: linear-gradient(90deg, var(--brand-700), var(--brand-600) 50%, var(--brand-700)); border-block: 1px solid rgba(255,255,255,0.1); }
 .ticker::before, .ticker::after { content: ""; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 1; pointer-events: none; }

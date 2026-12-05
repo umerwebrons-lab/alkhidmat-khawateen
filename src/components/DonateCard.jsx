@@ -20,6 +20,10 @@ export default function DonateCard() {
 
   return (
     <form className="donate-card" onSubmit={submit} aria-label="Quick donation">
+      <Link to="/appeals" className="donate-card__live">
+        <span className="donate-card__pulse" aria-hidden="true" />
+        Appeals open
+      </Link>
       <div className="donate-card__head">
         <img key={cause.id} className="donate-card__thumb" src={cause.image} alt="" style={{ objectPosition: cause.focus }} />
         <div>

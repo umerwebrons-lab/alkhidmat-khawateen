@@ -76,6 +76,13 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
     normal multi-file build so the page renders before images finish (the 6.4 MB single file took
     ~80 s to appear on a slow connection). `rebase-images.mjs` prefixes `/images/...` refs with the
     subpath and fails if any referenced file is missing.
+- **Hostinger / Apache shared hosting (the client's production target, no Node on the server):**
+  `npm run build:hostinger` (root of the domain) or `npm run build:hostinger -- /subfolder`.
+  `scripts/build-hostinger.mjs` runs the split build + `rebase-images.mjs`, writes `dist/.htaccess`
+  (SPA fallback to index.html, gzip, long cache for `/assets/`, no-cache for HTML; HTTPS redirect left
+  commented because hPanel has a Force HTTPS toggle) and zips `dist/` to `release/alkhidmat-hostinger.zip`
+  (gitignored). Upload: hPanel → File Manager → public_html → upload the zip → Extract. The `.htaccess`
+  must end up next to `index.html`, otherwise deep links 404 on refresh.
 - Routing under the subpath: `BrowserRouter basename` reads `VITE_BASE_PATH`; the workflow copies
   `index.html` to `404.html` so deep links (e.g. `/donate?cause=zakat`) load the app.
 - Use router `<Link>` for internal links, never a raw `href="/..."` (it would skip the subpath).
@@ -107,6 +114,10 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-05 (hero round 3 + Hostinger build):** hero gets a rotating light border on the slider frame
+  (`@property --frame-angle` conic gradient + blurred bloom), a pointer-following spotlight, rising sparks,
+  thumbnail slide picker with a progress line (dots on phones), and an "Appeals open" chip on the donate card
+  (brand blue with gold pulse). All stopped under reduced motion. Added `npm run build:hostinger` (see Git & deployment).
 - **2026-12-05 (visual upgrade):** hero rebuilt — framed slider (banner still uncropped, no overlay text) over
   animated orbs + dot grid, glass arrows, timed progress dots + counter, donate card with accent bar and trust row;
   programme ticker (`components/Ticker.jsx`) under the hero. Mega menu is now a compact floating panel (two-column
