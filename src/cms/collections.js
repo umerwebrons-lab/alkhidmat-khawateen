@@ -50,7 +50,7 @@ export const SECTIONS = [
       {
         key: "mega", label: "Panel columns", type: "list", addLabel: "Add column",
         help: "Leave empty for a plain link.",
-        itemLabel: (c) => c.title + (c.auto ? ` (+ all ${c.auto === "programs" ? "programmes" : "appeals"})` : ""),
+        itemLabel: (c) => c.title + (c.auto ? ` (+ ${{ programs: "all programmes", appeals: "all appeals", posts: "newest posts" }[c.auto] || c.auto})` : ""),
         newItem: { title: "New column", links: [] },
         fields: [
           { key: "title", label: "Column heading", type: "text" },
@@ -58,7 +58,9 @@ export const SECTIONS = [
             { value: "", label: "Nothing (only the links below)" },
             { value: "programs", label: "Every programme" },
             { value: "appeals", label: "Every appeal" },
+            { value: "posts", label: "The newest blog posts (Latest Activity)" },
           ] },
+          { key: "limit", label: "How many posts", type: "number", when: (c) => c.auto === "posts", help: "Newest first. 4 fits the panel best." },
           { key: "autoAfter", label: "Put the links below before the automatic ones", type: "toggle", when: (c) => !!c.auto },
           { key: "wide", label: "Two columns of links (for long lists)", type: "toggle" },
           {
@@ -69,6 +71,10 @@ export const SECTIONS = [
         ],
       },
       { key: "feature", label: "Feature card in the panel (optional)", type: "group", fields: [
+        { key: "auto", label: "Show", type: "select", options: [
+          { value: "", label: "The card below" },
+          { value: "latest-post", label: "The newest blog post (the card below until one is published)" },
+        ] },
         { key: "title", label: "Title", type: "text" },
         { key: "text", label: "Text", type: "textarea" },
         { key: "image", label: "Photo", type: "image" },
@@ -318,18 +324,7 @@ export const SECTIONS = [
   },
 
   // -------------------------------------------------------------------------------- News and media
-  {
-    key: "news", group: "News and media", title: "News", preview: "/news",
-    text: "Newest first: the home page shows the first stories in this list.", kind: "list", addLabel: "Add story",
-    thumb: (n) => n.image, newItem: { title: "New story", date: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }), category: "Relief", image: "", excerpt: "" },
-    fields: [
-      { key: "title", label: "Headline", type: "text" },
-      { key: "date", label: "Date (as shown)", type: "text" },
-      { key: "category", label: "Category", type: "text", help: "Stories with the same category are grouped by the filter buttons." },
-      { key: "image", label: "Photo", type: "image" },
-      { key: "excerpt", label: "Summary", type: "textarea" },
-    ],
-  },
+  // Stories ("Latest Activity") are blog posts: written under Blog in the side menu, not here.
   {
     key: "events", group: "News and media", title: "Events", preview: "/events", kind: "list", addLabel: "Add event",
     text: "An event with a date moves to Past by itself the day after.", thumb: (e) => e.image,

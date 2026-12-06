@@ -9,6 +9,7 @@ import { LinkSuggestions } from "./fields.jsx";
 import Pages from "./Pages.jsx";
 import Builder from "./Builder.jsx";
 import ContentEditor, { ContentIndex } from "./ContentEditor.jsx";
+import { Categories, PostEditor, Posts } from "./Blog.jsx";
 import { Account, Activity, Dashboard, Donations, Messages, SessionContext, Users } from "./Office.jsx";
 
 // ------------------------------------------------------------------------------------------------ Sign in
@@ -116,6 +117,8 @@ function Login({ siteKey, onSignedIn, notice }) {
 const NAV = [
   { to: "/", icon: "dashboard", label: "Dashboard", end: true },
   { to: "/pages", icon: "pages", label: "Pages" },
+  { to: "/blog", icon: "blog", label: "Blog" },
+  { to: "/blog/categories", icon: "tag", label: "Categories", sub: true },
   { to: "/content", icon: "content", label: "Content" },
   { to: "/content/navGroups", icon: "menu", label: "Main menu", sub: true },
   { to: "/content/donateCauses", icon: "donations", label: "Causes and prices", sub: true },
@@ -266,6 +269,9 @@ export default function CmsApp() {
               <Route path="/" element={framed(<Dashboard />)} />
               <Route path="/pages" element={framed(<Pages />)} />
               <Route path="/pages/edit/:slug" element={<Ready><Builder /></Ready>} />
+              <Route path="/blog" element={framed(<Posts />)} />
+              <Route path="/blog/categories" element={framed(<Categories />)} />
+              <Route path="/blog/edit/:id" element={framed(<PostEditor />)} />
               <Route path="/content" element={framed(<ContentIndex />)} />
               <Route path="/content/:key" element={framed(<KeyedContent />)} />
               <Route path="/media" element={framed(<MediaLibrary />)} />

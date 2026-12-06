@@ -17,13 +17,14 @@ const CMS_ROLES = ['admin', 'editor'];
 const CONTENT_KEYS = [
     'site', 'socials', 'navGroups', 'footer', 'heroSlides', 'impactStrip', 'reachStats', 'programs',
     'featuredCauses', 'appeals', 'donateCauses', 'paymentMethods', 'bankNtn', 'bankDetails', 'values',
-    'timeline', 'news', 'events', 'gallery', 'getInvolved', 'faqs', 'moments',
+    'timeline', 'events', 'gallery', 'getInvolved', 'faqs', 'moments',
 ];
 /** Built-in pages (their code layout is the starting point). "home" is the page at "/". */
-const CORE_PAGES = ['home', 'about', 'programs', 'appeals', 'events', 'gallery', 'volunteer', 'news', 'contact', 'donate', 'zakat'];
+const CORE_PAGES = ['home', 'about', 'programs', 'appeals', 'events', 'gallery', 'volunteer', 'latest-activity', 'contact', 'donate', 'zakat'];
 /** Addresses a new page may not take. */
 const RESERVED_SLUGS = ['login', 'register', 'account', 'admin', 'verify-email', 'reset-password', 'forgot-password', 'api',
-    'assets', 'images', 'uploads', 'fonts', '__preview', 'index', 'index.html', 'cms', 'wp-admin', 'wp-login.php'];
+    'assets', 'images', 'uploads', 'fonts', '__preview', 'index', 'index.html', 'cms', 'wp-admin', 'wp-login.php',
+    'news', 'blog'];
 
 // ------------------------------------------------------------------------------------------------
 // Gate: every CMS request must carry the secret key from the login link, or it gets a plain 404.
@@ -249,8 +250,18 @@ function safe_url(string $u): string
     return $u;
 }
 
+/** Blog posts may also hold photos (only from this site or https addresses) with captions. */
+const POST_TAGS = ['img', 'figure', 'figcaption'];
+
+function safe_img_src(string $u): string
+{
+    $u = trim($u);
+    if (preg_match('#^/(?!/)[^\s"\'<>]*$#', $u) || preg_match('#^https://[^\s"\'<>]+$#i', $u)) return $u;
+    return '';
+}
+
 /** Rich text: only simple formatting tags survive, links only to safe addresses. */
-function sanitize_html(string $html): string
+function sanitize_html(string $html, bool $media = false): string
 {
     if (trim($html) === '') return '';
     if (!class_exists('DOMDocument')) return htmlspecialchars(strip_tags($html), ENT_QUOTES, 'UTF-8');
@@ -261,7 +272,8 @@ function sanitize_html(string $html): string
     libxml_use_internal_errors($prev);
     $root = $doc->getElementById('__root');
     if (!$root) return '';
-    $clean = function (DOMNode $node) use (&$clean, $doc): void {
+    $allowed = $media ? array_merge(RICH_TAGS, POST_TAGS) : RICH_TAGS;
+    $clean = function (DOMNode $node) use (&$clean, $doc, $allowed): void {
         for ($i = $node->childNodes->length - 1; $i >= 0; $i--) {
             $child = $node->childNodes->item($i);
             if ($child instanceof DOMElement) {
@@ -270,13 +282,41 @@ function sanitize_html(string $html): string
                     $node->removeChild($child);
                     continue;
                 }
+                // Editors type new lines as <div>: keep them as paragraphs. A <p> or <div> holding blocks is unwrapped.
+                if ($tag === 'div' || $tag === 'p') {
+                    $hasBlocks = false;
+                    foreach ($child->childNodes as $c) {
+                        if ($c instanceof DOMElement && in_array(strtolower($c->tagName), ['p', 'div', 'ul', 'ol', 'h2', 'h3', 'h4', 'blockquote', 'figure', 'hr'], true)) { $hasBlocks = true; break; }
+                    }
+                    if ($hasBlocks) {
+                        $clean($child);
+                        while ($child->firstChild) $node->insertBefore($child->firstChild, $child);
+                        $node->removeChild($child);
+                        continue;
+                    }
+                    if ($tag === 'div') {
+                        $p = $doc->createElement('p');
+                        while ($child->firstChild) $p->appendChild($child->firstChild);
+                        $node->replaceChild($p, $child);
+                        $clean($p);
+                        continue;
+                    }
+                }
                 $clean($child);
-                if (!in_array($tag, RICH_TAGS, true)) {
+                if ($tag === 'p' && !$child->hasChildNodes()) { $node->removeChild($child); continue; }
+                if (!in_array($tag, $allowed, true)) {
                     while ($child->firstChild) $node->insertBefore($child->firstChild, $child);
                     $node->removeChild($child);
                     continue;
                 }
                 $keep = [];
+                if ($tag === 'img') {
+                    $src = safe_img_src($child->getAttribute('src'));
+                    if ($src === '') { $node->removeChild($child); continue; }
+                    $keep['src'] = $src;
+                    $keep['alt'] = mb_substr(trim($child->getAttribute('alt')), 0, 200);
+                    $keep['loading'] = 'lazy';
+                }
                 if ($tag === 'a') {
                     $href = safe_url(trim($child->getAttribute('href')));
                     if ($href !== '') $keep['href'] = $href;
@@ -375,5 +415,81 @@ function site_payload(): array
     foreach (all("SELECT slug, title, kind, seo, published FROM pages WHERE status = 'published' AND published IS NOT NULL") as $p) {
         $pages[$p['slug']] = ['title' => $p['title'], 'kind' => $p['kind'], 'seo' => json_dec($p['seo']) ?: new stdClass(), 'doc' => json_dec($p['published'])];
     }
-    return ['content' => $content ?: new stdClass(), 'pages' => $pages ?: new stdClass()];
+    [$posts, $categories] = blog_public_lists();
+    return ['content' => $content ?: new stdClass(), 'pages' => $pages ?: new stdClass(), 'posts' => $posts, 'categories' => $categories];
+}
+
+// ------------------------------------------------------------------------------------------------
+// Blog ("Latest Activity"): shared by the CMS and the public feed
+// ------------------------------------------------------------------------------------------------
+
+const POST_STATUSES = ['draft', 'published', 'trash'];
+
+/** Posts readers can see: published, with a publish time that has arrived. */
+const POST_LIVE_SQL = "status = 'published' AND publish_at IS NOT NULL AND publish_at <= ?";
+
+function blog_categories(): array
+{
+    static $cats = null;
+    if ($cats === null) {
+        $cats = [];
+        foreach (all('SELECT * FROM post_categories ORDER BY sort, name') as $c) $cats[(int) $c['id']] = $c;
+    }
+    return $cats;
+}
+
+function post_reading_minutes(string $html): int
+{
+    $words = str_word_count(strip_tags(str_replace('<', ' <', $html)));
+    return max(1, (int) ceil($words / 200));
+}
+
+/** The summary written for the post, or the opening words of its text. */
+function post_excerpt(array $p): string
+{
+    $ex = trim((string) ($p['excerpt'] ?? ''));
+    if ($ex !== '') return $ex;
+    $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', (string) $p['body'])), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+    if (mb_strlen($text) <= 180) return $text;
+    $cut = mb_substr($text, 0, 180);
+    return rtrim(mb_substr($cut, 0, (int) mb_strrpos($cut, ' ') ?: 180), " ,.;:") . '…';
+}
+
+function post_tags(?string $tags): array
+{
+    $list = json_dec($tags);
+    return is_array($list) ? array_values(array_filter($list, 'is_string')) : [];
+}
+
+/** What a reader sees in lists (no body). */
+function post_summary(array $p): array
+{
+    $cat = blog_categories()[(int) ($p['category_id'] ?? 0)] ?? null;
+    return [
+        'slug' => $p['slug'],
+        'title' => $p['title'],
+        'excerpt' => post_excerpt($p),
+        'cover' => (string) ($p['cover'] ?? ''),
+        'coverAlt' => (string) ($p['cover_alt'] ?? ''),
+        'category' => $cat ? $cat['slug'] : '',
+        'categoryName' => $cat ? $cat['name'] : '',
+        'tags' => post_tags($p['tags'] ?? null),
+        'author' => (string) ($p['author'] ?? ''),
+        'date' => $p['publish_at'],
+        'featured' => (bool) $p['featured'],
+        'readMinutes' => post_reading_minutes((string) $p['body']),
+    ];
+}
+
+function blog_public_lists(): array
+{
+    $rows = all('SELECT * FROM posts WHERE ' . POST_LIVE_SQL . ' ORDER BY publish_at DESC, id DESC LIMIT 300', [now()]);
+    $posts = array_map('post_summary', $rows);
+    $count = [];
+    foreach ($posts as $p) if ($p['category'] !== '') $count[$p['category']] = ($count[$p['category']] ?? 0) + 1;
+    $cats = [];
+    foreach (blog_categories() as $c) {
+        $cats[] = ['slug' => $c['slug'], 'name' => $c['name'], 'description' => (string) ($c['description'] ?? ''), 'count' => $count[$c['slug']] ?? 0];
+    }
+    return [$posts, $cats];
 }

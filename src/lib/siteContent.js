@@ -2,10 +2,11 @@
 // A copy is kept in localStorage so repeat visits render at once; the copy is checked against the server
 // in the background and the page refreshes itself if it changed. Without PHP (GitHub Pages, the
 // single-file build) the request fails quietly and the built-in wording is used.
-import { applyContent, rebase } from "../data/live.js";
+import { applyContent, applyPosts, rebase } from "../data/live.js";
 import { apiUrl } from "./api.js";
 
-const STORE = "akt-site-content-v1";
+// v2: the feed also carries blog posts and categories
+const STORE = "akt-site-content-v2";
 let pages = {};
 let published = {};
 let version = "";
@@ -22,6 +23,7 @@ export const onContentChange = (fn) => {
 function use(data) {
   published = data.content || {};
   applyContent(published);
+  applyPosts(data.posts, data.categories);
   pages = rebase(data.pages || {});
   version = data.version || "";
 }

@@ -163,3 +163,41 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at DATETIME NOT NULL,
   KEY ix_audit_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Blog ("Latest Activity")
+CREATE TABLE IF NOT EXISTS post_categories (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(80) NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  description VARCHAR(300) NULL,
+  sort INT NOT NULL DEFAULT 0,
+  UNIQUE KEY uq_post_categories_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS posts (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(80) NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  excerpt VARCHAR(600) NULL,
+  body MEDIUMTEXT NOT NULL,
+  cover VARCHAR(500) NULL,
+  cover_alt VARCHAR(200) NULL,
+  category_id INT UNSIGNED NULL,
+  tags VARCHAR(600) NULL,
+  author VARCHAR(120) NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'draft',
+  featured TINYINT(1) NOT NULL DEFAULT 0,
+  publish_at DATETIME NULL,
+  seo TEXT NULL,
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL,
+  created_by INT UNSIGNED NULL,
+  updated_at DATETIME NOT NULL,
+  updated_by INT UNSIGNED NULL,
+  UNIQUE KEY uq_posts_slug (slug),
+  KEY ix_posts_live (status, publish_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO post_categories (slug, name, sort) VALUES
+  ('relief', 'Relief', 1), ('impact', 'Impact', 2), ('health', 'Health', 3), ('education', 'Education', 4),
+  ('wash', 'WASH', 5), ('aghosh', 'Aghosh', 6), ('events', 'Events', 7), ('press-releases', 'Press releases', 8);

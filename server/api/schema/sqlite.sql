@@ -136,3 +136,35 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_audit_created ON audit_log (created_at);
+CREATE TABLE IF NOT EXISTS post_categories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  description TEXT,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  excerpt TEXT,
+  body TEXT NOT NULL,
+  cover TEXT,
+  cover_alt TEXT,
+  category_id INTEGER,
+  tags TEXT,
+  author TEXT,
+  status TEXT NOT NULL DEFAULT 'draft',
+  featured INTEGER NOT NULL DEFAULT 0,
+  publish_at TEXT,
+  seo TEXT,
+  version INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  created_by INTEGER,
+  updated_at TEXT NOT NULL,
+  updated_by INTEGER
+);
+CREATE INDEX IF NOT EXISTS ix_posts_live ON posts (status, publish_at);
+INSERT OR IGNORE INTO post_categories (slug, name, sort) VALUES
+  ('relief', 'Relief', 1), ('impact', 'Impact', 2), ('health', 'Health', 3), ('education', 'Education', 4),
+  ('wash', 'WASH', 5), ('aghosh', 'Aghosh', 6), ('events', 'Events', 7), ('press-releases', 'Press releases', 8);

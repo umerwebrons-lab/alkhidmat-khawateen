@@ -280,6 +280,8 @@ function act_dashboard(): void
         'pages' => (int) one('SELECT COUNT(*) AS n FROM pages')['n'],
         'drafts' => (int) one("SELECT COUNT(*) AS n FROM pages WHERE status <> 'published' OR published IS NULL OR draft <> published")['n'],
         'media' => (int) one('SELECT COUNT(*) AS n FROM media')['n'],
+        'postsLive' => (int) one('SELECT COUNT(*) AS n FROM posts WHERE ' . POST_LIVE_SQL, [now()])['n'],
+        'postsWaiting' => (int) one("SELECT COUNT(*) AS n FROM posts WHERE status = 'draft' OR (status = 'published' AND publish_at > ?)", [now()])['n'],
         'edited' => array_map(fn($r) => ['key' => $r['ckey'], 'at' => $r['updated_at'], 'by' => by_name($r['updated_by'])],
             all('SELECT ckey, updated_at, updated_by FROM content ORDER BY updated_at DESC LIMIT 8')),
         'messages7d' => (int) one('SELECT COUNT(*) AS n FROM messages WHERE created_at > ?', [gmdate('Y-m-d H:i:s', time() - 7 * 86400)])['n'],

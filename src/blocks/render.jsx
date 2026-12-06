@@ -12,21 +12,22 @@ import SectionHeading, { accent } from "../components/SectionHeading.jsx";
 import CauseGrid from "../components/CauseGrid.jsx";
 import DonateCard from "../components/DonateCard.jsx";
 import {
-  impactStrip, moments, reachStats, featuredCauses, appeals, getInvolved, news, values, timeline, gallery, faqs,
+  impactStrip, moments, reachStats, featuredCauses, appeals, getInvolved, posts, values, timeline, gallery, faqs,
 } from "../data/content.js";
+import PostCard from "../components/PostCard.jsx";
 import { BLOCKS, STYLE_DEFAULTS } from "./schema.js";
 import { cleanHtml, isExternal, safeHref } from "../lib/links.js";
 import Programs from "../pages/Programs.jsx";
 import Appeals from "../pages/Appeals.jsx";
 import Events from "../pages/Events.jsx";
 import Gallery from "../pages/Gallery.jsx";
-import News from "../pages/News.jsx";
+import Blog from "../pages/Blog.jsx";
 import Volunteer from "../pages/Volunteer.jsx";
 import Contact from "../pages/Contact.jsx";
 import Donate from "../pages/Donate.jsx";
 import Zakat from "../pages/Zakat.jsx";
 
-const TOOLS = { programs: Programs, appeals: Appeals, events: Events, gallery: Gallery, news: News, volunteer: Volunteer, contact: Contact, donate: Donate, zakat: Zakat };
+const TOOLS = { programs: Programs, appeals: Appeals, events: Events, gallery: Gallery, blog: Blog, news: Blog, volunteer: Volunteer, contact: Contact, donate: Donate, zakat: Zakat };
 
 /** Set by the CMS preview: blocks become clickable and show an outline. */
 export const EditContext = createContext(null);
@@ -393,25 +394,23 @@ const R = {
       </div>
     </>
   ),
-  "latest-news": ({ p }) => (
-    <>
-      <Head p={p} />
-      <div className="news-grid">
-        {news.slice(0, Number(p.limit) || 3).map((n, i) => (
-          <Reveal key={i} delay={i} className="news-card">
-            <div className="news-card__img"><img src={n.image} alt="" loading="lazy" /></div>
-            <div className="news-card__body">
-              <span className="tag">{n.category}</span>
-              <h3>{n.title}</h3>
-              <p>{n.excerpt}</p>
-              <div className="news-card__meta">{n.date}</div>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-      <MoreButton button={p.button} />
-    </>
-  ),
+  "latest-news": ({ p }) => {
+    const cat = String(p.category || "").trim().toLowerCase();
+    const list = posts.filter((x) => !cat || x.category === cat).slice(0, Number(p.limit) || 3);
+    return (
+      <>
+        <Head p={p} />
+        {list.length ? (
+          <div className="news-grid">
+            {list.map((x, i) => <PostCard key={x.slug} post={x} delay={i} />)}
+          </div>
+        ) : (
+          <p className="muted center">New stories will appear here as soon as they are published.</p>
+        )}
+        <MoreButton button={p.button} />
+      </>
+    );
+  },
   values: ({ p }) => (
     <>
       <Head p={p} />

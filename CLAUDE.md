@@ -18,7 +18,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
 ## Architecture
 - `src/data/content.js` — ALL copy and data: `navGroups` (mega menu), `heroSlides`
   (`image`, `alt`, `to`; the wording is baked into each banner), `programs`, `moments`,
-  `featuredCauses`, `appeals`, `news`, `gallery`, `reachStats`, `impactStrip`, `getInvolved`,
+  `featuredCauses`, `appeals`, `postCategories` + `posts` (sample blog stories, see "Blog"), `gallery`, `reachStats`, `impactStrip`, `getInvolved`,
   `socials` (the `short` keys F/I/L/Y/T/W map to the footer's `socialIcons` SVG path map).
 - `src/data/programPages.js` — detail content for the 7 programmes at `/programs/:slug`
   (`ProgramDetail.jsx`), paraphrased from alkhidmatkhawateen.org.
@@ -42,7 +42,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   `presets` (hero chips) is derived from options. The donate form tracks the chosen option (two packages can share a
   price), puts "Gift: <label>" in the pledge, and accepts `?option=<index>` as well as `?amount=`. Programme pages show
   the labelled options as "Ways to give" cards.
-- `src/pages/`: Home, About, Programs ("Our Work"), ProgramDetail, Appeals, Events, Gallery, News, Donate (4-step flow), Volunteer, Contact, NotFound.
+- `src/pages/`: Home, About, Programs ("Our Work"), ProgramDetail, Appeals, Events, Gallery, Blog + BlogPost (Latest Activity), Donate (4-step flow), Volunteer, Contact, NotFound.
 - `/donate?cause=<id>&amount=<n>` is the canonical deep link into the donation flow. Monthly giving
   was removed at the client's request (2026-12-05); do not add it back.
 - **Write image paths as literal strings** — both production builds find and rewrite them by text.
@@ -73,7 +73,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   with filters/search/year, PDF downloads, profile & password). Header: Log in / Register, or the account menu once
   signed in.
 - **Dev:** `npm run dev:api` (PHP on :8787; Vite proxies `/api`; emails go to `server/api/_data/mail.log`; Turnstile
-  uses Cloudflare's always-pass test keys). `npm run test:api` = 66 API tests (donor accounts + CMS) on a
+  uses Cloudflare's always-pass test keys). `npm run test:api` = 77 API tests (donor accounts + CMS) on a
   throwaway server. Windows PHP from winget has no php.ini or CA certificates: `scripts/php-args.mjs` passes the
   extensions and writes Node's root certificates to a temp file for curl.
 - **Hostinger setup (once):**
@@ -106,8 +106,8 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
 - **CLI** (SSH or local): `php api/cms/cli.php list | create <user> <admin|editor> ["Name"] | reset <user>
   [--clear-2fa] | unlock <user> | new-key` (create/reset print a one-time password).
 - **What it edits:** every section of `src/data/content.js` (mega menu, footer, socials, hero slides, home sections,
-  donation causes and prices, bank accounts, payment methods, programmes and their pages, appeals, news, events,
-  gallery, values, timeline, FAQs) through forms defined in `src/cms/collections.js`, with a live preview frame.
+  donation causes and prices, bank accounts, payment methods, programmes and their pages, appeals, events,
+  gallery, values, timeline, FAQs; blog posts have their own editor, see "Blog") through forms defined in `src/cms/collections.js`, with a live preview frame.
   Overrides are stored in the `content` table; the site reads them from `api/content/site.php`
   (`src/lib/siteContent.js`) and falls back to the built-in content when the API is absent (Pages, single file).
   "Use built-in" removes an override.
@@ -122,6 +122,27 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   single-file and Pages builds never contain it.
 - **Dev:** `npm run dev:api` + `npm run dev`, then `http://localhost:5173/devcms7f3k9q2m8w4z6x1v5b0n`
   (`admin` / `dev-admin-pass-1`, from `config.dev.php`; dev only).
+
+## Blog — "Latest Activity" (added 2026-12-06)
+- **Public:** `/latest-activity` (listing: lead story, category chips and search kept in the address
+  `?category=&q=`, 9 per page) and `/latest-activity/:slug` (story with cover, tags, share links, older/newer,
+  related posts). `/news` and `/blog` redirect there. Media mega menu: the column with `auto: "posts"` lists the
+  newest posts (`limit`), the feature card with `auto: "latest-post"` shows the newest one; the phone drawer skips
+  the posts column. The home "latest-news" block and footer link point to Latest Activity.
+- **Data:** tables `posts` and `post_categories` (8 seeded categories). Status `draft | published | trash`;
+  "scheduled" = published with `publish_at` in the future (times stored UTC, shown in Asia/Karachi). Live posts
+  (summaries, no body) and categories come with `api/content/site.php`; one post from `api/content/post.php?slug=`
+  (404 unless live). With no live post (or no PHP) the site shows the 4 built-in sample stories (`applyPosts` in
+  `src/data/live.js`); the CMS can import them as real posts.
+- **CMS:** Blog → posts list (tabs, category filter, search, duplicate, trash/restore/delete) and the editor
+  (`src/cms/Blog.jsx`): rich text with headings, lists, quotes, links, photos with captions (MediaPicker), cleaned
+  paste, word count; summary; Write/Preview (`/__preview/post` frame, `akt:post` message); publish box
+  (draft / publish / schedule / update, back-dating); category, tags (max 15), featured image + description,
+  "featured" flag, author, SEO title/description with a Google preview; revisions (loaded into the editor, never
+  restored over the post), Ctrl+S, unsaved-changes guard, 409 on a stale version. Blog → Categories.
+- **HTML rules:** `sanitize_html($html, true)` (PHP) and `cleanHtml(html, { media: true })` (JS) keep the same
+  tags: photos only from `/…` or `https://`; `<div>` lines become `<p>`; a `<p>`/`<div>` holding blocks is
+  unwrapped; empty `<p>` dropped. The editor sets `defaultParagraphSeparator` to `p`.
 
 ## Design system (client-approved — do not drift)
 - Brand blue **#0060AE** scale in `:root` as `--brand-900 … --brand-50` (global.css). Deep navy
@@ -200,6 +221,12 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-06 (blog / Latest Activity):** posts and categories in the CMS with a full editor, scheduling,
+  revisions and SEO; public listing and story pages; Media menu "Latest News" replaced by "Latest Activity", listing
+  the newest posts. QA in a browser (48 checks, 1440 + 390) found and fixed: editor typed `<div>` lines (paragraphs
+  lost), the sticky toolbar covered the first lines (`.c-rte` overflow hidden), opening "New post" after editing a
+  published one kept the old post's state, a search typed right after a category tap brought the old category back,
+  and stray `.tag` account-table rules restyled the card tags.
 - **2026-12-06 (website CMS):** secret-link CMS with staff accounts, roles, two-step sign-in, audit log and
   revisions; form editors with live preview for all site content (mega menu, prices, appeals, programmes…);
   Elementor-style page builder for core and new pages; media library; donations/messages office moved from `/admin`
@@ -280,7 +307,8 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 - **Appeal progress** (19 / 63 / 81 %) needs confirmed figures from the client.
 - **Dependencies:** npm audit reports react-router (high) and vite/esbuild (moderate) advisories;
   fixes need major upgrades.
-- **News / Events / Gallery** are samples from alkhidmatkhawateen.org; the client can now replace them in the CMS.
+- **Blog / Events / Gallery** are samples from alkhidmatkhawateen.org; the client can now replace them in the CMS
+  (Blog → "Add the samples as posts" turns the 4 sample stories into editable posts).
 - **Urdu version:** needs translations; plan an `ur` locale toggle (RTL).
 - **Custom domain:** optional; if added, set it in Settings → Pages. The workflow reads the base path
   from `configure-pages`, so routing adapts automatically.

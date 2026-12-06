@@ -55,7 +55,7 @@ export const MODULES = [
   { value: "appeals", label: "Appeals list and banner" },
   { value: "events", label: "Events list" },
   { value: "gallery", label: "Photo gallery" },
-  { value: "news", label: "News with search" },
+  { value: "blog", label: "Latest activity (blog) with categories and search" },
   { value: "volunteer", label: "Volunteer form and roles" },
   { value: "contact", label: "Contact form, details and FAQs" },
   { value: "donate", label: "Donation form, causes and bank accounts" },
@@ -242,9 +242,14 @@ export const BLOCKS = {
     fields: HEAD_FIELDS, defaults: { eyebrow: "Get Involved", title: "Three ways to *stand with us*", text: "" },
   },
   "latest-news": {
-    label: "Latest news", group: "site", icon: "✎", note: "Stories are edited under Content → News.",
-    fields: [...HEAD_FIELDS, { key: "limit", label: "How many", type: "number" }, BUTTON],
-    defaults: { eyebrow: "Latest News", title: "Stories from *the field*", text: "", limit: 3, button: { label: "Read all news →", to: "/news" } }, style: { bg: "soft" },
+    label: "Latest activity (blog)", group: "site", icon: "✎", note: "The newest posts from Blog. Write and publish them under Blog.",
+    fields: [
+      ...HEAD_FIELDS,
+      { key: "limit", label: "How many", type: "number" },
+      { key: "category", label: "Only this category (its address, e.g. relief; empty for all)", type: "text" },
+      BUTTON,
+    ],
+    defaults: { eyebrow: "Latest Activity", title: "Stories from *the field*", text: "", limit: 3, category: "", button: { label: "See all activity →", to: "/latest-activity" } }, style: { bg: "soft" },
   },
   values: {
     label: "Our values", group: "site", icon: "◇", note: "Values are edited under Content → About.",

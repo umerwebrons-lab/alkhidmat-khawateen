@@ -6,7 +6,7 @@ import { programPages } from "./programPages.js";
 
 const ARRAYS = [
   "socials", "navGroups", "heroSlides", "impactStrip", "reachStats", "featuredCauses", "appeals", "donateCauses",
-  "paymentMethods", "bankDetails", "values", "timeline", "news", "events", "gallery", "getInvolved", "faqs", "moments",
+  "paymentMethods", "bankDetails", "values", "timeline", "events", "gallery", "getInvolved", "faqs", "moments",
 ];
 const OBJECTS = ["site", "footer"];
 
@@ -33,6 +33,22 @@ function snapshot() {
 
 // Taken when this module first loads, before any CMS edits are applied.
 const BUILT_IN = snapshot();
+const SAMPLE_POSTS = clone(C.posts);
+const BUILT_IN_CATEGORIES = clone(C.postCategories);
+
+/** The sample stories the site shows until the first post is published in the CMS. */
+export const samplePosts = () => clone(SAMPLE_POSTS);
+
+/**
+ * Blog posts published in the CMS (newest first, without their text) and the categories. With none published
+ * yet, or without the server (GitHub Pages, the single file), the sample stories stay.
+ */
+export function applyPosts(list, categories) {
+  const live = Array.isArray(list) && list.length ? rebase(list) : SAMPLE_POSTS;
+  C.posts.splice(0, C.posts.length, ...clone(live));
+  const cats = Array.isArray(categories) && categories.length ? categories : BUILT_IN_CATEGORIES;
+  C.postCategories.splice(0, C.postCategories.length, ...clone(cats));
+}
 const HADITH = clone(programPages[0]?.hadith);
 
 /** The wording built into the site's code (the CMS shows it for sections that were never edited). */

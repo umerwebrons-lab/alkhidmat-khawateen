@@ -32,7 +32,7 @@ export const navLinks = [
   { href: "/events", label: "Events" },
   { href: "/gallery", label: "Gallery" },
   { href: "/volunteer", label: "Volunteer" },
-  { href: "/news", label: "News" },
+  { href: "/latest-activity", label: "Latest Activity" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -418,39 +418,60 @@ export const timeline = [
   { year: "2025", text: "Over 1.4 million people served; PKR 1,955.3M spent across 2023–25." },
 ];
 
-export const news = [
-  {
+// Blog ("Latest Activity"). Posts are written and published in the CMS; until the first one is published the
+// site shows these sample stories. Dates are UTC, as the server stores them.
+export const postCategories = [
+  { slug: "relief", name: "Relief", description: "" },
+  { slug: "impact", name: "Impact", description: "" },
+  { slug: "health", name: "Health", description: "" },
+  { slug: "education", name: "Education", description: "" },
+  { slug: "wash", name: "WASH", description: "" },
+  { slug: "aghosh", name: "Aghosh", description: "" },
+  { slug: "events", name: "Events", description: "" },
+  { slug: "press-releases", name: "Press releases", description: "" },
+];
+
+const samplePost = (p) => ({
+  coverAlt: "", tags: [], author: "Alkhidmat Khawateen", featured: false, readMinutes: 1, sample: true,
+  ...p,
+  categoryName: postCategories.find((c) => c.slug === p.category)?.name || "",
+  body: `<p>${p.excerpt}</p>`,
+});
+
+export const posts = [
+  samplePost({
+    slug: "food-for-flood-hit-families-in-kasur",
     title: "Alkhidmat Delivers Food to 2,000 Flood-Hit Families in Kasur",
-    date: "October 2, 2025",
-    category: "Relief",
-    image: "/images/ref-news/n1.jpeg",
-    excerpt:
-      "Our teams distributed emergency rations and clean-water kits to families displaced by rising floods across Punjab.",
-  },
-  {
+    date: "2025-10-02 06:00:00",
+    category: "relief",
+    cover: "/images/ref-news/n1.jpeg",
+    excerpt: "Our teams distributed emergency rations and clean-water kits to families displaced by rising floods across Punjab.",
+    featured: true,
+  }),
+  samplePost({
+    slug: "rs-1-10-billion-on-flood-relief-and-rehabilitation",
     title: "Alkhidmat Spends Rs 1.10 Billion on Flood Relief and Rehabilitation",
-    date: "September 25, 2025",
-    category: "Impact",
-    image: "/images/ref-news/n2.jpg",
-    excerpt:
-      "A nationwide rehabilitation effort rebuilt homes, restored livelihoods and returned dignity to affected communities.",
-  },
-  {
+    date: "2025-09-25 06:00:00",
+    category: "impact",
+    cover: "/images/ref-news/n2.jpg",
+    excerpt: "A nationwide rehabilitation effort rebuilt homes, restored livelihoods and returned dignity to affected communities.",
+  }),
+  samplePost({
+    slug: "world-water-day-preparing-for-the-most-vulnerable",
     title: "This World Water Day, We Prepare for the Most Vulnerable",
-    date: "March 21, 2025",
-    category: "WASH",
-    image: "/images/ref-news/n3.jpg",
-    excerpt:
-      "New submersible pumps and community filtration units are bringing safe drinking water to drought-hit settlements.",
-  },
-  {
+    date: "2025-03-21 06:00:00",
+    category: "wash",
+    cover: "/images/ref-news/n3.jpg",
+    excerpt: "New submersible pumps and community filtration units are bringing safe drinking water to drought-hit settlements.",
+  }),
+  samplePost({
+    slug: "world-orphans-day-partner-with-us",
     title: "World Orphans Day: Partner With Us to Change Lives",
-    date: "March 15, 2025",
-    category: "Aghosh",
-    image: "/images/ref-news/n4.jpeg",
-    excerpt:
-      "Join our Aghosh programme and give orphaned girls the safe home, schooling and love they deserve.",
-  },
+    date: "2025-03-15 06:00:00",
+    category: "aghosh",
+    cover: "/images/ref-news/n4.jpeg",
+    excerpt: "Join our Aghosh programme and give orphaned girls the safe home, schooling and love they deserve.",
+  }),
 ];
 
 export const events = [
@@ -568,18 +589,20 @@ export const navGroups = [
   },
   {
     label: "Media",
-    href: "/news",
+    href: "/latest-activity",
     mega: [
       {
         title: "Stories & updates",
         links: [
-          { label: "Latest News", to: "/news", desc: "Field reports and press releases" },
+          { label: "Latest Activity", to: "/latest-activity", desc: "Stories and updates from our teams" },
           { label: "Events", to: "/events", desc: "Ceremonies, drives and launches" },
           { label: "Photo Gallery", to: "/gallery", desc: "Moments from across the field" },
         ],
       },
+      { title: "Latest activity", auto: "posts", limit: 4, links: [] },
     ],
     feature: {
+      auto: "latest-post",
       title: "On the ground",
       text: "See how your generosity reaches families, village by village.",
       image: "/images/ref-gallery/g4.jpg",
@@ -637,8 +660,29 @@ export function menuLinks(col) {
     auto = ranked.filter((p) => !p.hideInMenu).map((p) => ({ label: p.title, to: `/programs/${p.slug}`, desc: p.summary, icon: p.icon }));
   } else if (col.auto === "appeals") {
     auto = appeals.filter((a) => !a.hideInMenu).map((a) => ({ label: a.title, to: `/donate?cause=${a.causeId || a.slug}`, desc: a.text }));
+  } else if (col.auto === "posts") {
+    auto = posts.slice(0, Number(col.limit) || 4).map((p) => ({
+      label: p.title, to: `/latest-activity/${p.slug}`, desc: [postDate(p.date), p.categoryName].filter(Boolean).join(" · "), post: true,
+    }));
   }
   return col.autoAfter ? [...manual, ...auto] : [...auto, ...manual];
+}
+
+/** A menu panel's feature card: its own photo and words, or the newest post when set to follow the blog. */
+export function menuFeature(group) {
+  const f = group.feature;
+  if (!f) return null;
+  const p = f.auto === "latest-post" ? posts[0] : null;
+  if (p) return { title: p.title, text: p.excerpt, image: p.cover || f.image, to: `/latest-activity/${p.slug}`, eyebrow: "Latest story" };
+  return f.title || f.image ? f : null;
+}
+
+/** "2 October 2025" (Pakistan time) from a stored UTC time like "2025-10-02 06:00:00". */
+export function postDate(s) {
+  if (!s) return "";
+  const d = new Date(String(s).replace(" ", "T") + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(s)) ? "" : "Z"));
+  if (Number.isNaN(d.getTime())) return String(s);
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Karachi" });
 }
 
 // Footer: the short introduction under the logo and the three link columns.
@@ -661,7 +705,7 @@ export const footer = {
         { label: "Donate", to: "/donate" },
         { label: "Zakat Calculator", to: "/zakat" },
         { label: "Volunteer", to: "/volunteer" },
-        { label: "Latest News", to: "/news" },
+        { label: "Latest Activity", to: "/latest-activity" },
         { label: "Contact", to: "/contact" },
       ],
     },

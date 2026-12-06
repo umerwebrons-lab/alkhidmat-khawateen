@@ -479,6 +479,113 @@ try {
     assert.equal((await admin.post("pages.delete", { id: r.page.id })).status, 200);
   });
 
+  // --- blog ("Latest Activity") ---
+  const feed = async () => (await fetch(`${BASE}/content/site.php`)).json();
+  const publicPost = (slug) => fetch(`${BASE}/content/post.php?slug=${slug}`);
+  let cats, postId, postVersion;
+  await t("the blog starts with the standard categories", async () => {
+    const r = await admin.get("posts.list");
+    assert.equal(r.status, 200);
+    cats = r.categories;
+    assert.deepEqual(cats.map((c) => c.slug).slice(0, 3), ["relief", "impact", "health"]);
+    assert.deepEqual((await feed()).posts, []);
+  });
+  await t("a new post is a draft: cleaned, given an address, and not on the site", async () => {
+    const r = await admin.post("posts.save", {
+      title: "Winter Relief Reaches Muzaffarabad!",
+      body: '<h2 onclick="x()">On the ground</h2><p>Blankets<script>alert(1)</script> for 300 families. <a href="javascript:x()">bad</a></p>'
+        + '<figure><img src="/uploads/2026/12/a.jpg" alt="Packs" onerror="alert(1)"><figcaption>Packing day</figcaption></figure>'
+        + '<img src="javascript:alert(1)"><img src="http://insecure.example/x.jpg"><iframe src="https://evil.example"></iframe>',
+      categoryId: cats[0].id, tags: ["Winter", "winter", " Kashmir ", "<b>x</b>"], status: "draft",
+    });
+    assert.equal(r.status, 201);
+    postId = r.post.id;
+    postVersion = r.post.version;
+    assert.equal(r.post.slug, "winter-relief-reaches-muzaffarabad");
+    assert.equal(r.post.status, "draft");
+    assert.equal(r.post.author, "Dev Admin");
+    assert.deepEqual(r.post.tags, ["Winter", "Kashmir", "bx/b"]);
+    assert.equal(r.post.body, '<h2>On the ground</h2><p>Blankets for 300 families. <a>bad</a></p><figure><img src="/uploads/2026/12/a.jpg" alt="Packs" loading="lazy"><figcaption>Packing day</figcaption></figure>');
+    assert.deepEqual((await feed()).posts, []);
+    assert.equal((await publicPost(r.post.slug)).status, 404);
+  });
+  await t("publishing puts the post in the site feed and serves its text", async () => {
+    const r = await admin.post("posts.save", { id: postId, version: postVersion, title: "Winter Relief Reaches Muzaffarabad!", slug: "winter-relief-reaches-muzaffarabad", body: "<p>Blankets for 300 families in the cold.</p>", categoryId: cats[0].id, status: "published", featured: true });
+    assert.equal(r.status, 200);
+    assert.equal(r.post.status, "published");
+    postVersion = r.post.version;
+    const f = await feed();
+    assert.equal(f.posts.length, 1);
+    assert.equal(f.posts[0].category, "relief");
+    assert.equal(f.posts[0].excerpt, "Blankets for 300 families in the cold.", "the excerpt falls back to the opening words");
+    assert.equal(f.posts[0].body, undefined, "the list carries no post text");
+    assert.equal(f.categories.find((c) => c.slug === "relief").count, 1);
+    const one = await (await publicPost("winter-relief-reaches-muzaffarabad")).json();
+    assert.equal(one.post.body, "<p>Blankets for 300 families in the cold.</p>");
+    assert.equal(one.post.readMinutes, 1);
+  });
+  await t("a post with a future date is scheduled and stays off the site until then", async () => {
+    const later = new Date(Date.now() + 3 * 86400000).toISOString();
+    const r = await admin.post("posts.save", { title: "Ramadan packs", body: "<p>Coming soon.</p>", status: "published", publishAt: later });
+    assert.equal(r.post.status, "scheduled");
+    assert.equal((await feed()).posts.length, 1);
+    assert.equal((await publicPost(r.post.slug)).status, 404);
+    // older and newer links skip it
+    const one = await (await publicPost("winter-relief-reaches-muzaffarabad")).json();
+    assert.equal(one.post.newer, null);
+  });
+  await t("posts refuse stale versions, taken or bad addresses and unknown categories", async () => {
+    assert.equal((await admin.post("posts.save", { id: postId, version: postVersion - 1, title: "X post", body: "<p>x</p>" })).status, 409);
+    assert.equal((await admin.post("posts.save", { title: "Another", slug: "winter-relief-reaches-muzaffarabad", body: "<p>x</p>" })).status, 422);
+    assert.equal((await admin.post("posts.save", { title: "Another", slug: "Bad Slug!", body: "<p>x</p>" })).status, 422);
+    assert.equal((await admin.post("posts.save", { title: "Another", categoryId: 99999, body: "<p>x</p>" })).status, 422);
+    assert.equal((await admin.post("posts.save", { title: "Empty", body: "<p> </p>", status: "published" })).status, 422);
+    // lines typed as <div> stay paragraphs; a list wrapped in <p> is unwrapped
+    const divs = await admin.post("posts.save", { title: "Div lines", body: "<div>One</div><div>Two <b>bold</b></div><p><ul><li>a</li></ul></p>" });
+    assert.equal(divs.post.body, "<p>One</p><p>Two <b>bold</b></p><ul><li>a</li></ul>");
+    const same = await admin.post("posts.save", { title: "Winter Relief Reaches Muzaffarabad!", body: "<p>x</p>" });
+    assert.equal(same.post.slug, "winter-relief-reaches-muzaffarabad-2", "a title already in use gets a numbered address");
+  });
+  await t("every save keeps the earlier version; those load into the editor, not over the post", async () => {
+    const revs = await admin.get(`revisions&kind=post&ref=${postId}`);
+    assert.equal(revs.revisions.length, 1);
+    const rev = await admin.get(`revision&id=${revs.revisions[0].id}`);
+    assert.match(rev.revision.data.body, /On the ground/);
+    assert.equal((await admin.post("revision.restore", { id: revs.revisions[0].id })).status, 422);
+  });
+  await t("the trash takes a post off the site; restoring brings it back as a draft", async () => {
+    assert.equal((await admin.post("posts.delete", { id: postId })).status, 422, "only from the trash");
+    assert.equal((await admin.post("posts.trash", { id: postId })).status, 200);
+    assert.equal((await feed()).posts.length, 0);
+    const back = await admin.post("posts.restore", { id: postId });
+    assert.equal(back.post.status, "draft");
+    assert.equal((await feed()).posts.length, 0);
+  });
+  await t("categories are added, renamed and deleted (their posts stay)", async () => {
+    const c = await admin.post("categories.save", { name: "Ramadan 2027" });
+    assert.equal(c.status, 200);
+    assert.equal(c.category.slug, "ramadan-2027");
+    assert.equal((await admin.post("categories.save", { name: "ramadan 2027" })).status, 422, "names are unique");
+    const p = await admin.post("posts.save", { title: "Iftar drive", body: "<p>Meals.</p>", categoryId: c.category.id, status: "published" });
+    assert.equal((await admin.post("categories.delete", { id: c.category.id })).status, 200);
+    const after = await admin.get(`posts.get&id=${p.post.id}`);
+    assert.equal(after.post.categoryId, null);
+    assert.equal(after.post.status, "published");
+  });
+  await t("posts and duplicates: a copy is a draft with its own address", async () => {
+    const d = await admin.post("posts.duplicate", { id: postId });
+    assert.equal(d.status, 201);
+    assert.equal(d.post.status, "draft");
+    assert.equal(d.post.slug, "winter-relief-reaches-muzaffarabad-copy");
+  });
+  await t("the blog cannot be read or changed without signing in", async () => {
+    const anon = new Cms();
+    await anon.boot();
+    assert.equal((await anon.get("posts.list")).status, 401);
+    assert.equal((await anon.post("posts.save", { title: "Spam", body: "<p>x</p>", status: "published" })).status, 401);
+    assert.equal((await publicPost("../etc/passwd")).status, 404);
+  });
+
   await t("photos are uploaded, re-encoded and stored with a safe name", async () => {
     const r = await admin.upload(PNG_1PX, "My Photo (1).PNG", "image/png");
     assert.equal(r.status, 201);
@@ -510,6 +617,12 @@ try {
     assert.equal((await editor.get("donations.list")).status, 403);
     assert.equal((await editor.get("users.list")).status, 403);
     assert.equal((await editor.post("users.create", { username: "evil", name: "Evil", role: "admin" })).status, 403);
+  });
+  await t("editors write and publish blog posts", async () => {
+    const r = await editor.post("posts.save", { title: "Editor story", body: "<p>From the field.</p>", status: "published" });
+    assert.equal(r.status, 201);
+    assert.equal(r.post.author, "Sana");
+    assert.equal((await editor.post("posts.trash", { id: r.post.id })).status, 200);
   });
   await t("weak staff passwords are refused", async () => {
     for (const pw of ["short1A!", "alllowercaseletters", "sana-Password-123"]) {

@@ -1,5 +1,7 @@
 import { useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import BlogPost, { PostPreview } from "./pages/BlogPost.jsx";
+import { posts } from "./data/content.js";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import NotFound from "./pages/NotFound.jsx";
@@ -16,7 +18,7 @@ import { ForgotPassword, ResetPassword, VerifyEmail } from "./pages/AccountRecov
 const homeTitle = "Alkhidmat Khawateen — Empowering Women, Uplifting Communities";
 const titles = {
   "/": homeTitle, "/about": "About", "/programs": "Our Work", "/appeals": "Appeals",
-  "/events": "Events", "/gallery": "Gallery", "/volunteer": "Volunteer", "/news": "News",
+  "/events": "Events", "/gallery": "Gallery", "/volunteer": "Volunteer", "/latest-activity": "Latest Activity",
   "/contact": "Contact", "/donate": "Donate", "/zakat": "Zakat Calculator",
   "/login": "Log in", "/register": "Create an account", "/account": "My donations",
   "/forgot-password": "Reset your password", "/reset-password": "Choose a new password", "/verify-email": "Confirm your email",
@@ -27,7 +29,8 @@ function ScrollToTop() {
   useEffect(() => {
     const path = pathname.replace(/(.)\/$/, "$1");
     const title =
-      titles[path] || programPage(path.replace(/^\/programs\//, ""))?.title || cmsPage(path.slice(1))?.title || "Page not found";
+      titles[path] || programPage(path.replace(/^\/programs\//, ""))?.title ||
+      posts.find((p) => path === `/latest-activity/${p.slug}`)?.title || cmsPage(path.slice(1))?.title || "Page not found";
     document.title = title === homeTitle ? title : `${title} — Alkhidmat Khawateen`;
   }, [pathname]);
   useEffect(() => {
@@ -73,7 +76,11 @@ export default function App() {
           <Route path="/events" element={<CorePage slug="events" />} />
           <Route path="/gallery" element={<CorePage slug="gallery" />} />
           <Route path="/volunteer" element={<CorePage slug="volunteer" />} />
-          <Route path="/news" element={<CorePage slug="news" />} />
+          <Route path="/latest-activity" element={<CorePage slug="latest-activity" />} />
+          <Route path="/latest-activity/:slug" element={<BlogPost />} />
+          {/* old addresses of the news page */}
+          <Route path="/news" element={<Navigate to="/latest-activity" replace />} />
+          <Route path="/blog" element={<Navigate to="/latest-activity" replace />} />
           <Route path="/contact" element={<CorePage slug="contact" />} />
           <Route path="/donate" element={<CorePage slug="donate" />} />
           <Route path="/zakat" element={<CorePage slug="zakat" />} />
@@ -84,6 +91,7 @@ export default function App() {
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/account" element={<Account />} />
           <Route path="/__preview" element={<PreviewPage />} />
+          <Route path="/__preview/post" element={<PostPreview />} />
           {/* pages made in the CMS */}
           <Route path="/:slug" element={<CustomPage />} />
           <Route path="*" element={<NotFound />} />

@@ -17,7 +17,7 @@ export const CORE_PAGES = [
   { slug: "events", path: "/events", title: "Events" },
   { slug: "gallery", path: "/gallery", title: "Gallery" },
   { slug: "volunteer", path: "/volunteer", title: "Volunteer" },
-  { slug: "news", path: "/news", title: "News" },
+  { slug: "latest-activity", path: "/latest-activity", title: "Latest Activity" },
   { slug: "contact", path: "/contact", title: "Contact" },
   { slug: "donate", path: "/donate", title: "Donate" },
   { slug: "zakat", path: "/zakat", title: "Zakat Calculator" },
@@ -56,9 +56,9 @@ export function defaultDoc(slug) {
           source: "moments", images: [], button: { label: "Open the gallery →", to: "/gallery" },
         }, { bg: "deep" }),
         b("home-news", "latest-news", {
-          eyebrow: "Latest News", title: "Stories from *the field*",
+          eyebrow: "Latest Activity", title: "Stories from *the field*",
           text: "Updates on relief, rehabilitation and the people behind the mission.", limit: 3,
-          button: { label: "Read all news →", to: "/news" },
+          button: { label: "See all activity →", to: "/latest-activity" },
         }, { bg: "soft" }),
         b("home-cta", "cta", {
           title: "Your generosity is someone's *lifeline.*",
@@ -114,10 +114,10 @@ export function defaultDoc(slug) {
         hero("volunteer-hero", "Become a Volunteer", "Relief drives, clinic camps, training centres and fundraising. Tell us what you can give and we will find the right place for you.", "/images/work/disaster-management/rehab.jpg", "Volunteer"),
         tool("volunteer-form", "volunteer"),
       ] };
-    case "news":
+    case "latest-activity":
       return { blocks: [
-        hero("news-hero", "Latest News", "Updates on relief, rehabilitation and the people behind the mission.", "/images/work/community-services/g2.jpg", "News"),
-        tool("news-list", "news"),
+        hero("blog-hero", "Latest Activity", "Stories, field reports and updates from our teams across Pakistan.", "/images/work/community-services/g2.jpg", "Latest Activity"),
+        tool("blog-list", "blog"),
       ] };
     case "contact":
       return { blocks: [

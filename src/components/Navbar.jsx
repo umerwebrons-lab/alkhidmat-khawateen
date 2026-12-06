@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { navGroups, menuLinks } from "../data/content.js";
+import { navGroups, menuLinks, menuFeature } from "../data/content.js";
 import { useAuth } from "../lib/auth.jsx";
 import { initials } from "../lib/format.js";
 
@@ -144,6 +144,7 @@ export default function Navbar() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   const openGroup = navGroups.find((g) => g.label === mega);
+  const feature = openGroup ? menuFeature(openGroup) : null;
 
   return (
     <>
@@ -236,16 +237,16 @@ export default function Navbar() {
       {openGroup && (
         <div className="container nav__mega-wrap" onMouseEnter={keepOpen} onMouseLeave={leave}>
         <div className="nav__mega">
-          <div className={`nav__mega-grid ${openGroup.feature ? "has-feature" : ""}`}>
+          <div className={`nav__mega-grid ${feature ? "has-feature" : ""}`}>
             {openGroup.mega.map((col) => (
-              <div className={`nav__mega-col ${col.wide ? "is-wide" : ""}`} key={col.title + (col.auto || "")}>
+              <div className={`nav__mega-col ${col.wide ? "is-wide" : ""} ${col.auto === "posts" ? "is-posts" : ""}`} key={col.title + (col.auto || "")}>
                 <span className="nav__mega-title">{col.title}</span>
                 <div className="nav__mega-links">
                   {menuLinks(col).map((l) => (
                     <Link
                       key={l.label + l.to}
                       to={l.to}
-                      className={`nav__mega-link ${l.icon ? "has-icon" : ""}`}
+                      className={`nav__mega-link ${l.icon ? "has-icon" : ""} ${l.post ? "is-post" : ""}`}
                       onClick={() => setMega(null)}
                     >
                       {l.icon && (
@@ -262,16 +263,17 @@ export default function Navbar() {
                 </div>
               </div>
             ))}
-            {openGroup.feature && (
+            {feature && (
               <Link
-                to={openGroup.feature.to}
+                to={feature.to || "/"}
                 className="nav__mega-feature"
                 onClick={() => setMega(null)}
               >
-                <img src={openGroup.feature.image} alt="" />
+                {feature.image && <img src={feature.image} alt="" />}
                 <div>
-                  <b>{openGroup.feature.title}</b>
-                  <span>{openGroup.feature.text}</span>
+                  {feature.eyebrow && <small className="nav__mega-eyebrow">{feature.eyebrow}</small>}
+                  <b>{feature.title}</b>
+                  <span>{feature.text}</span>
                 </div>
               </Link>
             )}
@@ -287,7 +289,8 @@ export default function Navbar() {
             <Link to={g.href} className="nav__drawer-head" onClick={() => setOpen(false)}>
               {g.label}
             </Link>
-            {g.mega?.map((col) =>
+            {/* the phone menu keeps to page links; the newest posts are one tap away on Latest Activity */}
+            {g.mega?.filter((col) => col.auto !== "posts").map((col) =>
               menuLinks(col).map((l) => (
                 <Link
                   key={l.label}

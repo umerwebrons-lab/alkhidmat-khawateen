@@ -60,6 +60,23 @@ try {
     if (!html.includes(title.replace("&", "&amp;"))) throw new Error(`programme page ${slug} did not render`);
     console.log("OK  ", `/programs/${slug}`, "→", html.length, "chars");
   }
+  // Blog: every sample story, plus the post preview shape the CMS sends
+  const { posts } = await vite.ssrLoadModule("/src/data/content.js");
+  const { PostView } = await vite.ssrLoadModule("/src/pages/BlogPost.jsx");
+  for (const p of posts) {
+    const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(PostView, { post: p })));
+    if (!html.includes("<h1>") || html.length < 800) throw new Error(`post ${p.slug} did not render`);
+    console.log("OK  ", `/latest-activity/${p.slug}`, "→", html.length, "chars");
+  }
+  const blank = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(PostView, { post: { title: "", body: "", tags: [] }, preview: true })));
+  console.log("OK  ", "empty post preview", "→", blank.length, "chars");
+  // the menu shows the newest posts
+  const { navGroups, menuLinks, menuFeature } = await vite.ssrLoadModule("/src/data/content.js");
+  const media = navGroups.find((g) => g.label === "Media");
+  const postLinks = media.mega.flatMap(menuLinks).filter((l) => l.post);
+  if (postLinks.length < 1 || !menuFeature(media)?.to.startsWith("/latest-activity/")) throw new Error("the Media menu does not list the posts");
+  console.log("OK  ", "Media menu lists", postLinks.length, "posts");
+
   console.log("\nALL PAGES RENDERED WITHOUT ERROR");
 } catch (e) {
   console.error("\nSSR RENDER ERROR:\n", e);

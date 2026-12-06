@@ -53,6 +53,7 @@ export function Dashboard() {
       <Notice kind="error">{error}</Notice>
 
       <div className="c-quick">
+        <Link to="/blog/edit/new" className="c-quick__item"><Icon name="blog" size={22} /><b>Write a post</b><span>Latest Activity blog</span></Link>
         <Link to="/pages" className="c-quick__item"><Icon name="pages" size={22} /><b>Edit pages</b><span>Page builder</span></Link>
         <Link to="/content/donateCauses" className="c-quick__item"><Icon name="donations" size={22} /><b>Causes and prices</b><span>Donation amounts and packages</span></Link>
         <Link to="/content/appeals" className="c-quick__item"><Icon name="content" size={22} /><b>Appeals</b><span>Add or edit an appeal</span></Link>
@@ -84,6 +85,7 @@ export function Dashboard() {
             <h2 className="c-card__title">Website</h2>
             <div className="c-stats">
               <div><span>Edited pages</span><b>{d.pages}</b><small>{d.drafts} with unpublished changes</small></div>
+              <div><span>Published posts</span><b>{d.postsLive ?? 0}</b><small><Link to="/blog">{d.postsWaiting ?? 0} drafts or scheduled</Link></small></div>
               <div><span>Uploaded photos</span><b>{d.media}</b></div>
               <div><span>Messages this week</span><b>{d.messages7d}</b></div>
               {isAdmin && <div><span>Failed sign-ins (24 h)</span><b className={d.failedLogins24h > 10 ? "c-danger-text" : ""}>{d.failedLogins24h}</b></div>}
@@ -494,6 +496,9 @@ const ACTIONS = {
   "page.create": "Created page", "page.save": "Saved page draft", "page.publish": "Published page", "page.unpublish": "Took page offline",
   "page.delete": "Deleted page", "page.reset": "Reset page to built-in", "page.duplicate": "Duplicated page", "page.restore": "Restored page version",
   "media.upload": "Uploaded photo", "media.update": "Edited photo", "media.delete": "Deleted photo",
+  "post.create": "Created post", "post.save": "Saved post draft", "post.publish": "Published post", "post.update": "Updated live post",
+  "post.unpublish": "Took post offline", "post.trash": "Moved post to trash", "post.restore": "Restored post from trash", "post.delete": "Deleted post",
+  "category.save": "Saved category", "category.delete": "Deleted category",
   "donation.receive": "Confirmed payment", "donation.cancel": "Cancelled pledge", "donation.reopen": "Reopened pledge", "donation.note": "Added note", "donation.create": "Recorded donation",
   "staff.create": "Added staff account", "staff.update": "Edited staff account", "staff.reset": "Reset password", "staff.unlock": "Unlocked account", "staff.delete": "Deleted staff account",
   bootstrap: "First administrator created",

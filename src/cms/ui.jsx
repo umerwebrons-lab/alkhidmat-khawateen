@@ -40,6 +40,8 @@ const PATHS = {
   shield: "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z",
   globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z",
   back: "M15 6l-6 6 6 6",
+  blog: "M5 4h10l4 4v12H5V4Zm3 6h8M8 14h8M8 18h5",
+  tag: "M3 12V4h8l10 10-8 8L3 12Zm5-4.5a1 1 0 1 0 0 .01",
 };
 
 export function Icon({ name, size = 18, className = "" }) {

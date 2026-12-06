@@ -10,7 +10,7 @@ cms_gate();
 ensure_schema();
 cms_start();
 
-foreach (['auth', 'content', 'media', 'office'] as $f) require AKT_ROOT . "/lib/cms/$f.php";
+foreach (['auth', 'content', 'media', 'office', 'blog'] as $f) require AKT_ROOT . "/lib/cms/$f.php";
 
 function cms_body(): array
 {
@@ -43,6 +43,16 @@ $routes = [
     'pages.unpublish' => ['POST', 'act_pages_unpublish'],
     'pages.delete' => ['POST', 'act_pages_delete'],
     'pages.duplicate' => ['POST', 'act_pages_duplicate'],
+
+    'posts.list' => ['GET', 'act_posts_list'],
+    'posts.get' => ['GET', 'act_posts_get'],
+    'posts.save' => ['POST', 'act_posts_save'],
+    'posts.trash' => ['POST', 'act_posts_trash'],
+    'posts.restore' => ['POST', 'act_posts_restore'],
+    'posts.delete' => ['POST', 'act_posts_delete'],
+    'posts.duplicate' => ['POST', 'act_posts_duplicate'],
+    'categories.save' => ['POST', 'act_categories_save'],
+    'categories.delete' => ['POST', 'act_categories_delete'],
 
     'media.list' => ['GET', 'act_media_list'],
     'media.upload' => ['POST', 'act_media_upload'],

@@ -79,7 +79,7 @@ function act_revisions(): void
     cms_require();
     $kind = (string) ($_GET['kind'] ?? 'content');
     $ref = (string) ($_GET['ref'] ?? '');
-    if (!in_array($kind, ['content', 'page'], true) || $ref === '') fail('Unknown item.', 422);
+    if (!in_array($kind, ['content', 'page', 'post'], true) || $ref === '') fail('Unknown item.', 422);
     $rows = all('SELECT id, note, created_at, created_by, LENGTH(data) AS size FROM revisions WHERE kind = ? AND ref = ? ORDER BY id DESC LIMIT 60', [$kind, $ref]);
     json_out(['revisions' => array_map(fn($r) => [
         'id' => (int) $r['id'], 'note' => $r['note'], 'createdAt' => $r['created_at'], 'by' => by_name($r['created_by']), 'size' => (int) $r['size'],
@@ -100,6 +100,8 @@ function act_revision_restore(): void
     $s = cms_require();
     $r = one('SELECT * FROM revisions WHERE id = ?', [(int) (cms_body()['id'] ?? 0)]);
     if (!$r) fail('That version no longer exists.', 404);
+    // Post versions are loaded into the post editor and saved from there
+    if (!in_array($r['kind'], ['content', 'page'], true)) fail('Open the item and load the earlier version there.', 422);
     if ($r['kind'] === 'content') {
         $row = one('SELECT * FROM content WHERE ckey = ?', [$r['ref']]);
         if ($row) {
