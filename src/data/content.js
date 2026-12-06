@@ -371,7 +371,11 @@ export const donateCauses = [
   },
 ];
 // Quick-pick amounts for the hero box: the distinct option amounts (at most four).
-for (const c of donateCauses) c.presets = [...new Set(c.options.map((o) => o.amount))].slice(0, 4);
+export const withPresets = (list) => {
+  for (const c of list) c.presets = [...new Set((c.options || []).map((o) => Number(o.amount)).filter((n) => n > 0))].slice(0, 4);
+  return list;
+};
+withPresets(donateCauses);
 
 export const causeGroups = ["Programmes", "Appeals", "Giving"];
 
@@ -385,7 +389,8 @@ export const paymentMethods = [
 // Copied verbatim from alkhidmatkhawateen.org/causes-to-donate (read 2026-12-05), confirmed by the client
 // 2026-12-06. Account titles are kept exactly as listed there (they differ slightly between banks).
 // `npm test` checks every IBAN (mod-97) and that it contains its account number.
-export const bankNtn = "4336457-8";
+export let bankNtn = "4336457-8";
+export const setBankNtn = (v) => (bankNtn = v);
 export const bankDetails = [
   { city: "Karachi", bank: "Meezan Bank", title: "Al Khidmat Khawateen Trust Pakistan", account: "10270107921348", iban: "PK23MEZN0010270107921348", branch: "Block-J, North Nazimabad (1027), Karachi", swift: "MEZNPKKA" },
   { city: "Karachi", bank: "MCB Bank", title: "Al Khidmat Trust Khawateen Pakistan", account: "0133701010013602", iban: "PK74MUCB0133701010013602", branch: "Allama Iqbal Road (1337), Karachi", swift: "MUCBPKKA" },
@@ -528,12 +533,11 @@ export const navGroups = [
       {
         title: "What we do",
         wide: true, // two columns of links so the panel stays short
-        links: [
-          ...["orphan-care", "education", "wash", "health-services", "community-services", "microfinance", "disaster-management"]
-            .map((slug) => programs.find((p) => p.slug === slug))
-            .map((p) => ({ label: p.title, to: `/programs/${p.slug}`, desc: p.summary, icon: p.icon })),
-          { label: "All programmes", to: "/programs", desc: "See our work side by side" },
-        ],
+        // "auto": the programmes fill this column (in this order; new ones are added at the end),
+        // followed by the links below. Edited in the CMS under Navigation.
+        auto: "programs",
+        order: ["orphan-care", "education", "wash", "health-services", "community-services", "microfinance", "disaster-management"],
+        links: [{ label: "All programmes", to: "/programs", desc: "See our work side by side" }],
       },
     ],
     feature: {
@@ -549,14 +553,10 @@ export const navGroups = [
     mega: [
       {
         title: "Urgent appeals",
-        links: [
-          { label: "All Appeals", to: "/appeals", desc: "Every campaign that needs you now" },
-          ...appeals.map((a) => ({
-            label: a.title,
-            to: `/donate?cause=${a.causeId || a.slug}`,
-            desc: a.text,
-          })),
-        ],
+        // The links below come first, then every appeal (added and edited in the CMS under Appeals).
+        auto: "appeals",
+        autoAfter: true,
+        links: [{ label: "All Appeals", to: "/appeals", desc: "Every campaign that needs you now" }],
       },
     ],
     feature: {
@@ -622,3 +622,57 @@ export const moments = [
   { src: "/images/work/wash/g1.jpg", caption: "Collecting clean water" },
   { src: "/images/work/orphan-care/g2.jpg", caption: "Mealtime at Aghosh" },
 ];
+
+// Links for menus that come from content (programmes, appeals): resolved each time the menu renders,
+// so programmes and appeals added in the CMS appear without editing the menu.
+export function menuLinks(col) {
+  const manual = col.links || [];
+  let auto = [];
+  if (col.auto === "programs") {
+    const order = col.order || [];
+    const ranked = [...programs].sort((a, b) => {
+      const ia = order.indexOf(a.slug), ib = order.indexOf(b.slug);
+      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+    });
+    auto = ranked.filter((p) => !p.hideInMenu).map((p) => ({ label: p.title, to: `/programs/${p.slug}`, desc: p.summary, icon: p.icon }));
+  } else if (col.auto === "appeals") {
+    auto = appeals.filter((a) => !a.hideInMenu).map((a) => ({ label: a.title, to: `/donate?cause=${a.causeId || a.slug}`, desc: a.text }));
+  }
+  return col.autoAfter ? [...manual, ...auto] : [...auto, ...manual];
+}
+
+// Footer: the short introduction under the logo and the three link columns.
+export const footer = {
+  about:
+    "A women-led welfare organisation providing relief, healthcare, education and economic empowerment to women and families across Pakistan since 2000.",
+  columns: [
+    {
+      title: "Our Work",
+      links: [
+        { label: "Our Work", to: "/programs" },
+        { label: "Appeals", to: "/appeals" },
+        { label: "Events", to: "/events" },
+        { label: "Gallery", to: "/gallery" },
+      ],
+    },
+    {
+      title: "Get Involved",
+      links: [
+        { label: "Donate", to: "/donate" },
+        { label: "Zakat Calculator", to: "/zakat" },
+        { label: "Volunteer", to: "/volunteer" },
+        { label: "Latest News", to: "/news" },
+        { label: "Contact", to: "/contact" },
+      ],
+    },
+    {
+      title: "About",
+      links: [
+        { label: "Who We Are", to: "/about" },
+        { label: "Our Impact", to: "/about#impact" },
+        { label: "Transparency", to: "/about#values" },
+        { label: "FAQs", to: "/contact#faqs" },
+      ],
+    },
+  ],
+};

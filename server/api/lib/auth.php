@@ -58,18 +58,6 @@ function require_user(): array
     return $u;
 }
 
-function is_admin(?array $u): bool
-{
-    return $u && $u['role'] === 'admin' && !empty($u['email_verified_at']);
-}
-
-function require_admin(): array
-{
-    $u = require_user();
-    if (!is_admin($u)) fail('This area is for Alkhidmat Khawateen staff only.', 403);
-    return $u;
-}
-
 /** Shape sent to the browser: never includes hashes or Google IDs. */
 function public_user(array $u): array
 {
@@ -81,7 +69,6 @@ function public_user(array $u): array
         'verified' => !empty($u['email_verified_at']),
         'hasPassword' => !empty($u['password_hash']),
         'google' => !empty($u['google_sub']),
-        'isAdmin' => is_admin($u),
         'createdAt' => $u['created_at'],
     ];
 }
@@ -92,18 +79,7 @@ function login_user(int $uid): array
     $_SESSION['uid'] = $uid;
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
     q('UPDATE users SET last_login_at = ? WHERE id = ?', [now(), $uid]);
-    sync_role($uid);
     return one('SELECT * FROM users WHERE id = ?', [$uid]);
-}
-
-/** Admin rights come from config admin_emails, and only for a verified email. */
-function sync_role(int $uid): void
-{
-    $u = one('SELECT email, role, email_verified_at FROM users WHERE id = ?', [$uid]);
-    if (!$u) return;
-    $admins = array_map('strtolower', (array) cfg('admin_emails', []));
-    $role = (in_array(strtolower($u['email']), $admins, true) && $u['email_verified_at']) ? 'admin' : 'donor';
-    if ($role !== $u['role']) q('UPDATE users SET role = ? WHERE id = ?', [$role, $uid]);
 }
 
 /** Once an email is proven, donations recorded under it (as a guest or by the office) join the account. */
@@ -113,7 +89,6 @@ function mark_verified(int $uid): void
     if (!$u) return;
     if (!$u['email_verified_at']) q('UPDATE users SET email_verified_at = ? WHERE id = ?', [now(), $uid]);
     q('UPDATE donations SET user_id = ? WHERE user_id IS NULL AND LOWER(donor_email) = ?', [$uid, strtolower($u['email'])]);
-    sync_role($uid);
 }
 
 function logout_user(): void

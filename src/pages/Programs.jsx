@@ -5,20 +5,6 @@ import { programs } from "../data/content.js";
 export default function Programs() {
   return (
     <>
-      <section className="page-hero">
-        <img className="page-hero__photo" src="/images/work/orphan-care/g3.jpg" alt="" />
-        <div className="container page-hero__inner">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link> / <span>Our Work</span>
-          </div>
-          <h1>Our Work</h1>
-          <p>
-            Seven core programmes that together answer the full arc of a woman's
-            needs — from emergency relief to lasting independence.
-          </p>
-        </div>
-      </section>
-
       <section className="section">
         <div className="container">
           <h2 className="sr-only">All programmes</h2>

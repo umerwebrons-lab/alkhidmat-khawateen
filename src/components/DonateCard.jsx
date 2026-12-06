@@ -3,11 +3,11 @@ import { useState } from "react";
 import { donateCauses, site } from "../data/content.js";
 
 // "Donate in seconds" box shown on the left of the hero.
-export default function DonateCard() {
+export default function DonateCard({ initialCause }) {
   const navigate = useNavigate();
-  const [causeId, setCauseId] = useState(donateCauses[0].id);
+  const [causeId, setCauseId] = useState(donateCauses.some((c) => c.id === initialCause) ? initialCause : donateCauses[0]?.id);
   const cause = donateCauses.find((c) => c.id === causeId) || donateCauses[0];
-  const [amount, setAmount] = useState(cause.presets[1]);
+  const [amount, setAmount] = useState(cause?.presets?.[1] ?? cause?.presets?.[0] ?? 1000);
   const [custom, setCustom] = useState("");
 
   const effective = custom ? Number(custom) : amount;
@@ -40,7 +40,7 @@ export default function DonateCard() {
         onChange={(e) => {
           const c = donateCauses.find((x) => x.id === e.target.value);
           setCauseId(c.id);
-          setAmount(c.presets[1]);
+          setAmount(c.presets[1] ?? c.presets[0]);
           setCustom("");
         }}
       >

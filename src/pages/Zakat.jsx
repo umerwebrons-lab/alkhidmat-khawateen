@@ -102,17 +102,6 @@ export default function Zakat() {
 
   return (
     <>
-      <section className="page-hero">
-        <img className="page-hero__photo" src="/images/work/community-services/ramadan.jpg" alt="" />
-        <div className="container page-hero__inner">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link> / <span>Zakat Calculator</span>
-          </div>
-          <h1>Zakat Calculator</h1>
-          <p>Work out your Zakat in five short steps. It follows the Hanafi rules most people in Pakistan use, and nothing you type leaves your device.</p>
-        </div>
-      </section>
-
       <section className="section">
         <div className="container">
           <SectionHeading eyebrow="First Time?" title="How the *calculator* works" />

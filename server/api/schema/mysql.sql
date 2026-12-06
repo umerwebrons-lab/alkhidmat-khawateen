@@ -79,3 +79,87 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at DATETIME NOT NULL,
   KEY ix_messages_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------------------------
+-- Website CMS. These tables are also created automatically the first time the CMS is opened.
+-- ---------------------------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS staff (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(60) NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(12) NOT NULL DEFAULT 'editor',
+  totp_secret VARCHAR(64) NULL,
+  totp_last BIGINT NULL,
+  failed_count INT UNSIGNED NOT NULL DEFAULT 0,
+  locked_until DATETIME NULL,
+  last_login_at DATETIME NULL,
+  last_login_ip VARCHAR(45) NULL,
+  password_changed_at DATETIME NULL,
+  disabled TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  UNIQUE KEY uq_staff_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS content (
+  ckey VARCHAR(60) NOT NULL PRIMARY KEY,
+  data MEDIUMTEXT NOT NULL,
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  updated_at DATETIME NOT NULL,
+  updated_by INT UNSIGNED NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pages (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(80) NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  kind VARCHAR(8) NOT NULL DEFAULT 'custom',
+  status VARCHAR(10) NOT NULL DEFAULT 'draft',
+  draft MEDIUMTEXT NOT NULL,
+  published MEDIUMTEXT NULL,
+  seo TEXT NULL,
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  updated_by INT UNSIGNED NULL,
+  published_at DATETIME NULL,
+  UNIQUE KEY uq_pages_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS revisions (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  kind VARCHAR(8) NOT NULL,
+  ref VARCHAR(60) NOT NULL,
+  data MEDIUMTEXT NOT NULL,
+  note VARCHAR(160) NULL,
+  created_at DATETIME NOT NULL,
+  created_by INT UNSIGNED NULL,
+  KEY ix_revisions_ref (kind, ref, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS media (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  path VARCHAR(255) NOT NULL,
+  name VARCHAR(160) NOT NULL,
+  mime VARCHAR(40) NOT NULL,
+  width INT UNSIGNED NULL,
+  height INT UNSIGNED NULL,
+  size INT UNSIGNED NOT NULL,
+  alt VARCHAR(255) NULL,
+  created_at DATETIME NOT NULL,
+  created_by INT UNSIGNED NULL,
+  UNIQUE KEY uq_media_path (path)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  staff_id INT UNSIGNED NULL,
+  action VARCHAR(40) NOT NULL,
+  target VARCHAR(160) NULL,
+  detail VARCHAR(500) NULL,
+  ip VARCHAR(45) NULL,
+  created_at DATETIME NOT NULL,
+  KEY ix_audit_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

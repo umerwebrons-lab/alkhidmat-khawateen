@@ -10,11 +10,29 @@ const vite = await createServer({
 
 try {
   const { MemoryRouter } = await vite.ssrLoadModule("react-router-dom");
-  const pages = [
-    "Home", "About", "Programs", "Appeals", "Events",
-    "Gallery", "Volunteer", "News", "Contact", "Donate", "Zakat", "NotFound",
-    "Login", "Register", "Account", "Admin",
-  ];
+  // Main pages are drawn from page-builder blocks (their built-in layout)
+  const { CorePage } = await vite.ssrLoadModule("/src/pages/CmsPage.jsx");
+  const { CORE_PAGES } = await vite.ssrLoadModule("/src/blocks/defaults.js");
+  for (const { slug, path } of CORE_PAGES) {
+    const html = renderToStaticMarkup(
+      React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(CorePage, { slug }))
+    );
+    if (html.length < 500) throw new Error(`${slug} rendered almost nothing`);
+    console.log("OK  ", `page "${slug}"`, "→", html.length, "chars");
+  }
+  // Every block type with its starting settings, and inside columns
+  const { BLOCKS, newBlock } = await vite.ssrLoadModule("/src/blocks/schema.js");
+  const BlockPage = (await vite.ssrLoadModule("/src/blocks/render.jsx")).default;
+  const all = Object.keys(BLOCKS).map((type) => newBlock(type));
+  const cols = newBlock("columns");
+  cols.props.cols[0].blocks = [newBlock("heading"), newBlock("text"), newBlock("image")];
+  cols.props.cols[1].blocks = [newBlock("buttons"), newBlock("quote"), newBlock("checklist")];
+  const html = renderToStaticMarkup(
+    React.createElement(MemoryRouter, null, React.createElement(BlockPage, { doc: { blocks: [...all, cols] } }))
+  );
+  console.log("OK  ", `all ${all.length} block types`, "→", html.length, "chars");
+
+  const pages = ["NotFound", "Login", "Register", "Account"];
   for (const p of pages) {
     const mod = await vite.ssrLoadModule(`/src/pages/${p}.jsx`);
     const Comp = mod.default;

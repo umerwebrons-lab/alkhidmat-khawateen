@@ -43,7 +43,7 @@ send_mail(
     . "\nName: $name" . ($d['anonymous'] ? ' (wants to stay anonymous)' : '')
     . "\nEmail: $email" . ($phone ? "\nPhone: $phone" : '')
     . ($d['message'] ? "\nMessage: {$d['message']}" : '')
-    . "\n\nWhen the payment arrives, mark it as received in the admin panel: " . app_link('/admin'),
+    . "\n\nWhen the payment arrives, mark it as received in the website CMS (Donations).",
     $email
 );
 

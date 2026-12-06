@@ -7,9 +7,8 @@ import Reveal from "../components/Reveal.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { bankDetails, bankNtn, site } from "../data/content.js";
 
-const cities = [...new Set(bankDetails.map((b) => b.city))];
-
 export default function Donate() {
+  const cities = [...new Set(bankDetails.map((b) => b.city))];
   const { search } = useLocation();
   const [city, setCity] = useState(cities[0]);
   const selected = new URLSearchParams(search).get("cause");
@@ -32,20 +31,6 @@ export default function Donate() {
 
   return (
     <>
-      <section className="page-hero">
-        <img className="page-hero__photo" src="/images/work/community-services/g4.jpg" alt="" />
-        <div className="container page-hero__inner">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link> / <span>Donate</span>
-          </div>
-          <h1>Make a Donation</h1>
-          <p>
-            Every gift is Zakat-eligible. Pick a programme or appeal, then choose
-            your amount, or arrange doorstep collection.
-          </p>
-        </div>
-      </section>
-
       {/* Arriving with a chosen cause goes straight to the form; otherwise browse first. */}
       {selected ? [form, offers] : [offers, form]}
 

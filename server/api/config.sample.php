@@ -17,9 +17,16 @@ return [
     // Where new pledges, contact messages and volunteer forms are sent.
     'mail_to' => 'info@alkhidmatkhawateen.org',
 
-    // These people become admins once their email is verified (Google sign-in counts as verified).
-    'admin_emails' => [
-        // 'someone@alkhidmatkhawateen.org',
+    // ---- Website CMS -------------------------------------------------------------------------
+    // The CMS opens only at https://your-site/<cms_key> (there is no link to it anywhere on the site).
+    // 24 to 64 letters and numbers. Keep it secret; change it if it ever leaks (php api/cms/cli.php new-key).
+    'cms_key' => '',
+    // First administrator: created on the first sign-in while no staff accounts exist. After that this
+    // entry is ignored (manage people under CMS → Users). The hash is made with PHP password_hash().
+    'cms_bootstrap' => [
+        'username' => '',
+        'name' => 'Administrator',
+        'password_hash' => '',
     ],
 
     // Google sign-in: console.cloud.google.com → APIs & Services → Credentials →

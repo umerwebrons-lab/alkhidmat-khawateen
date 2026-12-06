@@ -8,7 +8,7 @@ $u = require_user();
 
 $id = (int) ($_GET['id'] ?? 0);
 $d = $id ? one('SELECT * FROM donations WHERE id = ?', [$id]) : null;
-if (!$d || ((int) $d['user_id'] !== (int) $u['id'] && !is_admin($u))) fail('Donation not found.', 404);
+if (!$d || (int) $d['user_id'] !== (int) $u['id']) fail('Donation not found.', 404);
 if ($d['status'] === 'cancelled') fail('This pledge was cancelled, so there is no document for it.', 410);
 
 $pdf = receipt_pdf($d);

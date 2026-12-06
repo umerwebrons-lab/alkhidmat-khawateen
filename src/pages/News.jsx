@@ -14,17 +14,6 @@ export default function News() {
 
   return (
     <>
-      <section className="page-hero">
-        <img className="page-hero__photo" src="/images/work/community-services/g2.jpg" alt="" />
-        <div className="container page-hero__inner">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link> / <span>News</span>
-          </div>
-          <h1>Latest News</h1>
-          <p>Updates on relief, rehabilitation and the people behind the mission.</p>
-        </div>
-      </section>
-
       <section className="section">
         <div className="container">
           <h2 className="sr-only">News stories</h2>

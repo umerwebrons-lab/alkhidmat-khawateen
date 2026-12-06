@@ -15,7 +15,7 @@ export function phpArgs() {
   if (!fs.existsSync(ca)) fs.writeFileSync(ca, tls.rootCertificates.join("\n"));
   return [
     "-d", `extension_dir=${ext}`,
-    ...["pdo_sqlite", "pdo_mysql", "curl", "openssl", "mbstring"].flatMap((e) => ["-d", `extension=${e}`]),
+    ...["pdo_sqlite", "pdo_mysql", "curl", "openssl", "mbstring", "gd", "exif", "fileinfo"].flatMap((e) => ["-d", `extension=${e}`]),
     "-d", `curl.cainfo="${ca}"`, // quoted: the ini parser chokes on "~" in short Windows paths
     "-d", `openssl.cafile="${ca}"`,
   ];

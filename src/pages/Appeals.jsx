@@ -6,20 +6,6 @@ import { appeals } from "../data/content.js";
 export default function Appeals() {
   return (
     <>
-      <section className="page-hero">
-        <img className="page-hero__photo" src="/images/work/disaster-management/relief.jpg" alt="" />
-        <div className="container page-hero__inner">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link> / <span>Appeals</span>
-          </div>
-          <h1>Urgent Appeals</h1>
-          <p>
-            Campaigns where a gift made today reaches women and children this
-            week.
-          </p>
-        </div>
-      </section>
-
       <section className="section">
         <div className="container">
           <SectionHeading

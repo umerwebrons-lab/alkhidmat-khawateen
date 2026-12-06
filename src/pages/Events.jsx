@@ -14,20 +14,6 @@ export default function Events() {
 
   return (
     <>
-      <section className="page-hero">
-        <img className="page-hero__photo" src="/images/work/community-services/g1.jpg" alt="" />
-        <div className="container page-hero__inner">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link> / <span>Events</span>
-          </div>
-          <h1>Events</h1>
-          <p>
-            Openings, drives and graduations. Come and meet the women and
-            families your support reaches.
-          </p>
-        </div>
-      </section>
-
       <section className="section">
         <div className="container" style={{ display: "grid", gap: "22px" }}>
           <h2 className="sr-only">All events</h2>

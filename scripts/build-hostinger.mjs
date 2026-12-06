@@ -12,7 +12,7 @@ import path from "node:path";
 
 const arg = (process.argv[2] || "").trim();
 const base = arg && arg !== "/" ? "/" + arg.replace(/^\/+|\/+$/g, "") : "";
-const env = { ...process.env, SPLIT_ASSETS: "1", VITE_BASE_PATH: base };
+const env = { ...process.env, SPLIT_ASSETS: "1", VITE_BASE_PATH: base, CMS_BUILD: "1" };
 const run = (script, args = []) => execFileSync(process.execPath, [script, ...args], { stdio: "inherit", env });
 
 console.log(`\n▶ Building for Hostinger (base "${base || "/"}")\n`);
@@ -31,8 +31,12 @@ Options -MultiViews -Indexes
   # RewriteCond %{HTTPS} off
   # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # The PHP API (donor accounts) answers for itself; never fall back to the app there
+  # The PHP API (donor accounts, CMS) answers for itself; never fall back to the app there
   RewriteRule ^api/ - [L]
+
+  # Website CMS: only its secret address (24-64 letters and digits, set as cms_key in api/config.php)
+  # opens it. Any other such address gets the site's normal "page not found".
+  RewriteRule ^([A-Za-z0-9]{24,64})/?$ api/cms/app.php?k=$1 [L,QSA]
 
   # Single-page app: real files and folders are served as-is, every other URL loads index.html
   RewriteRule ^index\\.html$ - [L]
@@ -68,6 +72,8 @@ Options -MultiViews -Indexes
   </If>
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Only this site may show its pages in a frame (the CMS preview)
+  Header always set X-Frame-Options "SAMEORIGIN"
 </IfModule>
 `;
 fs.writeFileSync(path.resolve("dist/.htaccess"), htaccess);
@@ -81,6 +87,31 @@ fs.cpSync(path.resolve("server/api"), path.resolve("dist/api"), {
   filter: (src) => !skip.has(path.basename(src)),
 });
 console.log("Copied server/api -> dist/api (without config.php and local data)");
+
+// The CMS page is never served as a file: api/cms/app.php hands it out only at the secret address
+// (api/.htaccess refuses direct requests for .html files in api/).
+const cmsHtml = path.resolve("dist/cms.html");
+if (!fs.existsSync(cmsHtml)) throw new Error("dist/cms.html is missing: the CMS was not built");
+fs.renameSync(cmsHtml, path.resolve("dist/api/cms/app.html"));
+console.log("Moved the CMS page to dist/api/cms/app.html");
+
+// Photos uploaded in the CMS live in /uploads. The folder is created empty with rules that stop anything
+// in it from running as a script; uploading a new release never touches the photos already there.
+fs.mkdirSync(path.resolve("dist/uploads"), { recursive: true });
+fs.writeFileSync(
+  path.resolve("dist/uploads/.htaccess"),
+  `# Uploaded photos only: nothing here may run as a script
+Options -Indexes -ExecCGI
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pl .py .cgi .sh
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+<FilesMatch "(?i)\\.(php\\d?|phtml|phar|pl|py|cgi|sh|html?|svg|js)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>
+`
+);
 
 // Zip (Windows 10+ and macOS ship bsdtar, which writes zip files with -a)
 fs.mkdirSync("release", { recursive: true });

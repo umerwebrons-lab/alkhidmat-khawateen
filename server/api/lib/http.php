@@ -35,12 +35,12 @@ function require_method(string $method): void
     }
 }
 
-/** JSON request body as an array (max 64 KB). */
-function body(): array
+/** JSON request body as an array (max 64 KB; the CMS allows more for page layouts). */
+function body(int $max = 65536): array
 {
     static $data = null;
     if ($data !== null) return $data;
-    $raw = file_get_contents('php://input', false, null, 0, 65536) ?: '';
+    $raw = file_get_contents('php://input', false, null, 0, $max) ?: '';
     $data = json_decode($raw, true);
     if (!is_array($data)) $data = [];
     return $data;

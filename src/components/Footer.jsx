@@ -1,36 +1,6 @@
 import { Link } from "react-router-dom";
-import { site, socials } from "../data/content.js";
-
-const columns = [
-  {
-    title: "Our Work",
-    links: [
-      { label: "Our Work", to: "/programs" },
-      { label: "Appeals", to: "/appeals" },
-      { label: "Events", to: "/events" },
-      { label: "Gallery", to: "/gallery" },
-    ],
-  },
-  {
-    title: "Get Involved",
-    links: [
-      { label: "Donate", to: "/donate" },
-      { label: "Zakat Calculator", to: "/zakat" },
-      { label: "Volunteer", to: "/volunteer" },
-      { label: "Latest News", to: "/news" },
-      { label: "Contact", to: "/contact" },
-    ],
-  },
-  {
-    title: "About",
-    links: [
-      { label: "Who We Are", to: "/about" },
-      { label: "Our Impact", to: "/about#impact" },
-      { label: "Transparency", to: "/about#values" },
-      { label: "FAQs", to: "/contact#faqs" },
-    ],
-  },
-];
+import { site, socials, footer } from "../data/content.js";
+import { isExternal } from "../lib/links.js";
 
 const socialIcons = {
   F: "M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.6-.1-1.4-.2-2.3-.2-2.3 0-3.9 1.4-3.9 4V11H7.8v3h2.4v7h3.3Z",
@@ -52,30 +22,28 @@ export default function Footer() {
               src="/images/logo.png"
               alt="Alkhidmat Khawateen Trust Pakistan"
             />
-            <p>
-              A women-led welfare organisation providing relief, healthcare,
-              education and economic empowerment to women and families across
-              Pakistan since 2000.
-            </p>
+            <p>{footer.about}</p>
             <div className="footer__social">
               {socials.map((s) => (
                 <a key={s.label} href={s.href} aria-label={s.label} target="_blank" rel="noreferrer">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d={socialIcons[s.short]} />
+                    <path d={socialIcons[s.short] || socialIcons[s.label?.[0]] || socialIcons.W} />
                   </svg>
                 </a>
               ))}
             </div>
           </div>
 
-          {columns.map((col) => (
+          {footer.columns.map((col) => (
             <div className="footer__col" key={col.title}>
               <h2>{col.title}</h2>
-              {col.links.map((l, i) => (
-                <Link key={i} to={l.to}>
-                  {l.label}
-                </Link>
-              ))}
+              {col.links.map((l, i) =>
+                isExternal(l.to) ? (
+                  <a key={i} href={l.to} target="_blank" rel="noreferrer">{l.label}</a>
+                ) : (
+                  <Link key={i} to={l.to}>{l.label}</Link>
+                )
+              )}
             </div>
           ))}
         </div>

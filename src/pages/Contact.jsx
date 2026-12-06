@@ -44,20 +44,6 @@ export default function Contact() {
 
   return (
     <>
-      <section className="page-hero">
-        <img className="page-hero__photo" src="/images/work/health-services/g4.jpg" alt="" />
-        <div className="container page-hero__inner">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link> / <span>Contact</span>
-          </div>
-          <h1>Contact Us</h1>
-          <p>
-            Questions about our programmes, a donation or volunteering? Write to
-            us or call the helpline.
-          </p>
-        </div>
-      </section>
-
       <section className="section">
         <div className="container">
           <div className="contact-grid">

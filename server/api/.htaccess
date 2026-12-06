@@ -7,8 +7,10 @@ Options -Indexes
   RewriteRule ^(lib|schema|assets|_data)(/|$) - [F,L]
   # Configuration and bootstrap files are never served
   RewriteRule ^(config(\.sample|\.dev)?\.php|_bootstrap\.php)$ - [F,L]
+  # CMS: only its two entry points exist as far as the web can tell
+  RewriteRule ^cms/(?!(api|app)\.php$) - [R=404,L]
 </IfModule>
 
-<FilesMatch "\.(sql|log|sqlite|md|ini)$">
+<FilesMatch "\.(sql|log|sqlite|md|ini|html)$">
   Require all denied
 </FilesMatch>

@@ -35,4 +35,5 @@ set_exception_handler(function (Throwable $e) {
     json_out(['error' => $msg], 500);
 });
 
-start_session();
+// The CMS and the public content feed run without the donor session (they use their own, or none)
+if (!defined('AKT_NO_SESSION')) start_session();

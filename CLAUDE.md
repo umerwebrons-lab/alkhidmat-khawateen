@@ -61,30 +61,67 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   aud, iss, exp, email_verified). Email verification links last 3 days, reset links 1 hour (stored hashed).
   Guest pledges and office donations join an account only after its email is verified. Linking Google to an
   account whose email was never verified removes that account's password (someone else may have registered it).
-- **Donations:** status `pledged` → `received` (staff confirm in `/admin`; a receipt number `AKT-R-YYYY-00001` is
+- **Donations:** status `pledged` → `received` (staff confirm in the CMS → Donations; a receipt number `AKT-R-YYYY-00001` is
   issued once and kept) or `cancelled`. Pledge references look like `AKT-261206-7KQ3`. PDFs (`donations/pdf.php`):
   "DONATION RECEIPT" once received, "PLEDGE SUMMARY" (clearly not a receipt, with bank details) before; drawn by the
-  tiny writer in `lib/pdf.php` (built-in Helvetica, embedded JPEG logo). Admins are the verified emails in
-  `admin_emails`.
+  tiny writer in `lib/pdf.php` (built-in Helvetica, embedded JPEG logo). Staff work only in the CMS (below);
+  donor accounts have no admin rights and the public site has no admin pages.
 - **Frontend:** `src/lib/api.js` (fetch + CSRF; `ApiError.offline` when there is no PHP), `src/lib/auth.jsx`
   (`AuthProvider`/`useAuth`; works without a provider for ssr-check, and loads third-party scripts only when
   configured), `components/AntiSpam.jsx` (`useAntiSpam`), `GoogleButton.jsx`, `AuthShell.jsx` (layout + fields).
   Pages: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/account` (stats, history
-  with filters/search/year, PDF downloads, profile & password), `/admin` (confirm payments, record office donations,
-  messages). Header: Log in / Register, or the account menu once signed in.
+  with filters/search/year, PDF downloads, profile & password). Header: Log in / Register, or the account menu once
+  signed in.
 - **Dev:** `npm run dev:api` (PHP on :8787; Vite proxies `/api`; emails go to `server/api/_data/mail.log`; Turnstile
-  uses Cloudflare's always-pass test keys; `admin@akt.test` is the dev admin). `npm run test:api` = 40 API tests on a
+  uses Cloudflare's always-pass test keys). `npm run test:api` = 66 API tests (donor accounts + CMS) on a
   throwaway server. Windows PHP from winget has no php.ini or CA certificates: `scripts/php-args.mjs` passes the
   extensions and writes Node's root certificates to a temp file for curl.
 - **Hostinger setup (once):**
-  1. hPanel → Databases → MySQL: create a database + user; phpMyAdmin → Import `api/schema/mysql.sql`.
+  1. hPanel → Databases → MySQL: create a database + user. Tables are created on the first request; importing
+     `api/schema/mysql.sql` in phpMyAdmin does the same up front.
   2. Upload `release/alkhidmat-hostinger.zip` to public_html and extract (it contains `api/` but no `config.php`).
   3. File Manager: copy `api/config.sample.php` to `api/config.php` and fill in db, `app_url`, `mail_from` (an address
-     created in hPanel → Emails), `mail_to`, `admin_emails`, and optionally `google_client_id` and `turnstile` keys.
+     created in hPanel → Emails), `mail_to`, `cms_key` + `cms_bootstrap` (see CMS below), and optionally
+     `google_client_id` and `turnstile` keys.
   4. Google sign-in: Google Cloud console → Credentials → OAuth client ID (Web), Authorised JavaScript origin = the site.
   5. Turnstile: Cloudflare dashboard → Turnstile → add the domain → site key + secret.
-  6. Register on the site with an `admin_emails` address, confirm the email, then open `/admin`.
+  6. Open `https://<site>/<cms_key>` and sign in with the bootstrap account; change its password under My account.
   If Turnstile or Google calls fail, the PHP error log shows `[akt-api] ...` lines with the reason.
+  **Re-uploading a release:** never delete `api/config.php` or `uploads/` (CMS photos) on the server; the zip
+  contains neither, so extracting over the old files is safe.
+
+## Website CMS (added 2026-12-06)
+- **Secret link only:** the CMS opens at `https://<site>/<cms_key>` (24–64 letters/digits, `cms_key` in
+  `api/config.php`). Nothing on the public site links to it and there is no login route. The root `.htaccess`
+  rewrites that path to `api/cms/app.php?k=`; a wrong key gets the site's normal 404. The right key serves
+  `api/cms/app.html` (moved there by `build-hostinger.mjs`) with CSP, `X-Frame-Options: DENY`, noindex and
+  no-referrer. Every API call (`api/cms/api.php?a=<action>`) needs the `X-CMS-Key` header, the `akt_cms` session
+  cookie and, for POSTs, the CSRF token. To change the link: `php api/cms/cli.php new-key`, paste into config.
+- **Sign-in security:** bcrypt passwords, lockout after 10 failures per IP or 5 per username in 15 min, honeypot,
+  Turnstile when configured, optional TOTP two-step sign-in, idle sign-out (`idleSeconds`), audit log of every
+  change (Activity), revisions for content and pages. Roles: `admin` (everything) and `editor` (content, pages,
+  media, messages). The first admin comes from `cms_bootstrap` (username, name, bcrypt `password_hash`) and is
+  created on the first sign-in while the staff table is empty; after that the entry is ignored. A banner and the
+  `password` warning stay until a one-time password is changed. Plaintext passwords are never stored anywhere.
+- **CLI** (SSH or local): `php api/cms/cli.php list | create <user> <admin|editor> ["Name"] | reset <user>
+  [--clear-2fa] | unlock <user> | new-key` (create/reset print a one-time password).
+- **What it edits:** every section of `src/data/content.js` (mega menu, footer, socials, hero slides, home sections,
+  donation causes and prices, bank accounts, payment methods, programmes and their pages, appeals, news, events,
+  gallery, values, timeline, FAQs) through forms defined in `src/cms/collections.js`, with a live preview frame.
+  Overrides are stored in the `content` table; the site reads them from `api/content/site.php`
+  (`src/lib/siteContent.js`) and falls back to the built-in content when the API is absent (Pages, single file).
+  "Use built-in" removes an override.
+- **Page builder** (`src/cms/Builder.jsx`, Elementor-style): blocks from `src/blocks/schema.js` (sections, columns
+  2/3/4, headings, text, images, buttons, cards, site modules…), drag and drop in Layers, Content/Style inspector,
+  undo/redo, desktop/tablet/phone preview, drafts, publish, revisions. Core pages can be rebuilt and reset to their
+  built-in layout; custom pages get their own slug. Preview uses `/__preview` in an iframe and postMessage
+  (`akt:doc`, `akt:select`, `akt:content`).
+- **Office:** Donations (confirm/receipts/office gifts/PDFs), Messages, Staff accounts, Activity, My account (password,
+  two-step sign-in). Media library uploads to `/uploads/YYYY/MM/` (`uploads/.htaccess` blocks scripts).
+- **Builds:** the CMS (`cms.html`, `src/cms/*`) is built only by `npm run build:hostinger` (`CMS_BUILD=1`); the
+  single-file and Pages builds never contain it.
+- **Dev:** `npm run dev:api` + `npm run dev`, then `http://localhost:5173/devcms7f3k9q2m8w4z6x1v5b0n`
+  (`admin` / `dev-admin-pass-1`, from `config.dev.php`; dev only).
 
 ## Design system (client-approved — do not drift)
 - Brand blue **#0060AE** scale in `:root` as `--brand-900 … --brand-50` (global.css). Deep navy
@@ -163,6 +200,12 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-06 (website CMS):** secret-link CMS with staff accounts, roles, two-step sign-in, audit log and
+  revisions; form editors with live preview for all site content (mega menu, prices, appeals, programmes…);
+  Elementor-style page builder for core and new pages; media library; donations/messages office moved from `/admin`
+  into the CMS. Checked in a browser: wrong key → 404, sign-in, appeal title and a price edited and shown on the
+  public site, heading added in the builder and published to /about. Production credentials were generated and
+  given to Umer once in chat (only the bcrypt hash belongs in the server's `api/config.php`).
 - **2026-12-06 (donor accounts):** register/login (email or Google), donor dashboard with full history, filters,
   per-cause totals and PDF receipts/pledge summaries, staff admin panel, anti-spam on every public form, Log in /
   Register buttons in the header. Pledges, contact and volunteer forms now save through the API on Hostinger and keep
@@ -215,8 +258,8 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
   facts changed). Pages switched to the split-asset build (~1 s load instead of ~80 s).
 
 ## Open items (need input from Umer / the client)
-- **Donor accounts go-live:** needs the Hostinger setup above (MySQL database, `api/config.php`, a sending email
-  address, admin emails). Google sign-in and Turnstile stay hidden until their keys are added. Accounts do not work
+- **Donor accounts + CMS go-live:** needs the Hostinger setup above (MySQL database, `api/config.php` with
+  `cms_key` and `cms_bootstrap`, a sending email address). Umer changes the CMS password after launch. Google sign-in and Turnstile stay hidden until their keys are added. Accounts do not work
   on GitHub Pages (no PHP); there the site explains this and falls back to email.
 - **Payment gateway:** Donate flow is UI only (bank / JazzCash / EasyPaisa states). Needs gateway
   credentials before it can take real payments.
@@ -237,8 +280,7 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 - **Appeal progress** (19 / 63 / 81 %) needs confirmed figures from the client.
 - **Dependencies:** npm audit reports react-router (high) and vite/esbuild (moderate) advisories;
   fixes need major upgrades.
-- **News / Events / Gallery** are static samples from alkhidmatkhawateen.org; decide whether the client
-  sends updates or a CMS/JSON feed is needed.
+- **News / Events / Gallery** are samples from alkhidmatkhawateen.org; the client can now replace them in the CMS.
 - **Urdu version:** needs translations; plan an `ur` locale toggle (RTL).
 - **Custom domain:** optional; if added, set it in Settings → Pages. The workflow reads the base path
   from `configure-pages`, so routing adapts automatically.

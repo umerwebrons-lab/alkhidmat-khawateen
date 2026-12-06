@@ -44,7 +44,6 @@ export default function Account() {
           </div>
           <div className="acct-hero__actions">
             <Link className="btn btn--gold" to="/donate">Donate again</Link>
-            {user.isAdmin && <Link className="btn btn--outline-light" to="/admin">Admin panel</Link>}
             <button
               className="btn btn--outline-light"
               onClick={async () => {

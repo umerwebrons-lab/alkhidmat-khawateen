@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { heroSlides } from "../data/content.js";
 import DonateCard from "./DonateCard.jsx";
 
-const count = heroSlides.length;
 const DELAY = 6000;
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pad = (n) => String(n).padStart(2, "0");
@@ -25,6 +24,7 @@ const Arrow = ({ dir }) => (
 // Full-width hero: framed campaign slider (artwork never cropped or covered) on the
 // left, donate box on the right, over an animated navy backdrop.
 export default function Hero() {
+  const count = heroSlides.length;
   const [i, setI] = useState(0);
   const [hover, setHover] = useState(false);
   const [stopped, setStopped] = useState(false);
@@ -68,10 +68,12 @@ export default function Hero() {
     if (e.key === "ArrowLeft") go(i - 1);
   };
 
+  if (!count) return null;
+
   return (
     <section className="hero" aria-label="Campaigns" ref={hero} onPointerMove={spot}>
       <h1 className="sr-only">Alkhidmat Khawateen Trust Pakistan</h1>
-      <div key={heroSlides[i].image} className="hero__bg" style={{ backgroundImage: `url(${heroSlides[i].image})` }} aria-hidden="true" />
+      <div key={heroSlides[i]?.image} className="hero__bg" style={{ backgroundImage: `url(${heroSlides[i]?.image})` }} aria-hidden="true" />
       <div className="hero__fx" aria-hidden="true">
         <span className="hero__orb hero__orb--a" />
         <span className="hero__orb hero__orb--b" />

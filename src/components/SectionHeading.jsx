@@ -1,7 +1,7 @@
 import Reveal from "./Reveal.jsx";
 
 // Words wrapped in *asterisks* in a title render as the serif-italic accent.
-const accent = (title) =>
+export const accent = (title) =>
   typeof title === "string"
     ? title.split(/(\*[^*]+\*)/).map((part, i) =>
         part.startsWith("*") && part.endsWith("*") ? <em key={i}>{part.slice(1, -1)}</em> : part

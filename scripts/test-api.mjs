@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import { phpArgs } from "./php-args.mjs";
 
 const PORT = 8799;
@@ -13,7 +14,7 @@ const mailLog = path.join(data, "mail.log");
 
 const server = spawn("php", [...phpArgs(), "-S", `127.0.0.1:${PORT}`, "-t", "server"], {
   // All test clients share 127.0.0.1, so per-IP form limits are scaled up (login lockout is not scaled)
-  env: { ...process.env, AKT_DEV: "1", AKT_DATA: data, AKT_NO_TURNSTILE: "1", AKT_MIN_FORM_MS: "1500", AKT_RATE_SCALE: "3" },
+  env: { ...process.env, AKT_DEV: "1", AKT_DATA: data, AKT_UPLOADS: path.join(data, "uploads"), AKT_NO_TURNSTILE: "1", AKT_MIN_FORM_MS: "1500", AKT_RATE_SCALE: "3" },
   stdio: ["ignore", "ignore", "pipe"],
 });
 let serverErr = "";
@@ -42,6 +43,53 @@ class Client {
   get(url, opts) { return this.req("GET", url, undefined, opts); }
   post(url, body, opts) { return this.req("POST", url, body, opts); }
 }
+// --- the CMS: its own cookie (akt_cms), the secret key header on every request ---
+const CMS_KEY = "devcms7f3k9q2m8w4z6x1v5b0n";
+class Cms {
+  cookie = "";
+  csrf = "";
+  key = CMS_KEY;
+  async req(method, action, body, { raw = false, csrf = true, multipart = null } = {}) {
+    const headers = { Accept: "application/json" };
+    if (this.key) headers["X-CMS-Key"] = this.key;
+    if (this.cookie) headers.Cookie = this.cookie;
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    if (csrf && this.csrf) headers["X-CSRF-Token"] = this.csrf;
+    const res = await fetch(`${BASE}/cms/api.php?a=${action}`, {
+      method, headers, body: multipart || (body === undefined ? undefined : JSON.stringify(body)),
+    });
+    for (const c of res.headers.getSetCookie?.() || []) {
+      const [pair] = c.split(";");
+      if (pair.startsWith("akt_cms=")) this.cookie = pair === "akt_cms=" || pair.endsWith("=deleted") ? "" : pair;
+    }
+    if (raw) return { status: res.status, headers: res.headers, text: await res.text() };
+    const json = await res.json().catch(() => ({}));
+    if (json.csrf) this.csrf = json.csrf;
+    return { status: res.status, ...json };
+  }
+  boot() { return this.req("GET", "me"); }
+  get(action, opts) { return this.req("GET", action, undefined, opts); }
+  post(action, body = {}, opts) { return this.req("POST", action, body, opts); }
+  login(username, password, code) { return this.post("login", { username, password, website: "", ...(code ? { code } : {}) }); }
+  upload(buf, name, type) {
+    const fd = new FormData();
+    fd.append("file", new Blob([buf], { type }), name);
+    return this.req("POST", "media.upload", undefined, { multipart: fd });
+  }
+}
+// RFC 6238 codes, as an authenticator app would show them
+const totp = (secret, offset = 0) => {
+  const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = secret.replace(/\s/g, "").split("").map((c) => alpha.indexOf(c).toString(2).padStart(5, "0")).join("");
+  const key = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + offset));
+  const h = crypto.createHmac("sha1", key).update(counter).digest();
+  const o = h[19] & 0xf;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1000000).padStart(6, "0");
+};
+const PNG_1PX = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+
 const form = (extra) => ({ website: "", elapsedMs: 4000, ...extra });
 const lastLink = (kind) => {
   const log = fs.readFileSync(mailLog, "utf8");
@@ -191,42 +239,41 @@ try {
     const r = await bilal.get(`/donations/pdf.php?id=${aminaPledge.id}`, { raw: true });
     assert.equal(r.status, 404);
   });
-  await t("donors cannot open the admin panel", async () => {
-    assert.equal((await bilal.get("/admin/donations.php")).status, 403);
+  await t("the old donor-side admin endpoints are gone", async () => {
+    assert.equal((await bilal.get("/admin/donations.php")).status, 404);
+    assert.equal("isAdmin" in (await bilal.boot()).user, false);
   });
 
-  // Staff
-  const admin = new Client();
-  await t("an admin email gets staff rights only after it is verified", async () => {
+  // Staff: donations are handled in the CMS
+  const admin = new Cms();
+  await t("staff sign in to the CMS with the bootstrap administrator", async () => {
     await admin.boot();
-    const r = await admin.post("/auth/register.php", form({ name: "Office", email: "admin@akt.test", password: "office-pass1", acceptTerms: true }));
-    assert.equal(r.user.isAdmin, false);
-    assert.equal((await admin.get("/admin/donations.php")).status, 403);
-    const v = await admin.post("/auth/verify.php", { token: lastLink("verify-email") });
-    assert.equal(v.user.isAdmin, true);
+    const r = await admin.login("admin", "dev-admin-pass-1");
+    assert.equal(r.status, 200);
+    assert.equal(r.staff.role, "admin");
   });
   let receiptNo;
   await t("staff see every donation with totals", async () => {
-    const r = await admin.get("/admin/donations.php");
+    const r = await admin.get("donations.list");
     assert.equal(r.status, 200);
     assert.equal(r.total, 2);
     assert.equal(r.summary.pledged.count, 2);
     assert.equal(r.donations[0].donorEmail.length > 0, true);
   });
   await t("staff search finds a donation by reference", async () => {
-    const r = await admin.get(`/admin/donations.php?q=${aminaPledge.ref}`);
+    const r = await admin.get(`donations.list&q=${aminaPledge.ref}`);
     assert.equal(r.donations.length, 1);
   });
   await t("marking a pledge received issues a receipt number and emails the donor", async () => {
     const today = new Date().toISOString().slice(0, 10);
-    const r = await admin.post("/admin/update.php", { id: aminaPledge.id, action: "receive", receivedAt: today, method: "bank", paymentRef: "MZN-889912", notify: true });
+    const r = await admin.post("donations.update", { id: aminaPledge.id, action: "receive", receivedAt: today, method: "bank", paymentRef: "MZN-889912", notify: true });
     assert.equal(r.status, 200);
     receiptNo = r.donation.receiptNo;
     assert.match(receiptNo, new RegExp(`^AKT-R-${today.slice(0, 4)}-00001$`));
     assert.match(fs.readFileSync(mailLog, "utf8"), new RegExp(receiptNo));
   });
   await t("staff dates in the future are refused", async () => {
-    const r = await admin.post("/admin/update.php", { id: aminaPledge.id, action: "receive", receivedAt: "2099-01-01" });
+    const r = await admin.post("donations.update", { id: aminaPledge.id, action: "receive", receivedAt: "2099-01-01" });
     assert.equal(r.status, 422);
   });
   await t("the donor now sees it as received and gets an official receipt PDF", async () => {
@@ -238,13 +285,13 @@ try {
     fs.writeFileSync(path.join(data, "receipt.pdf"), pdf.buf);
   });
   await t("reopening and receiving again keeps the same receipt number", async () => {
-    await admin.post("/admin/update.php", { id: aminaPledge.id, action: "reopen" });
-    const r = await admin.post("/admin/update.php", { id: aminaPledge.id, action: "receive", receivedAt: new Date().toISOString().slice(0, 10) });
+    await admin.post("donations.update", { id: aminaPledge.id, action: "reopen" });
+    const r = await admin.post("donations.update", { id: aminaPledge.id, action: "receive", receivedAt: new Date().toISOString().slice(0, 10) });
     assert.equal(r.donation.receiptNo, receiptNo);
   });
   let officeId;
   await t("an office donation for an unverified email waits until the owner verifies", async () => {
-    const r = await admin.post("/admin/create.php", { name: "Amina Khan", email: "amina@example.com", causeId: "orphan", cause: "Orphan Care (Aghosh)", gift: "At Aghosh: one month of care for a child", amount: 20000, method: "cash", receivedAt: new Date().toISOString().slice(0, 10) });
+    const r = await admin.post("donations.create", { name: "Amina Khan", email: "amina@example.com", causeId: "orphan", cause: "Orphan Care (Aghosh)", gift: "At Aghosh: one month of care for a child", amount: 20000, method: "cash", receivedAt: new Date().toISOString().slice(0, 10) });
     assert.equal(r.status, 201);
     assert.match(r.donation.receiptNo, /-00002$/);
     officeId = r.donation.id;
@@ -259,7 +306,7 @@ try {
   });
   await t("cancelled pledges have no document", async () => {
     const extra = await amina.post("/donations/create.php", form({ ...pledge, amount: 1000 }));
-    await admin.post("/admin/update.php", { id: extra.donation.id, action: "cancel" });
+    await admin.post("donations.update", { id: extra.donation.id, action: "cancel" });
     const r = await amina.get(`/donations/pdf.php?id=${extra.donation.id}`, { raw: true });
     assert.equal(r.status, 410);
   });
@@ -293,7 +340,7 @@ try {
     const c = new Client(); await c.boot();
     const r = await c.post("/forms/contact.php", form({ name: "Sara", email: "sara@example.com", subject: "Partnership", message: "We would like to support your schools." }));
     assert.equal(r.status, 201);
-    const m = await admin.get("/admin/messages.php");
+    const m = await admin.get("messages.list");
     assert.equal(m.messages[0].name, "Sara");
   });
   await t("link-stuffed spam messages are refused", async () => {
@@ -320,6 +367,215 @@ try {
     // The PHP dev server ignores .htaccess, so only check that config never prints anything
     const r = await fetch(BASE + "/config.dev.php");
     assert.equal((await r.text()).includes("sqlite"), false);
+  });
+
+  // ---------------------------------------------------------------------------------------------
+  console.log("\nWebsite CMS");
+  await t("without the secret key the CMS answers 404 like a missing page", async () => {
+    const c = new Cms(); c.key = "";
+    const r = await c.get("me", { raw: true });
+    assert.equal(r.status, 404);
+    assert.match(r.text, /Not Found/);
+    c.key = "devcms7f3k9q2m8w4z6x1v5b0X"; // one character off
+    assert.equal((await c.get("me", { raw: true })).status, 404);
+    c.key = CMS_KEY;
+    assert.equal((await c.login("admin", "dev-admin-pass-1")).status, 419, "and with the key, sign-in still needs the CSRF token");
+  });
+  await t("the CMS cookie is scoped to /api/cms, HttpOnly and SameSite=Strict", async () => {
+    const res = await fetch(`${BASE}/cms/api.php?a=me`, { headers: { "X-CMS-Key": CMS_KEY } });
+    const c = res.headers.getSetCookie().find((x) => x.startsWith("akt_cms="));
+    assert.match(c, /path=\/api\/cms\//i);
+    assert.match(c, /HttpOnly/i);
+    assert.match(c, /SameSite=Strict/i);
+    assert.equal(res.headers.get("x-frame-options"), "DENY");
+  });
+  await t("wrong passwords and unknown usernames get the same answer", async () => {
+    const c = new Cms(); await c.boot();
+    const a = await c.login("admin", "not-the-password");
+    const b = await c.login("nobody-here", "not-the-password");
+    assert.equal(a.status, 401); assert.equal(b.status, 401);
+    assert.equal(a.error, b.error);
+  });
+  await t("nothing can be read or changed without signing in", async () => {
+    const c = new Cms(); await c.boot();
+    assert.equal((await c.get("content.get")).status, 401);
+    assert.equal((await c.post("content.save", { key: "appeals", data: [], version: 0 })).status, 401);
+    assert.equal((await c.get("donations.list")).status, 401);
+  });
+  await t("signing in warns that the one-time password is still in use", async () => {
+    const me = await admin.boot();
+    assert.ok(me.warnings.some((w) => w.id === "password"));
+  });
+
+  let appealsVersion = 0;
+  await t("content is saved with unsafe links and scripts removed", async () => {
+    const r = await admin.post("content.save", {
+      key: "appeals", version: 0,
+      data: [
+        { slug: "winter", title: "Winter Appeal 2027", image: "/images/appeals/winter.jpg", text: "Warm clothes", raised: 25, goal: 100 },
+        { slug: "bad", title: "<b>x</b>", image: "javascript:alert(1)", to: " JaVaScRiPt:alert(1)", text: "y", raised: 1, goal: 100,
+          body: { html: '<p onclick="steal()">Hi<script>alert(1)</script> <a href="javascript:x()">a</a> <a href="/donate" target="_blank">b</a><img src=x onerror=alert(1)></p>' } },
+      ],
+    });
+    assert.equal(r.status, 200);
+    appealsVersion = r.version;
+    const bad = r.data[1];
+    assert.equal(bad.image, "");
+    assert.equal(bad.to, "");
+    assert.equal(bad.body.html, '<p>Hi <a>a</a> <a href="/donate" target="_blank" rel="noopener noreferrer">b</a></p>');
+  });
+  await t("the public site feed carries the change, with an ETag", async () => {
+    const res = await fetch(`${BASE}/content/site.php`);
+    const j = await res.json();
+    assert.equal(j.content.appeals[0].title, "Winter Appeal 2027");
+    const again = await fetch(`${BASE}/content/site.php`, { headers: { "If-None-Match": res.headers.get("etag") } });
+    assert.equal(again.status, 304);
+    assert.equal(res.headers.get("set-cookie"), null, "the feed starts no session");
+  });
+  await t("saving over someone else's newer version is refused", async () => {
+    const r = await admin.post("content.save", { key: "appeals", version: appealsVersion - 1, data: [] });
+    assert.equal(r.status, 409);
+  });
+  await t("unknown content sections are refused", async () => {
+    assert.equal((await admin.post("content.save", { key: "__proto__", version: 0, data: {} })).status, 422);
+  });
+  await t("earlier versions can be restored", async () => {
+    const second = await admin.post("content.save", { key: "appeals", version: appealsVersion, data: [{ slug: "palestine", title: "Palestine", text: "z", raised: 5, goal: 100 }] });
+    assert.equal(second.status, 200);
+    const revs = await admin.get("revisions&kind=content&ref=appeals");
+    assert.equal(revs.revisions.length, 1);
+    const back = await admin.post("revision.restore", { id: revs.revisions[0].id });
+    assert.equal(back.data[0].title, "Winter Appeal 2027");
+  });
+
+  let pageId;
+  await t("a new page cannot take an address the site uses", async () => {
+    for (const slug of ["login", "about", "api", "../etc", "Bad Slug"]) {
+      const r = await admin.post("pages.save", { slug, title: "X page", draft: { blocks: [] } });
+      assert.equal(r.status, 422, slug);
+    }
+  });
+  await t("pages are drafts until published", async () => {
+    const r = await admin.post("pages.save", { slug: "ramadan-2027", title: "Ramadan 2027", draft: { blocks: [{ id: "a1", type: "rich-text", props: { html: "<p>Hello<script>x</script></p>" } }] } });
+    assert.equal(r.status, 201);
+    pageId = r.page.id;
+    assert.equal(r.page.draft.blocks[0].props.html, "<p>Hello</p>");
+    let site = await (await fetch(`${BASE}/content/site.php`)).json();
+    assert.equal(site.pages["ramadan-2027"], undefined);
+    const pub = await admin.post("pages.publish", { id: pageId });
+    assert.equal(pub.page.status, "published");
+    site = await (await fetch(`${BASE}/content/site.php`)).json();
+    assert.equal(site.pages["ramadan-2027"].title, "Ramadan 2027");
+    const edit = await admin.post("pages.save", { id: pageId, version: pub.page.version, title: "Ramadan 2027", slug: "ramadan-2027", draft: { blocks: [] } });
+    assert.equal(edit.page.changed, true);
+    site = await (await fetch(`${BASE}/content/site.php`)).json();
+    assert.equal(site.pages["ramadan-2027"].doc.blocks.length, 1, "the live page keeps the published layout");
+  });
+  await t("built-in pages can be overridden and reset", async () => {
+    const r = await admin.post("pages.save", { kind: "core", slug: "home", title: "Home", draft: { blocks: [{ id: "h", type: "hero-slider", props: {} }] }, publish: true });
+    assert.equal(r.status, 201);
+    const p = await admin.post("pages.publish", { id: r.page.id });
+    assert.equal(p.page.kind, "core");
+    assert.equal((await admin.post("pages.delete", { id: r.page.id })).status, 200);
+  });
+
+  await t("photos are uploaded, re-encoded and stored with a safe name", async () => {
+    const r = await admin.upload(PNG_1PX, "My Photo (1).PNG", "image/png");
+    assert.equal(r.status, 201);
+    assert.match(r.media.url, /^\/uploads\/\d{4}\/\d{2}\/my-photo-1-[a-f0-9]{6}\.png$/);
+    assert.ok(fs.existsSync(path.join(data, "uploads", r.media.url.replace("/uploads/", ""))));
+    assert.ok(fs.existsSync(path.join(data, "uploads", ".htaccess")));
+    const list = await admin.get("media.list");
+    assert.equal(list.total, 1);
+    assert.equal((await admin.post("media.delete", { id: r.media.id })).status, 200);
+  });
+  await t("scripts and fake images are refused", async () => {
+    assert.equal((await admin.upload(Buffer.from("<?php system($_GET['c']); ?>"), "shell.php", "image/png")).status, 422);
+    assert.equal((await admin.upload(Buffer.from("GIF89a<?php echo 1; ?>"), "x.gif", "image/gif")).status, 422);
+    assert.equal((await admin.upload(Buffer.from('<svg onload="alert(1)"/>'), "x.svg", "image/svg+xml")).status, 422);
+  });
+
+  let editorPw;
+  const editor = new Cms();
+  await t("administrators create staff accounts with a one-time password", async () => {
+    const r = await admin.post("users.create", { username: "sana", name: "Sana", role: "editor" });
+    assert.equal(r.status, 201);
+    editorPw = r.password;
+    assert.ok(editorPw.length >= 20);
+    await editor.boot();
+    assert.equal((await editor.login("sana", editorPw)).status, 200);
+  });
+  await t("editors manage content but not donations or staff", async () => {
+    assert.equal((await editor.get("content.get")).status, 200);
+    assert.equal((await editor.get("donations.list")).status, 403);
+    assert.equal((await editor.get("users.list")).status, 403);
+    assert.equal((await editor.post("users.create", { username: "evil", name: "Evil", role: "admin" })).status, 403);
+  });
+  await t("weak staff passwords are refused", async () => {
+    for (const pw of ["short1A!", "alllowercaseletters", "sana-Password-123"]) {
+      assert.equal((await editor.post("password", { current: editorPw, password: pw })).status, 422, pw);
+    }
+  });
+  await t("five wrong passwords lock the account, even against the right one", async () => {
+    const c = new Cms(); await c.boot();
+    for (let i = 0; i < 5; i++) await c.login("sana", `wrong-${i}`);
+    assert.equal((await c.login("sana", editorPw)).status, 429);
+    const list = await admin.get("users.list");
+    assert.equal(list.users.find((u) => u.username === "sana").locked, true);
+    await admin.post("users.unlock", { id: list.users.find((u) => u.username === "sana").id });
+    assert.equal((await c.login("sana", editorPw)).status, 200);
+  });
+  await t("changing a password signs out the person's other sessions", async () => {
+    const other = new Cms(); await other.boot();
+    await other.login("sana", editorPw);
+    const r = await editor.post("password", { current: editorPw, password: "Fresh-Editor-Pass-9" });
+    assert.equal(r.status, 200);
+    assert.equal(r.warnings.some((w) => w.id === "password"), false);
+    assert.equal((await other.get("content.get")).status, 401);
+    assert.equal((await editor.get("content.get")).status, 200, "this session stays signed in");
+  });
+  await t("two-step sign-in asks for a code from the authenticator app", async () => {
+    const setup = await editor.post("totp.setup");
+    assert.match(setup.uri, /^otpauth:\/\/totp\//);
+    assert.equal((await editor.post("totp.enable", { code: "000000" })).status, 422);
+    assert.equal((await editor.post("totp.enable", { code: totp(setup.secret) })).status, 200);
+    const c = new Cms(); await c.boot();
+    const first = await c.login("sana", "Fresh-Editor-Pass-9");
+    assert.equal(first.needCode, true);
+    assert.equal(first.staff, undefined);
+    assert.equal((await c.login("sana", "Fresh-Editor-Pass-9", "123456")).status, 401);
+    const ok = await c.login("sana", "Fresh-Editor-Pass-9", totp(setup.secret, 1));
+    assert.equal(ok.status, 200);
+  });
+  await t("an administrator can reset a password and clear two-step sign-in", async () => {
+    const list = await admin.get("users.list");
+    const sana = list.users.find((u) => u.username === "sana");
+    const r = await admin.post("users.reset", { id: sana.id, clearTotp: true });
+    assert.equal(r.user.totp, false);
+    assert.equal((await editor.get("content.get")).status, 401, "the old session ends");
+    const c = new Cms(); await c.boot();
+    assert.equal((await c.login("sana", r.password)).status, 200);
+  });
+  await t("the last administrator cannot be removed", async () => {
+    const me = (await admin.boot()).staff;
+    assert.equal((await admin.post("users.update", { id: me.id, role: "editor" })).status, 422);
+    assert.equal((await admin.post("users.delete", { id: me.id })).status, 422);
+  });
+  await t("every change is in the activity log", async () => {
+    const r = await admin.get("activity");
+    const actions = r.entries.map((e) => e.action);
+    for (const a of ["login", "login.failed", "login.locked", "content.save", "page.publish", "media.upload", "staff.create", "password.change", "totp.enable", "staff.reset"]) {
+      assert.ok(actions.includes(a), a);
+    }
+  });
+  await t("staff can download a donor's receipt", async () => {
+    const r = await admin.get(`donations.pdf&id=${aminaPledge.id}`, { raw: true });
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get("content-type"), "application/pdf");
+  });
+  await t("signing out ends the CMS session", async () => {
+    await admin.post("logout");
+    assert.equal((await admin.get("dashboard")).status, 401);
   });
 
   if (serverErr.match(/PHP (Fatal|Warning|Notice|Deprecated)/)) {

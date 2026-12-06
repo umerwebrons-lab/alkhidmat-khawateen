@@ -18,10 +18,42 @@ function db(): PDO
     ]);
     if (str_starts_with($dsn, 'sqlite:')) {
         $pdo->exec('PRAGMA foreign_keys = ON');
-        // Local development creates its tables on first use
-        if (!empty($fresh)) $pdo->exec((string) file_get_contents(AKT_ROOT . '/schema/sqlite.sql'));
+        // Local development creates (and later extends) its tables on first use
+        if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < SCHEMA_VERSION) {
+            $pdo->exec((string) file_get_contents(AKT_ROOT . '/schema/sqlite.sql'));
+            $pdo->exec('PRAGMA user_version = ' . SCHEMA_VERSION);
+        }
     }
     return $pdo;
+}
+
+// 1: donor accounts. 2: CMS (staff, content, pages, media, revisions, audit log).
+const SCHEMA_VERSION = 2;
+
+function is_mysql(): bool
+{
+    return str_starts_with((string) cfg('db.dsn'), 'mysql:');
+}
+
+/**
+ * MySQL: create any missing tables from schema/mysql.sql (every statement is CREATE ... IF NOT EXISTS),
+ * so a site that imported the donor-accounts schema picks up the CMS tables without a manual step.
+ */
+function ensure_schema(): void
+{
+    if (!is_mysql()) { db(); return; }
+    try {
+        db()->query('SELECT 1 FROM staff LIMIT 1');
+        db()->query('SELECT 1 FROM content LIMIT 1');
+        return;
+    } catch (PDOException $e) {
+        // fall through and create what is missing
+    }
+    $sql = (string) file_get_contents(AKT_ROOT . '/schema/mysql.sql');
+    foreach (preg_split('/;\s*\n/', $sql) as $stmt) {
+        $stmt = trim(preg_replace('/^--.*$/m', '', $stmt) ?? '');
+        if ($stmt !== '') db()->exec($stmt);
+    }
 }
 
 function q(string $sql, array $params = []): PDOStatement

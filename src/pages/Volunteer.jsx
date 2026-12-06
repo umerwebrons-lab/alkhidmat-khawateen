@@ -63,20 +63,6 @@ export default function Volunteer() {
 
   return (
     <>
-      <section className="page-hero">
-        <img className="page-hero__photo" src="/images/work/disaster-management/rehab.jpg" alt="" />
-        <div className="container page-hero__inner">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link> / <span>Volunteer</span>
-          </div>
-          <h1>Become a Volunteer</h1>
-          <p>
-            Relief drives, clinic camps, training centres and fundraising. Tell
-            us what you can give and we will find the right place for you.
-          </p>
-        </div>
-      </section>
-
       <section className="section">
         <div className="container">
           <SectionHeading

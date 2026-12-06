@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { navGroups } from "../data/content.js";
+import { navGroups, menuLinks } from "../data/content.js";
 import { useAuth } from "../lib/auth.jsx";
 import { initials } from "../lib/format.js";
 
@@ -66,7 +66,6 @@ function AccountMenu({ user, logout }) {
           </div>
           <Link to="/account">My donations</Link>
           <Link to="/account?tab=profile">Profile &amp; security</Link>
-          {user.isAdmin && <Link to="/admin">Admin panel</Link>}
           <button
             type="button"
             onClick={async () => {
@@ -239,12 +238,12 @@ export default function Navbar() {
         <div className="nav__mega">
           <div className={`nav__mega-grid ${openGroup.feature ? "has-feature" : ""}`}>
             {openGroup.mega.map((col) => (
-              <div className={`nav__mega-col ${col.wide ? "is-wide" : ""}`} key={col.title}>
+              <div className={`nav__mega-col ${col.wide ? "is-wide" : ""}`} key={col.title + (col.auto || "")}>
                 <span className="nav__mega-title">{col.title}</span>
                 <div className="nav__mega-links">
-                  {col.links.map((l) => (
+                  {menuLinks(col).map((l) => (
                     <Link
-                      key={l.label}
+                      key={l.label + l.to}
                       to={l.to}
                       className={`nav__mega-link ${l.icon ? "has-icon" : ""}`}
                       onClick={() => setMega(null)}
@@ -289,7 +288,7 @@ export default function Navbar() {
               {g.label}
             </Link>
             {g.mega?.map((col) =>
-              col.links.map((l) => (
+              menuLinks(col).map((l) => (
                 <Link
                   key={l.label}
                   to={l.to}
@@ -314,7 +313,6 @@ export default function Navbar() {
               </div>
               <Link to="/account" className="nav__drawer-sub" onClick={() => setOpen(false)}>My donations</Link>
               <Link to="/account?tab=profile" className="nav__drawer-sub" onClick={() => setOpen(false)}>Profile &amp; security</Link>
-              {user.isAdmin && <Link to="/admin" className="nav__drawer-sub" onClick={() => setOpen(false)}>Admin panel</Link>}
               <button
                 type="button"
                 className="nav__drawer-sub nav__drawer-logout"
