@@ -1,15 +1,13 @@
 <?php
-// The CMS sign-in page. The site's .htaccess sends /<cms_key> here. With the right key it serves the CMS app;
-// with any other value it serves the website's normal "page not found", so the CMS cannot be discovered.
+// The CMS sign-in page. The site's .htaccess sends /admin here.
 declare(strict_types=1);
 define('AKT_NO_SESSION', true);
 require dirname(__DIR__) . '/_bootstrap.php';
 require AKT_ROOT . '/lib/cms.php';
 
 header_remove('Cache-Control');
-$key = (string) ($_GET['k'] ?? '');
 $app = __DIR__ . '/app.html';
-if (!cms_key_matches($key) || !is_file($app)) {
+if (!is_file($app)) {
     http_response_code(404);
     $site = dirname(AKT_ROOT) . '/index.html';
     if (is_file($site)) {

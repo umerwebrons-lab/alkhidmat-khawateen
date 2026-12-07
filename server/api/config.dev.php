@@ -8,9 +8,8 @@ return [
     'mail_from' => 'no-reply@localhost',
     'mail_to' => 'office@localhost',
     'mail_log' => $data . '/mail.log', // emails are written here instead of being sent
-    // Website CMS (local only). Open http://localhost:5173/devcms7f3k9q2m8w4z6x1v5b0n and sign in as
+    // Website CMS (local only). Open http://localhost:5173/admin and sign in as
     // admin / dev-admin-pass-1 (created on first sign-in while there are no staff accounts).
-    'cms_key' => 'devcms7f3k9q2m8w4z6x1v5b0n',
     'cms_bootstrap' => ['username' => 'admin', 'name' => 'Dev Admin', 'password_hash' => password_hash('dev-admin-pass-1', PASSWORD_DEFAULT)],
     'uploads_dir' => getenv('AKT_UPLOADS') ?: dirname(__DIR__) . '/uploads',
     'google_client_id' => getenv('AKT_GOOGLE_CLIENT_ID') ?: '',

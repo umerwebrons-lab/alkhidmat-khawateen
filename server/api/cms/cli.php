@@ -4,7 +4,6 @@
 //   php api/cms/cli.php create <username> <admin|editor> ["Full Name"]   prints a one-time password
 //   php api/cms/cli.php reset <username> [--clear-2fa]                     prints a one-time password
 //   php api/cms/cli.php unlock <username>
-//   php api/cms/cli.php new-key                                            prints a fresh cms_key value
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 define('AKT_NO_SESSION', true);
@@ -50,12 +49,6 @@ switch ($cmd) {
         q('DELETE FROM rate_limits WHERE bucket = ?', ['cms-fail:user:' . $user]);
         out("Unlocked $user.");
         break;
-    case 'new-key':
-        $alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-        $k = '';
-        for ($i = 0; $i < 32; $i++) $k .= $alpha[random_int(0, strlen($alpha) - 1)];
-        out($k);
-        break;
     default:
-        out("Usage: php api/cms/cli.php list | create <user> <admin|editor> [\"Name\"] | reset <user> [--clear-2fa] | unlock <user> | new-key");
+        out("Usage: php api/cms/cli.php list | create <user> <admin|editor> [\"Name\"] | reset <user> [--clear-2fa] | unlock <user>");
 }

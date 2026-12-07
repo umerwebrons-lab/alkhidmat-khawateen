@@ -1,4 +1,4 @@
-// The CMS app: sign-in, then a sidebar with every tool. Served only at the secret address (see api/cms/app.php).
+// The CMS app: sign-in, then a sidebar with every tool. Served at /admin (see api/cms/app.php).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { CmsError, get, post, setSignedOutHandler, siteUrl } from "./api.js";

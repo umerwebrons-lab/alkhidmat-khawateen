@@ -1,16 +1,7 @@
-// The CMS talks only to api/cms/api.php. Every request carries the secret key from the address bar
-// (the server answers 404 without it) and, for changes, the CSRF token of the staff session.
+// The CMS (https://<site>/admin) talks only to api/cms/api.php. Changes carry the CSRF token of the staff session.
 
 const BASE = `${import.meta.env.BASE_URL || "/"}`.replace(/\/?$/, "/");
 const ENDPOINT = `${BASE}api/cms/api.php`;
-
-/** The key is the first part of the address after the site's folder: https://site/<key>#/pages */
-export function cmsKey() {
-  const rest = window.location.pathname.slice(BASE.length - 1).replace(/^\/+/, "");
-  const fromPath = rest.split("/")[0];
-  if (/^[A-Za-z0-9]{24,64}$/.test(fromPath)) return fromPath;
-  return import.meta.env.VITE_CMS_KEY || "";
-}
 
 let csrf = "";
 let onSignedOut = () => {};
@@ -35,7 +26,6 @@ async function request(action, { method = "GET", body, form, raw = false, query 
       cache: "no-store",
       headers: {
         Accept: "application/json",
-        "X-CMS-Key": cmsKey(),
         ...(method !== "GET" && csrf ? { "X-CSRF-Token": csrf } : {}),
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       },
@@ -47,7 +37,7 @@ async function request(action, { method = "GET", body, form, raw = false, query 
   if (raw && res.ok) return res;
   const type = res.headers.get("content-type") || "";
   if (!type.includes("json")) {
-    throw new CmsError(res.status === 404 ? "This CMS link is not valid. Use the full sign-in link." : `The server answered with an error (${res.status}).`, res.status);
+    throw new CmsError(res.status === 404 ? "The CMS could not be found on this server." : `The server answered with an error (${res.status}).`, res.status);
   }
   const data = await res.json().catch(() => ({}));
   if (data.csrf) csrf = data.csrf;

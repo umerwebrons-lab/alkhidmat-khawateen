@@ -381,7 +381,7 @@ function OneTimePassword({ user, password, onClose }) {
         <div><dt>Password</dt><dd><code>{password}</code></dd></div>
       </dl>
       <button type="button" className="btn btn--sm btn--outline" onClick={() => navigator.clipboard?.writeText(password).then(() => setCopied(true))}>{copied ? "Copied" : "Copy password"}</button>
-      <p className="c-field__help">They will be asked to change it after signing in. They also need the CMS sign-in link; it is not shown anywhere on the website.</p>
+      <p className="c-field__help">They will be asked to change it after signing in. They sign in at <code>{window.location.origin + window.location.pathname}</code>.</p>
     </Modal>
   );
 }

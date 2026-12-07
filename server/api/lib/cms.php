@@ -27,20 +27,9 @@ const RESERVED_SLUGS = ['login', 'register', 'account', 'admin', 'verify-email',
     'news', 'blog'];
 
 // ------------------------------------------------------------------------------------------------
-// Gate: every CMS request must carry the secret key from the login link, or it gets a plain 404.
+// The CMS opens at https://<site>/admin. Protection comes from the sign-in itself (bcrypt passwords, lockout,
+// optional two-step sign-in, Turnstile), the CSRF token and the Strict session cookie.
 // ------------------------------------------------------------------------------------------------
-
-function cms_key(): string
-{
-    $k = (string) cfg('cms_key', '');
-    return preg_match('/^[A-Za-z0-9]{24,64}$/', $k) ? $k : '';
-}
-
-function cms_key_matches(string $sent): bool
-{
-    $key = cms_key();
-    return $key !== '' && $sent !== '' && hash_equals($key, $sent);
-}
 
 function not_found_plain(): void
 {
@@ -54,7 +43,6 @@ function not_found_plain(): void
 
 function cms_gate(): void
 {
-    if (!cms_key_matches((string) ($_SERVER['HTTP_X_CMS_KEY'] ?? ''))) not_found_plain();
     header('X-Robots-Tag: noindex, nofollow');
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: no-referrer');

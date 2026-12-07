@@ -1,6 +1,5 @@
 <?php
 // The only web entry point of the CMS API: /api/cms/api.php?a=<action>
-// Without the secret key header every request gets a plain 404, as if the CMS did not exist.
 declare(strict_types=1);
 define('AKT_NO_SESSION', true);
 require dirname(__DIR__) . '/_bootstrap.php';

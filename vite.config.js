@@ -14,15 +14,14 @@ const split = process.env.SPLIT_ASSETS === "1";
 // the PHP API, so the single-file and GitHub Pages builds leave it out entirely.
 const withCms = split && process.env.CMS_BUILD === "1";
 
-// Dev: the CMS opens at http://localhost:5173/<cms_key> like on the server (key from server/api/config.dev.php)
-const DEV_CMS_KEY = process.env.AKT_CMS_KEY || "devcms7f3k9q2m8w4z6x1v5b0n";
+// Dev: the CMS opens at http://localhost:5173/admin, like https://<site>/admin on the server
 const devCms = {
   name: "akt-dev-cms",
   apply: "serve",
   configureServer(server) {
     server.middlewares.use((req, _res, next) => {
       const [path, query = ""] = (req.url || "").split("?");
-      if (path.replace(/\/$/, "") === `/${DEV_CMS_KEY}`) req.url = `/cms.html${query ? `?${query}` : ""}`;
+      if (path.replace(/\/$/, "") === "/admin") req.url = `/cms.html${query ? `?${query}` : ""}`;
       next();
     });
   },

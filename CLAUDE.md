@@ -81,22 +81,21 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
      `api/schema/mysql.sql` in phpMyAdmin does the same up front.
   2. Upload `release/alkhidmat-hostinger.zip` to public_html and extract (it contains `api/` but no `config.php`).
   3. File Manager: copy `api/config.sample.php` to `api/config.php` and fill in db, `app_url`, `mail_from` (an address
-     created in hPanel → Emails), `mail_to`, `cms_key` + `cms_bootstrap` (see CMS below), and optionally
+     created in hPanel → Emails), `mail_to`, `cms_bootstrap` (see CMS below), and optionally
      `google_client_id` and `turnstile` keys.
   4. Google sign-in: Google Cloud console → Credentials → OAuth client ID (Web), Authorised JavaScript origin = the site.
   5. Turnstile: Cloudflare dashboard → Turnstile → add the domain → site key + secret.
-  6. Open `https://<site>/<cms_key>` and sign in with the bootstrap account; change its password under My account.
+  6. Open `https://<site>/admin` and sign in with the bootstrap account; change its password under My account.
   If Turnstile or Google calls fail, the PHP error log shows `[akt-api] ...` lines with the reason.
   **Re-uploading a release:** never delete `api/config.php` or `uploads/` (CMS photos) on the server; the zip
   contains neither, so extracting over the old files is safe.
 
 ## Website CMS (added 2026-12-06)
-- **Secret link only:** the CMS opens at `https://<site>/<cms_key>` (24–64 letters/digits, `cms_key` in
-  `api/config.php`). Nothing on the public site links to it and there is no login route. The root `.htaccess`
-  rewrites that path to `api/cms/app.php?k=`; a wrong key gets the site's normal 404. The right key serves
+- **Address: `https://<site>/admin`** (changed from a secret-key link at Umer's request, 2026-12-07; the old
+  `cms_key` config entry is ignored). The root `.htaccess` rewrites `/admin` to `api/cms/app.php`, which serves
   `api/cms/app.html` (moved there by `build-hostinger.mjs`) with CSP, `X-Frame-Options: DENY`, noindex and
-  no-referrer. Every API call (`api/cms/api.php?a=<action>`) needs the `X-CMS-Key` header, the `akt_cms` session
-  cookie and, for POSTs, the CSRF token. To change the link: `php api/cms/cli.php new-key`, paste into config.
+  no-referrer. API calls (`api/cms/api.php?a=<action>`) need the `akt_cms` session cookie and, for POSTs, the
+  CSRF token. Because the address is public, turn on Turnstile and two-step sign-in for every admin.
 - **Sign-in security:** bcrypt passwords, lockout after 10 failures per IP or 5 per username in 15 min, honeypot,
   Turnstile when configured, optional TOTP two-step sign-in, idle sign-out (`idleSeconds`), audit log of every
   change (Activity), revisions for content and pages. Roles: `admin` (everything) and `editor` (content, pages,
@@ -104,7 +103,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   created on the first sign-in while the staff table is empty; after that the entry is ignored. A banner and the
   `password` warning stay until a one-time password is changed. Plaintext passwords are never stored anywhere.
 - **CLI** (SSH or local): `php api/cms/cli.php list | create <user> <admin|editor> ["Name"] | reset <user>
-  [--clear-2fa] | unlock <user> | new-key` (create/reset print a one-time password).
+  [--clear-2fa] | unlock <user>` (create/reset print a one-time password).
 - **What it edits:** every section of `src/data/content.js` (mega menu, footer, socials, hero slides, home sections,
   donation causes and prices, bank accounts, payment methods, programmes and their pages, appeals, events,
   gallery, values, timeline, FAQs; blog posts have their own editor, see "Blog") through forms defined in `src/cms/collections.js`, with a live preview frame.
@@ -120,7 +119,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   two-step sign-in). Media library uploads to `/uploads/YYYY/MM/` (`uploads/.htaccess` blocks scripts).
 - **Builds:** the CMS (`cms.html`, `src/cms/*`) is built only by `npm run build:hostinger` (`CMS_BUILD=1`); the
   single-file and Pages builds never contain it.
-- **Dev:** `npm run dev:api` + `npm run dev`, then `http://localhost:5173/devcms7f3k9q2m8w4z6x1v5b0n`
+- **Dev:** `npm run dev:api` + `npm run dev`, then `http://localhost:5173/admin`
   (`admin` / `dev-admin-pass-1`, from `config.dev.php`; dev only).
 
 ## Blog — "Latest Activity" (added 2026-12-06)
@@ -221,6 +220,7 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-07:** the CMS moved from the secret-key link to `https://<site>/admin` (Umer's request).
 - **2026-12-06 (blog / Latest Activity):** posts and categories in the CMS with a full editor, scheduling,
   revisions and SEO; public listing and story pages; Media menu "Latest News" replaced by "Latest Activity", listing
   the newest posts. QA in a browser (48 checks, 1440 + 390) found and fixed: editor typed `<div>` lines (paragraphs
@@ -286,7 +286,7 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 
 ## Open items (need input from Umer / the client)
 - **Donor accounts + CMS go-live:** needs the Hostinger setup above (MySQL database, `api/config.php` with
-  `cms_key` and `cms_bootstrap`, a sending email address). Umer changes the CMS password after launch. Google sign-in and Turnstile stay hidden until their keys are added. Accounts do not work
+  `cms_bootstrap`, a sending email address). Umer changes the CMS password after launch. Google sign-in and Turnstile stay hidden until their keys are added. Accounts do not work
   on GitHub Pages (no PHP); there the site explains this and falls back to email.
 - **Payment gateway:** Donate flow is UI only (bank / JazzCash / EasyPaisa states). Needs gateway
   credentials before it can take real payments.

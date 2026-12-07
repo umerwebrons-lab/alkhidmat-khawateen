@@ -43,15 +43,12 @@ class Client {
   get(url, opts) { return this.req("GET", url, undefined, opts); }
   post(url, body, opts) { return this.req("POST", url, body, opts); }
 }
-// --- the CMS: its own cookie (akt_cms), the secret key header on every request ---
-const CMS_KEY = "devcms7f3k9q2m8w4z6x1v5b0n";
+// --- the CMS: its own cookie (akt_cms) ---
 class Cms {
   cookie = "";
   csrf = "";
-  key = CMS_KEY;
   async req(method, action, body, { raw = false, csrf = true, multipart = null } = {}) {
     const headers = { Accept: "application/json" };
-    if (this.key) headers["X-CMS-Key"] = this.key;
     if (this.cookie) headers.Cookie = this.cookie;
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (csrf && this.csrf) headers["X-CSRF-Token"] = this.csrf;
@@ -371,18 +368,13 @@ try {
 
   // ---------------------------------------------------------------------------------------------
   console.log("\nWebsite CMS");
-  await t("without the secret key the CMS answers 404 like a missing page", async () => {
-    const c = new Cms(); c.key = "";
-    const r = await c.get("me", { raw: true });
-    assert.equal(r.status, 404);
-    assert.match(r.text, /Not Found/);
-    c.key = "devcms7f3k9q2m8w4z6x1v5b0X"; // one character off
-    assert.equal((await c.get("me", { raw: true })).status, 404);
-    c.key = CMS_KEY;
-    assert.equal((await c.login("admin", "dev-admin-pass-1")).status, 419, "and with the key, sign-in still needs the CSRF token");
+  await t("sign-in needs the CSRF token", async () => {
+    const c = new Cms();
+    assert.equal((await c.get("me", { raw: true })).status, 200);
+    assert.equal((await c.login("admin", "dev-admin-pass-1")).status, 419);
   });
   await t("the CMS cookie is scoped to /api/cms, HttpOnly and SameSite=Strict", async () => {
-    const res = await fetch(`${BASE}/cms/api.php?a=me`, { headers: { "X-CMS-Key": CMS_KEY } });
+    const res = await fetch(`${BASE}/cms/api.php?a=me`);
     const c = res.headers.getSetCookie().find((x) => x.startsWith("akt_cms="));
     assert.match(c, /path=\/api\/cms\//i);
     assert.match(c, /HttpOnly/i);

@@ -34,9 +34,8 @@ Options -MultiViews -Indexes
   # The PHP API (donor accounts, CMS) answers for itself; never fall back to the app there
   RewriteRule ^api/ - [L]
 
-  # Website CMS: only its secret address (24-64 letters and digits, set as cms_key in api/config.php)
-  # opens it. Any other such address gets the site's normal "page not found".
-  RewriteRule ^([A-Za-z0-9]{24,64})/?$ api/cms/app.php?k=$1 [L,QSA]
+  # Website CMS: https://<site>/admin
+  RewriteRule ^admin/?$ api/cms/app.php [L,QSA]
 
   # Single-page app: real files and folders are served as-is, every other URL loads index.html
   RewriteRule ^index\\.html$ - [L]
@@ -88,7 +87,7 @@ fs.cpSync(path.resolve("server/api"), path.resolve("dist/api"), {
 });
 console.log("Copied server/api -> dist/api (without config.php and local data)");
 
-// The CMS page is never served as a file: api/cms/app.php hands it out only at the secret address
+// The CMS page is never served as a file: api/cms/app.php hands it out at /admin
 // (api/.htaccess refuses direct requests for .html files in api/).
 const cmsHtml = path.resolve("dist/cms.html");
 if (!fs.existsSync(cmsHtml)) throw new Error("dist/cms.html is missing: the CMS was not built");

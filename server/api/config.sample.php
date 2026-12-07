@@ -18,9 +18,7 @@ return [
     'mail_to' => 'info@alkhidmatkhawateen.org',
 
     // ---- Website CMS -------------------------------------------------------------------------
-    // The CMS opens only at https://your-site/<cms_key> (there is no link to it anywhere on the site).
-    // 24 to 64 letters and numbers. Keep it secret; change it if it ever leaks (php api/cms/cli.php new-key).
-    'cms_key' => '',
+    // The CMS opens at https://your-site/admin.
     // First administrator: created on the first sign-in while no staff accounts exist. After that this
     // entry is ignored (manage people under CMS → Users). The hash is made with PHP password_hash().
     'cms_bootstrap' => [
