@@ -159,6 +159,9 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
 ## Media provenance (which image goes where)
 - `public/images/slider/slide-1..6.jpg` — banners supplied by the client, in the numbered order.
 - `public/images/work/<slug>/` — programme photos from alkhidmatkhawateen.org.
+- `public/images/posters/*.jpg` — square programme and appeal posters supplied by Umer (2026-12-09), used as card
+  thumbnails (`donateCauses[].image`, `appeals[].image`, `programs[].poster`; `programs[].photo` stays the page
+  banner). The wording is part of the art, so show them square and uncropped, with no hover zoom.
 - `public/images/logo.png` — the client's official logo (Urdu + English lockup). `logo-mark.png` is a square crop.
 - `public/images/icons/*.svg` — hand-drawn stroke icons used by program cards (keep these; do not
   revert to `ref-programs/*` which are multicolor org logos — deprecated).
@@ -220,6 +223,9 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-09:** client posters on cause, programme and appeal cards; UI QC at 1440/1024/768/390/320 fixed the
+  Community Services copy, hero thumbnails clipping around 1024, drawer dash overlap, clipped menu descriptions,
+  320px overflow and uneven last rows.
 - **2026-12-07:** the CMS moved from the secret-key link to `https://<site>/admin` (Umer's request).
 - **2026-12-06 (blog / Latest Activity):** posts and categories in the CMS with a full editor, scheduling,
   revisions and SEO; public listing and story pages; Media menu "Latest News" replaced by "Latest Activity", listing
@@ -302,6 +308,9 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 - **Not copied from the live site:** the metabolic-disorder appeal's bank account and WhatsApp number
   (needs client confirmation). Its expenditure and beneficiary figures also differ between pages.
 - **Aghosh banner** (slide 5) advertises a per-month price although monthly giving was removed.
+- **Poster artwork:** the microfinance poster reads "ISLAMC" (needs corrected art). Zakat and Sadaqah share one
+  poster. Bano Qabil art sits on Skill Development Center (confirm, or give Bano Qabil its own cause).
+  Where Most Needed and Metabolic Disorders have no poster yet.
 - **Imagery:** gallery and some cards use alkhidmat.org (Alkhidmat Foundation) campaign posters, including a
   QR code and unrelated campaigns. Needs the client's own photos or permission.
 - **Appeal progress** (19 / 63 / 81 %) needs confirmed figures from the client.

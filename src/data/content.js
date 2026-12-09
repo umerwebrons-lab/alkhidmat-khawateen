@@ -73,6 +73,7 @@ export const programs = [
     beneficiaries: "14,179",
     spend: "PKR 560.93 M+",
     photo: "/images/work/disaster-management/relief.jpg",
+    poster: "/images/posters/disaster.jpg",
     summary:
       "Rapid relief and rehabilitation when floods, earthquakes and climate shocks displace vulnerable families.",
     description:
@@ -85,6 +86,7 @@ export const programs = [
     beneficiaries: "153,981",
     spend: "PKR 129.93 M+",
     photo: "/images/work/health-services/camps.jpg",
+    poster: "/images/posters/health.jpg",
     summary:
       "Mother-and-child clinics, mobile health units and maternal care for families who cannot afford private treatment.",
     description:
@@ -97,6 +99,7 @@ export const programs = [
     beneficiaries: "6,031",
     spend: "PKR 114.89 M+",
     photo: "/images/work/education/g2.jpg",
+    poster: "/images/posters/education.jpg",
     summary:
       "Community schools and need-based scholarships so every girl can learn, grow and lead.",
     description:
@@ -109,6 +112,7 @@ export const programs = [
     beneficiaries: "21,201",
     spend: "PKR 63.82 M+",
     photo: "/images/work/wash/handpump.jpg",
+    poster: "/images/posters/wash.jpg",
     summary:
       "Clean water, sanitation and hygiene facilities that keep communities healthy.",
     description:
@@ -122,6 +126,7 @@ export const programs = [
     beneficiaries: "856",
     spend: "PKR 685.14 M+",
     photo: "/images/work/orphan-care/g4.jpg",
+    poster: "/images/posters/orphan-care.jpg",
     summary:
       "Safe homes, schooling and emotional care for orphaned and vulnerable girls.",
     description:
@@ -134,6 +139,7 @@ export const programs = [
     beneficiaries: "1,442",
     spend: "PKR 12.51 M+",
     photo: "/images/work/microfinance/loan.jpg",
+    poster: "/images/posters/microfinance.jpg",
     summary:
       "Interest-free loans that turn hard work into a sustainable livelihood.",
     description:
@@ -146,10 +152,11 @@ export const programs = [
     beneficiaries: "304,443",
     spend: "PKR 388.12 M+",
     photo: "/images/work/community-services/ramadan.jpg",
+    poster: "/images/posters/community.jpg",
     summary:
-      "Legal aid, rights counselling and neighbourhood support that hold families together.",
+      "Ramadan and winter packages, Qurbani, marriage boxes and wheelchairs for families in need.",
     description:
-      "Our community services connect women to legal help, psychosocial support and protection—ensuring no woman faces the system alone.",
+      "Our community services bring food in Ramadan, Qurbani meat, warm clothing, marriage essentials and wheelchairs to families who need them.",
   },
 ];
 
@@ -181,7 +188,7 @@ export const appeals = [
   {
     slug: "winter",
     title: "Winter Appeal",
-    image: "/images/appeals/winter.jpg",
+    image: "/images/posters/winter.jpg",
     text: "Blankets, heaters and warm clothing for families who would otherwise face the Pakistani winter without them.",
     raised: 19,
     goal: 100,
@@ -190,7 +197,7 @@ export const appeals = [
     slug: "aghosh",
     causeId: "orphan",
     title: "Aghosh Homes",
-    image: "/images/work/orphan-care/g3.jpg",
+    image: "/images/posters/aghosh.jpg",
     text: "Support safe homes, schooling and care for orphaned and vulnerable girls who deserve a loving future.",
     raised: 63,
     goal: 100,
@@ -198,7 +205,7 @@ export const appeals = [
   {
     slug: "palestine",
     title: "Palestine Emergency",
-    image: "/images/appeals/palestine.jpeg",
+    image: "/images/posters/gaza-winter.jpg",
     text: "Palestinian families are living through a humanitarian emergency. Our appeal gets your help to them.",
     raised: 81,
     goal: 100,
@@ -221,8 +228,7 @@ export const donateCauses = [
   {
     id: "winter",
     group: "Appeals",
-    image: "/images/slider/slide-2.jpg",
-    focus: "right",
+    image: "/images/posters/winter.jpg",
     name: "Winter Appeal",
     blurb: "Winter Family Packs (warm clothing, blankets and essentials) for families facing the cold.",
     options: [
@@ -235,7 +241,7 @@ export const donateCauses = [
   {
     id: "skills",
     group: "Programmes",
-    image: "/images/work/education/sdc.jpg",
+    image: "/images/posters/skills.jpg",
     page: "/programs/education",
     name: "Skill Development Center",
     blurb: "Fund vocational training and toolkits for women.",
@@ -244,7 +250,7 @@ export const donateCauses = [
   {
     id: "relief",
     group: "Programmes",
-    image: "/images/work/disaster-management/relief.jpg",
+    image: "/images/posters/disaster.jpg",
     page: "/programs/disaster-management",
     name: "Emergency Relief",
     blurb: "Pakistan Emergency Flood relief: food, shelter and cash for families hit by disaster.",
@@ -253,7 +259,7 @@ export const donateCauses = [
   {
     id: "orphan",
     group: "Programmes",
-    image: "/images/work/orphan-care/g4.jpg",
+    image: "/images/posters/orphan-care.jpg",
     page: "/programs/orphan-care",
     name: "Orphan Care (Aghosh)",
     blurb: "Safe homes, schooling and care for orphaned girls.",
@@ -267,7 +273,7 @@ export const donateCauses = [
   {
     id: "microfinance",
     group: "Programmes",
-    image: "/images/work/microfinance/loan.jpg",
+    image: "/images/posters/microfinance.jpg",
     page: "/programs/microfinance",
     name: "Islamic Microfinance",
     blurb: "An interest-free loan (Qarz-e-Hasna) for a woman entrepreneur.",
@@ -280,8 +286,7 @@ export const donateCauses = [
   {
     id: "zakat",
     group: "Giving",
-    image: "/images/slider/slide-4.jpg",
-    focus: "right",
+    image: "/images/posters/zakat-sadaqah.jpg",
     name: "Zakat",
     blurb: "Your obligatory charity, distributed in full to those who qualify.",
     options: [{ amount: 2500 }, { amount: 5000 }, { amount: 10000 }, { amount: 25000 }],
@@ -289,7 +294,7 @@ export const donateCauses = [
   {
     id: "sadaqah",
     group: "Giving",
-    image: "/images/work/wash/pump.jpg",
+    image: "/images/posters/zakat-sadaqah.jpg",
     name: "Sadaqah",
     blurb: "A voluntary gift that never diminishes your wealth.",
     options: [{ amount: 1000 }, { amount: 5000 }, { amount: 10000 }, { amount: 20000, label: "Sadaqah goat" }],
@@ -297,8 +302,7 @@ export const donateCauses = [
   {
     id: "palestine",
     group: "Appeals",
-    image: "/images/slider/slide-3.jpg",
-    focus: "right",
+    image: "/images/posters/gaza-fund.jpg",
     name: "Palestine Emergency",
     blurb: "Emergency aid for our brothers and sisters in Palestine.",
     options: [{ amount: 2000 }, { amount: 5000 }, { amount: 10000 }, { amount: 25000 }],
@@ -306,7 +310,7 @@ export const donateCauses = [
   {
     id: "health-services",
     group: "Programmes",
-    image: "/images/work/health-services/camps.jpg",
+    image: "/images/posters/health.jpg",
     page: "/programs/health-services",
     name: "Health Services",
     blurb: "Mother-and-child clinics, mobile health units and maternal care.",
@@ -320,7 +324,7 @@ export const donateCauses = [
   {
     id: "education",
     group: "Programmes",
-    image: "/images/work/education/g2.jpg",
+    image: "/images/posters/education.jpg",
     page: "/programs/education",
     name: "Education",
     blurb: "Community schools and need-based scholarships for girls.",
@@ -334,7 +338,7 @@ export const donateCauses = [
   {
     id: "wash",
     group: "Programmes",
-    image: "/images/work/wash/handpump.jpg",
+    image: "/images/posters/wash.jpg",
     page: "/programs/wash",
     name: "WASH Program",
     blurb: "Clean water, sanitation and hygiene facilities.",
@@ -348,7 +352,7 @@ export const donateCauses = [
   {
     id: "community-services",
     group: "Programmes",
-    image: "/images/work/community-services/ramadan.jpg",
+    image: "/images/posters/community.jpg",
     page: "/programs/community-services",
     name: "Community Services",
     blurb: "Food and winter packages, wedding support, Sadaqah and masjid rehabilitation.",

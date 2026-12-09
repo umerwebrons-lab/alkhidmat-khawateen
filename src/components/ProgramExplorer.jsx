@@ -11,7 +11,7 @@ export default function ProgramExplorer() {
     <div className="explorer">
       <div className="explorer__stage" id="explorer-stage" aria-live="polite">
         <div className="explorer__media">
-          <img key={p.slug} src={p.photo} alt={`${p.title} at work`} />
+          <img key={p.slug} src={p.poster || p.photo} alt={p.title} />
         </div>
         <div className="explorer__body" key={p.slug}>
           <img className="explorer__icon" src={p.icon} alt="" />
@@ -48,7 +48,7 @@ export default function ProgramExplorer() {
             aria-controls="explorer-stage"
             onClick={() => setI(n)}
           >
-            <img src={x.photo} alt="" loading="lazy" />
+            <img src={x.poster || x.photo} alt="" loading="lazy" />
             <span>{x.title}</span>
           </button>
         ))}

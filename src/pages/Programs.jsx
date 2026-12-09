@@ -8,11 +8,11 @@ export default function Programs() {
       <section className="section">
         <div className="container">
           <h2 className="sr-only">All programmes</h2>
-          <div className="news-grid">
+          <div className="news-grid news-grid--center">
             {programs.map((p, i) => (
               <Reveal key={p.slug} delay={i % 3} className="news-card anchor" id={p.slug}>
-                <Link to={`/programs/${p.slug}`} className="news-card__img news-card__img--tall" tabIndex={-1} aria-hidden="true">
-                  <img src={p.photo} alt="" loading="lazy" />
+                <Link to={`/programs/${p.slug}`} className="news-card__img news-card__img--tall news-card__img--poster" tabIndex={-1} aria-hidden="true">
+                  <img src={p.poster || p.photo} alt="" loading="lazy" />
                 </Link>
                 <div className="news-card__body">
                   <h3>{p.title}</h3>

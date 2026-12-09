@@ -258,7 +258,7 @@ export const SECTIONS = [
   {
     key: "programs", group: "Programmes and appeals", title: "Programmes", preview: "/programs",
     text: "Each programme has a card (Our Work, home page, menu) and its own page at /programs/<address>. To take donations for a new programme, also add a cause under Donation causes and prices and choose it here.",
-    kind: "list", addLabel: "Add programme", thumb: (p) => p.photo, itemLabel: (p) => p.title,
+    kind: "list", addLabel: "Add programme", thumb: (p) => p.poster || p.photo, itemLabel: (p) => p.title,
     newItem: {
       slug: "new-programme", title: "New programme", causeId: "", icon: "/images/icons/community.svg", photo: "", beneficiaries: "", spend: "",
       summary: "", description: "",
@@ -272,7 +272,8 @@ export const SECTIONS = [
       { key: "causeId", label: "Donations go to", type: "cause", emptyLabel: "A cause with the same id as the address" },
       { key: "summary", label: "Card summary", type: "textarea" },
       { key: "description", label: "Longer description", type: "textarea" },
-      { key: "photo", label: "Card photo", type: "image" },
+      { key: "poster", label: "Square poster (cards)", type: "image" },
+      { key: "photo", label: "Page banner photo", type: "image" },
       { key: "icon", label: "Icon", type: "image" },
       { key: "beneficiaries", label: "Beneficiaries (2023–25)", type: "text" },
       { key: "spend", label: "Spend", type: "text", placeholder: "PKR 12.5 M+" },
