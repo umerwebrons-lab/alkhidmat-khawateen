@@ -240,19 +240,6 @@ export const SECTIONS = [
     key: "bankNtn", group: "Giving", title: "NTN", preview: "/donate#bank-accounts", kind: "value",
     text: "National Tax Number printed under the bank accounts.", field: { key: "value", label: "NTN", type: "text" },
   },
-  {
-    key: "paymentMethods", group: "Giving", title: "Payment methods", preview: "/donate?cause=general",
-    text: "Choices in the donation form.", kind: "list", addLabel: "Add method", itemLabel: (m) => m.label,
-    newItem: { id: "bank", label: "Bank Transfer", note: "" },
-    fields: [
-      { key: "id", label: "Type", type: "select", options: [
-        { value: "card", label: "Card" }, { value: "bank", label: "Bank transfer" }, { value: "jazzcash", label: "JazzCash" },
-        { value: "easypaisa", label: "EasyPaisa" }, { value: "cash", label: "Cash" }, { value: "cheque", label: "Cheque" },
-      ] },
-      { key: "label", label: "Name shown", type: "text" },
-      { key: "note", label: "Note", type: "text" },
-    ],
-  },
 
   // -------------------------------------------------------------------------------- Programmes and appeals
   {

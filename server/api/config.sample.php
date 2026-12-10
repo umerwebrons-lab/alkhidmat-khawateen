@@ -31,6 +31,19 @@ return [
     // OAuth client ID (Web application). Add your site under "Authorised JavaScript origins".
     'google_client_id' => '',
 
+    // Card payments (Meezan Bank e-commerce gateway). Leave 'provider' empty until the bank has given you
+    // these values; the site then records pledges and charges nothing. To switch on: provider => 'meezan'.
+    // Test with the bank's SANDBOX addresses first, and confirm the amount unit and field names with the bank.
+    'payments' => [
+        'provider' => '',
+        'register_url' => '',       // from the bank, https://…
+        'status_url' => '',         // from the bank, https://…
+        'username' => '',
+        'password' => '',
+        'currency' => '586',        // PKR
+        'amount_multiplier' => 100, // 100 if the bank counts in paisa, 1 if in rupees
+    ],
+
     // Cloudflare Turnstile (free): dash.cloudflare.com → Turnstile → Add site.
     // Leave both empty to run without it (honeypot, timing and rate limits still apply).
     'turnstile' => [

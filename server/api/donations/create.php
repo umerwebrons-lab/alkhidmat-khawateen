@@ -1,16 +1,17 @@
 <?php
-// POST: a pledge from the donate form (guests and logged-in donors). Nothing is charged here.
+// POST: a donation from the donate form (guests and logged-in donors). Cards are entered on the bank's page,
+// never here. Until the bank is connected in config.php, this records a pledge and nothing is charged.
 require dirname(__DIR__) . '/_bootstrap.php';
 require_method('POST');
 require_csrf();
 $b = body();
 spam_guard($b, 'donate', 12);
 
-$fields = donation_fields($b);
-if ($fields['method'] === 'cash' || $fields['method'] === 'cheque') fail('Please choose a payment method.', 422, 'method');
+// The website takes cards only; cash, cheque and transfers are recorded by staff in the CMS
+$fields = donation_fields(['method' => 'card'] + $b);
 
 $user = current_user();
-$name = str_in($b, 'name', 120) ?: ($user['name'] ?? '');
+$name = clean_name(str_in($b, 'name', 120)) ?: ($user['name'] ?? '');
 $email = strtolower(str_in($b, 'email', 190)) ?: ($user['email'] ?? '');
 $phone = clean_phone(str_in($b, 'phone', 30)) ?: ($user['phone'] ?? '');
 if (mb_strlen($name) < 2) fail('Please enter your full name.', 422, 'name');
@@ -47,4 +48,9 @@ send_mail(
     $email
 );
 
-json_out(['donation' => public_donation($d)], 201);
+$payment = null;
+if (payments_enabled()) {
+    [$url, $token] = payment_start($d);
+    $payment = ['url' => $url, 'token' => $token]; // url is null if the bank could not be reached
+}
+json_out(['donation' => public_donation($d), 'payment' => $payment], 201);

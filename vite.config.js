@@ -27,11 +27,35 @@ const devCms = {
   },
 };
 
+// What the pages may load. Anything not listed is blocked by the browser, so injected script cannot run.
+// Google (sign-in) and Cloudflare (Turnstile) are the only outside scripts; YouTube is for video blocks.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' https://accounts.google.com/gsi/client https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://accounts.google.com/gsi/",
+  "frame-src 'self' https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://www.youtube-nocookie.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
+// A <meta> copy of the policy, for hosts that cannot send headers (GitHub Pages). Not in the single-file
+// build, whose script is inline by design.
+const cspMeta = {
+  name: "akt-csp-meta",
+  apply: "build",
+  transformIndexHtml: () => [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" }],
+};
+
 const api = `http://127.0.0.1:${process.env.AKT_API_PORT || 8787}`;
 
 export default defineConfig({
+  define: { __DEMO__: JSON.stringify(process.env.CMS_BUILD !== "1") },
   base: split ? `${process.env.VITE_BASE_PATH || ""}/` : undefined,
-  plugins: split ? [react(), devCms] : [react(), viteSingleFile(), devCms],
+  plugins: split ? [react(), devCms, cspMeta] : [react(), viteSingleFile(), devCms],
   build: {
     assetsInlineLimit: split ? 4096 : 100_000_000, // single-file: inline ALL assets (incl. images)
     cssCodeSplit: withCms, // with the CMS, each page gets only its own styles

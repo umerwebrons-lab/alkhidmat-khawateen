@@ -28,7 +28,8 @@ function db(): PDO
 }
 
 // 1: donor accounts. 2: CMS (staff, content, pages, media, revisions, audit log). 3: blog posts and categories.
-const SCHEMA_VERSION = 3;
+// 4: card payment attempts.
+const SCHEMA_VERSION = 4;
 
 function is_mysql(): bool
 {
@@ -46,6 +47,7 @@ function ensure_schema(): void
         db()->query('SELECT 1 FROM staff LIMIT 1');
         db()->query('SELECT 1 FROM content LIMIT 1');
         db()->query('SELECT 1 FROM posts LIMIT 1');
+        db()->query('SELECT 1 FROM payments LIMIT 1');
         return;
     } catch (PDOException $e) {
         // fall through and create what is missing

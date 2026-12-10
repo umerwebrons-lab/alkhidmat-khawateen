@@ -14,7 +14,7 @@ const mailLog = path.join(data, "mail.log");
 
 const server = spawn("php", [...phpArgs(), "-S", `127.0.0.1:${PORT}`, "-t", "server"], {
   // All test clients share 127.0.0.1, so per-IP form limits are scaled up (login lockout is not scaled)
-  env: { ...process.env, AKT_DEV: "1", AKT_DATA: data, AKT_UPLOADS: path.join(data, "uploads"), AKT_NO_TURNSTILE: "1", AKT_MIN_FORM_MS: "1500", AKT_RATE_SCALE: "3" },
+  env: { ...process.env, AKT_DEV: "1", AKT_DATA: data, AKT_UPLOADS: path.join(data, "uploads"), AKT_NO_TURNSTILE: "1", AKT_MIN_FORM_MS: "1500", AKT_RATE_SCALE: "3", AKT_PAY: "test" },
   stdio: ["ignore", "ignore", "pipe"],
 });
 let serverErr = "";
@@ -159,12 +159,12 @@ try {
     assert.equal(r.status, 201);
     assert.match(r.donation.ref, /^AKT-\d{6}-[A-Z2-9]{4}$/);
     assert.equal(r.donation.status, "pledged");
+    assert.equal(r.donation.method, "card", "the website only takes cards, whatever the browser sends");
     aminaPledge = r.donation;
   });
   await t("amounts are validated (too small, not a number)", async () => {
     assert.equal((await amina.post("/donations/create.php", form({ ...pledge, amount: 50 }))).status, 422);
     assert.equal((await amina.post("/donations/create.php", form({ ...pledge, amount: "abc" }))).status, 422);
-    assert.equal((await amina.post("/donations/create.php", form({ ...pledge, method: "bitcoin" }))).status, 422);
   });
   await t("the dashboard lists the donor's own donations", async () => {
     const r = await amina.get("/donations/list.php");
@@ -687,6 +687,80 @@ try {
     console.log("  ✗ PHP reported problems:\n" + serverErr.split("\n").filter((l) => /PHP (Fatal|Warning|Notice|Deprecated)/.test(l)).join("\n"));
     process.exitCode = 1;
   }
+  console.log("\nCard payments (pretend gateway)");
+  const donor = new Client(); await donor.boot();
+  const give = (amount) => donor.post("/donations/create.php", form({ ...pledge, amount, name: "Card Donor", email: "card@example.com" }));
+  const tokenOf = (url) => new URL(url).searchParams.get("t");
+  let paid;
+  await t("a card donation gets a bank page address with a private token", async () => {
+    const r = await give(5000);
+    assert.equal(r.status, 201);
+    assert.match(r.payment.url, /\/donate\/confirm\?ref=AKT-/);
+    assert.match(r.payment.token, /^[a-f0-9]{48}$/);
+    assert.equal(r.donation.status, "pledged", "nothing is received until the bank says so");
+    paid = r;
+  });
+  await t("payment results need the right token and reference", async () => {
+    const wrong = { ref: paid.donation.ref, t: "0".repeat(48), action: "status" };
+    assert.equal((await donor.post("/donations/payment.php", wrong)).status, 404);
+    const other = { ref: "AKT-000000-AAAA", t: tokenOf(paid.payment.url), action: "status" };
+    assert.equal((await donor.post("/donations/payment.php", other)).status, 404);
+    assert.equal((await donor.post("/donations/payment.php", wrong, { csrf: false })).status, 419);
+  });
+  await t("a payment the bank confirms is marked received with one receipt", async () => {
+    const ask = { ref: paid.donation.ref, t: tokenOf(paid.payment.url), action: "status" };
+    const one = await donor.post("/donations/payment.php", ask);
+    assert.equal(one.state, "paid");
+    assert.match(one.receiptNo, /^AKT-R-\d{4}-\d{5}$/);
+    assert.equal(one.email, undefined, "no personal details are returned");
+    const two = await donor.post("/donations/payment.php", { ...ask, action: "retry" });
+    assert.equal(two.receiptNo, one.receiptNo);
+    assert.equal(two.payUrl, null, "a paid donation cannot be charged again");
+    const mails = fs.readFileSync(mailLog, "utf8").split(`Subject: Receipt ${one.receiptNo}`).length - 1;
+    assert.equal(mails, 1);
+  });
+  await t("a declined card stays unpaid and can be tried again", async () => {
+    const r = await give(5001);
+    const ask = { ref: r.donation.ref, t: tokenOf(r.payment.url) };
+    assert.equal((await donor.post("/donations/payment.php", { ...ask, action: "status" })).state, "declined");
+    const again = await donor.post("/donations/payment.php", { ...ask, action: "retry" });
+    assert.ok(again.payUrl);
+    assert.notEqual(again.token, r.payment.token);
+    assert.equal(again.receiptNo, null);
+  });
+  await t("an unconfirmed payment stays pending", async () => {
+    const r = await give(5002);
+    const s = await donor.post("/donations/payment.php", { ref: r.donation.ref, t: tokenOf(r.payment.url), action: "status" });
+    assert.equal(s.state, "pending");
+    assert.equal(s.receiptNo, null);
+  });
+
+  console.log("\nHardening");
+  await t("changes sent from another website are refused", async () => {
+    const res = await fetch(BASE + "/forms/contact.php", { method: "POST", headers: { "Sec-Fetch-Site": "cross-site", "Content-Type": "application/json", Cookie: donor.cookie, "X-CSRF-Token": donor.csrf }, body: "{}" });
+    assert.equal(res.status, 403);
+  });
+  await t("API answers carry a locked-down content policy", async () => {
+    const res = await fetch(BASE + "/auth/me.php");
+    assert.match(res.headers.get("content-security-policy"), /default-src 'none'/);
+  });
+  await t("web addresses are refused in names (no spam through our emails)", async () => {
+    const c = new Client(); await c.boot();
+    const r = await c.post("/auth/register.php", form({ name: "Win a prize http://spam.example", email: "x@example.com", password: "s3cure-pass", acceptTerms: true }));
+    assert.equal(r.status, 422);
+    assert.equal(r.field, "name");
+  });
+  await t("changing the password signs out every other device", async () => {
+    const mail = "two@example.com";
+    const first = new Client(); await first.boot();
+    await first.post("/auth/register.php", form({ name: "Two Devices", email: mail, password: "s3cure-pass", acceptTerms: true }));
+    const second = new Client(); await second.boot();
+    await second.post("/auth/login.php", { email: mail, password: "s3cure-pass" });
+    assert.ok((await second.boot()).user);
+    assert.equal((await first.post("/account/password.php", { current: "s3cure-pass", password: "n3wer-passw0rd" })).status, 200);
+    assert.ok((await first.boot()).user, "the device that changed it stays signed in");
+    assert.equal((await second.boot()).user, null);
+  });
   console.log(process.exitCode ? "\nAPI TESTS FAILED" : `\nALL ${passed} API TESTS PASSED`);
   console.log(`PDFs written to ${data}`);
 } finally {

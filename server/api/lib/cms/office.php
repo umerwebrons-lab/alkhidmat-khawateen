@@ -75,6 +75,26 @@ function act_donations_update(): void
     json_out(['donation' => public_donation($d, true)]);
 }
 
+/** Asks the bank about a card donation that has not been confirmed (e.g. the donor closed the page). */
+function act_donations_check(): void
+{
+    $s = cms_require('admin');
+    $d = one('SELECT * FROM donations WHERE id = ?', [(int) (cms_body()['id'] ?? 0)]);
+    if (!$d) fail('Donation not found.', 404);
+    if (!payments_enabled()) fail('Online card payment is not connected, so there is nothing to ask the bank.', 422);
+    ensure_schema();
+    $attempts = all('SELECT * FROM payments WHERE donation_id = ? ORDER BY id DESC', [$d['id']]);
+    if (!$attempts) fail('No online payment was started for this donation.', 422);
+    $state = 'declined';
+    foreach ($attempts as $p) {
+        $one = payment_check($p);
+        if ($one === 'paid') { $state = 'paid'; break; }
+        if ($one === 'pending') $state = 'pending';
+    }
+    audit('donation.check', $d['ref'], 'Bank says: ' . $state, (int) $s['id']);
+    json_out(['state' => $state, 'donation' => public_donation(one('SELECT * FROM donations WHERE id = ?', [$d['id']]), true)]);
+}
+
 /** A donation made at the office, by bank transfer or cheque: recorded as received. */
 function act_donations_create(): void
 {

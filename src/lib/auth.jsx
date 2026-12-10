@@ -5,7 +5,7 @@ import { api, post } from "./api.js";
 const fallback = {
   status: "offline",
   user: null,
-  config: { googleClientId: "", turnstileSiteKey: "" },
+  config: { googleClientId: "", googleNonce: "", turnstileSiteKey: "", payments: false },
   setUser: () => {},
   refresh: async () => {},
   logout: async () => {},
@@ -43,8 +43,9 @@ export function AuthProvider({ children }) {
     } finally {
       setUser(null);
       window.google?.accounts?.id?.disableAutoSelect?.();
+      await refresh(); // a new session: new CSRF token and sign-in settings
     }
-  }, []);
+  }, [refresh]);
 
   const value = useMemo(
     () => ({ status, user, config, setUser, refresh, logout }),

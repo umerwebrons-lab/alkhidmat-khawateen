@@ -26,10 +26,14 @@ Options -MultiViews -Indexes
   RewriteEngine On
   RewriteBase ${base || ""}/
 
-  # Force HTTPS: hPanel → Security → SSL → "Force HTTPS" does this already.
-  # Uncomment only if you cannot use that toggle.
-  # RewriteCond %{HTTPS} off
-  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # Always HTTPS: passwords, sessions and donor details must never travel unencrypted
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\\.0\\.0\\.1)
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Hidden files and folders (.git, .env …) are never served
+  RewriteRule (^|/)\\.(?!well-known/) - [F,L]
 
   # The PHP API (donor accounts, CMS) answers for itself; never fall back to the app there
   RewriteRule ^api/ - [L]
@@ -73,6 +77,16 @@ Options -MultiViews -Indexes
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   # Only this site may show its pages in a frame (the CMS preview)
   Header always set X-Frame-Options "SAMEORIGIN"
+  # Remember for a year that this site is HTTPS only
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+  # No camera, microphone or location; Google's sign-in popup may talk back to the page
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=(), browsing-topics=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  # Only for pages and files: the API sends its own, stricter policy
+  <FilesMatch "\\.(html|js|css)$">
+    Header always set Content-Security-Policy "frame-ancestors 'self'"
+  </FilesMatch>
 </IfModule>
 `;
 fs.writeFileSync(path.resolve("dist/.htaccess"), htaccess);
@@ -86,6 +100,8 @@ fs.cpSync(path.resolve("server/api"), path.resolve("dist/api"), {
   filter: (src) => !skip.has(path.basename(src)),
 });
 console.log("Copied server/api -> dist/api (without config.php and local data)");
+// Helper and schema folders refuse the web on their own, even if rewrite rules are ever switched off
+for (const dir of ["lib", "schema"]) fs.writeFileSync(path.resolve("dist/api", dir, ".htaccess"), "Require all denied\n");
 
 // The CMS page is never served as a file: api/cms/app.php hands it out at /admin
 // (api/.htaccess refuses direct requests for .html files in api/).

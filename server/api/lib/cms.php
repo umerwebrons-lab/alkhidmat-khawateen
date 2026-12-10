@@ -16,7 +16,7 @@ const CMS_ROLES = ['admin', 'editor'];
 /** Keys the site's content can be stored under (one per section of src/data/content.js). */
 const CONTENT_KEYS = [
     'site', 'socials', 'navGroups', 'footer', 'heroSlides', 'impactStrip', 'reachStats', 'programs',
-    'featuredCauses', 'appeals', 'donateCauses', 'paymentMethods', 'bankNtn', 'bankDetails', 'values',
+    'featuredCauses', 'appeals', 'donateCauses', 'bankNtn', 'bankDetails', 'values',
     'timeline', 'events', 'gallery', 'getInvolved', 'faqs', 'moments',
 ];
 /** Built-in pages (their code layout is the starting point). "home" is the page at "/". */
@@ -56,6 +56,7 @@ function cms_start(): void
 {
     $dir = cfg('data_dir', AKT_ROOT . '/_data') . '/cms-sessions';
     if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    protect_private_dir(dirname($dir));
     if (is_dir($dir) && is_writable($dir)) session_save_path($dir);
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
@@ -76,6 +77,7 @@ function cms_csrf(): string
 
 function cms_require_csrf(): void
 {
+    refuse_cross_site();
     $sent = (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
     if ($sent === '' || !hash_equals(cms_csrf(), $sent)) fail('Your session has expired. Please reload the page.', 419);
 }

@@ -168,3 +168,15 @@ CREATE INDEX IF NOT EXISTS ix_posts_live ON posts (status, publish_at);
 INSERT OR IGNORE INTO post_categories (slug, name, sort) VALUES
   ('relief', 'Relief', 1), ('impact', 'Impact', 2), ('health', 'Health', 3), ('education', 'Education', 4),
   ('wash', 'WASH', 5), ('aghosh', 'Aghosh', 6), ('events', 'Events', 7), ('press-releases', 'Press releases', 8);
+CREATE TABLE IF NOT EXISTS payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  donation_id INTEGER NOT NULL REFERENCES donations (id) ON DELETE CASCADE,
+  order_no TEXT NOT NULL UNIQUE,
+  gateway_id TEXT,
+  token_hash TEXT NOT NULL UNIQUE,
+  amount INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'created',
+  auth_ref TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);

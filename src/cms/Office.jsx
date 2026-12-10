@@ -177,6 +177,17 @@ export function Donations() {
                   <td><Status s={d.status} /></td>
                   <td className="c-actions">
                     {d.status === "pledged" && <button type="button" className="btn btn--sm btn--primary" onClick={() => setReceiving(d)}>Payment received</button>}
+                    {d.status === "pledged" && d.method === "card" && (
+                      <button type="button" className="btn btn--sm btn--ghost" title="Ask the bank whether this card payment went through" onClick={async () => {
+                        try {
+                          const r = await post("donations.check", { id: d.id });
+                          toast(r.state === "paid" ? "The bank confirms it was paid. A receipt has been issued." : r.state === "pending" ? "The bank has not confirmed this payment yet." : "The bank says this payment did not go through.", r.state === "paid" ? "ok" : "error");
+                          load();
+                        } catch (e) {
+                          toast(e.message, "error");
+                        }
+                      }}>Check with bank</button>
+                    )}
                     {d.status !== "cancelled" && (
                       <button type="button" className="c-icon-btn" title={d.status === "received" ? "Download receipt" : "Download pledge summary"} aria-label="Download PDF"
                         onClick={() => download("donations.pdf", { id: String(d.id) }, `${d.ref}.pdf`).catch((e) => toast(e.message, "error"))}>

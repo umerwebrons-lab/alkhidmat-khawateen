@@ -5,7 +5,7 @@ require_csrf();
 $b = body();
 spam_guard($b, 'contact', 6);
 
-$name = str_in($b, 'name', 120);
+$name = clean_name(str_in($b, 'name', 120));
 $email = strtolower(str_in($b, 'email', 190));
 $subject = str_in($b, 'subject', 160) ?: 'General enquiry';
 $message = str_in($b, 'message', 5000);

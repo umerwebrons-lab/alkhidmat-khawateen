@@ -13,13 +13,14 @@ import BackToTop from "./components/BackToTop.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Account from "./pages/Account.jsx";
+import DonateConfirm from "./pages/DonateConfirm.jsx";
 import { ForgotPassword, ResetPassword, VerifyEmail } from "./pages/AccountRecovery.jsx";
 
 const homeTitle = "Alkhidmat Khawateen — Empowering Women, Uplifting Communities";
 const titles = {
   "/": homeTitle, "/about": "About", "/programs": "Our Work", "/appeals": "Appeals",
   "/events": "Events", "/gallery": "Gallery", "/volunteer": "Volunteer", "/latest-activity": "Latest Activity",
-  "/contact": "Contact", "/donate": "Donate", "/zakat": "Zakat Calculator",
+  "/contact": "Contact", "/donate": "Donate", "/donate/confirm": "Donation confirmation", "/zakat": "Zakat Calculator",
   "/login": "Log in", "/register": "Create an account", "/account": "My donations",
   "/forgot-password": "Reset your password", "/reset-password": "Choose a new password", "/verify-email": "Confirm your email",
 };
@@ -69,6 +70,7 @@ export default function App() {
         <div key={pathname} className="page-enter">
         <Routes>
           <Route path="/" element={<CorePage slug="home" />} />
+          <Route path="/donate/confirm" element={<DonateConfirm />} />
           <Route path="/about" element={<CorePage slug="about" />} />
           <Route path="/programs" element={<CorePage slug="programs" />} />
           <Route path="/programs/:slug" element={<ProgramDetail />} />

@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import AuthShell, { Divider, Field, FormError, PasswordField, safeNext } from "../components/AuthShell.jsx";
-import GoogleButton from "../components/GoogleButton.jsx";
+import GoogleButton, { hasGoogleButton } from "../components/GoogleButton.jsx";
 import { useAntiSpam } from "../components/AntiSpam.jsx";
 import { useAuth } from "../lib/auth.jsx";
 import { post } from "../lib/api.js";
 
 export default function Login() {
-  const { user, setUser, config } = useAuth();
+  const { user, setUser, config, status } = useAuth();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));
   const navigate = useNavigate();
@@ -21,6 +21,7 @@ export default function Login() {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const submit = async (e) => {
     e.preventDefault();
+    if (status === "offline") return setError({ text: "This is a preview copy, so logging in is switched off. Nothing was sent.", field: null });
     if (!spam.ready) return setError({ text: "Please complete the security check.", field: null });
     setBusy(true);
     setError({ text: "", field: null });
@@ -39,7 +40,7 @@ export default function Login() {
   return (
     <AuthShell title="Welcome back" intro="Log in to see your donations and download your receipts.">
       <GoogleButton text="signin_with" onSuccess={() => navigate(next, { replace: true })} onError={(m) => setError({ text: m })} />
-      {config.googleClientId && <Divider>or log in with email</Divider>}
+      {hasGoogleButton(config) && <Divider>or log in with email</Divider>}
       <form onSubmit={submit} noValidate className="auth__form">
         <FormError>{error.field !== "email" && error.field !== "password" && error.text}</FormError>
         <Field

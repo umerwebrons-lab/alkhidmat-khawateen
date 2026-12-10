@@ -6,7 +6,7 @@ import { programPages } from "./programPages.js";
 
 const ARRAYS = [
   "socials", "navGroups", "heroSlides", "impactStrip", "reachStats", "featuredCauses", "appeals", "donateCauses",
-  "paymentMethods", "bankDetails", "values", "timeline", "events", "gallery", "getInvolved", "faqs", "moments",
+  "bankDetails", "values", "timeline", "events", "gallery", "getInvolved", "faqs", "moments",
 ];
 const OBJECTS = ["site", "footer"];
 

@@ -15,6 +15,8 @@ function json_out($data, int $code = 200): void
 {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
+    // API answers are data only: nothing in them may load or run, and no page may frame them
+    header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
@@ -25,6 +27,12 @@ function fail(string $message, int $code = 400, ?string $field = null): void
     $out = ['error' => $message];
     if ($field) $out['field'] = $field;
     json_out($out, $code);
+}
+
+/** Browsers say where a request came from: another website may never send us a change. */
+function refuse_cross_site(): void
+{
+    if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') fail('This request came from another website and was refused.', 403);
 }
 
 function require_method(string $method): void
@@ -73,6 +81,14 @@ function valid_email(string $email): bool
 function clean_phone(string $phone): string
 {
     return mb_substr(preg_replace('/[^0-9+\-\s()]/', '', $phone) ?? '', 0, 24);
+}
+
+/** A person's name on one line. Names go into emails, so web addresses in them are refused. */
+function clean_name(string $name): string
+{
+    $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
+    if (preg_match('#://|www\.|<|>#i', $name)) fail('Please enter just your name, without web addresses or symbols like < >.', 422, 'name');
+    return $name;
 }
 
 /** Outbound HTTP (Google, Cloudflare). Returns [status, body]. */

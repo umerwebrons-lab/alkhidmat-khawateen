@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { site } from "../data/content.js";
 import { useAuth } from "../lib/auth.jsx";
+import { DEMO } from "../lib/demo.js";
 
 const perks = [
   "Every gift in one place, from your first pledge onwards",
@@ -50,6 +51,15 @@ export default function AuthShell({ title, intro, children, aside = true }) {
 function Unavailable({ children }) {
   const { status } = useAuth();
   if (status === "loading") return <div className="auth__loading" aria-busy="true"><span className="spinner" /> Loading…</div>;
+  if (status === "offline" && DEMO)
+    return (
+      <>
+        <p className="preview-tag" role="status">
+          <b>Preview</b> You can try these screens. Accounts only work on the live server, so nothing is sent or saved.
+        </p>
+        {children}
+      </>
+    );
   if (status === "offline")
     return (
       <div className="notice notice--info" role="status">
@@ -164,5 +174,6 @@ export function PasswordField({ label = "Password", error, meter = false, value,
 
 /** Keeps redirects inside the site (no "//evil.com" or absolute URLs). */
 export function safeNext(next, fallback = "/account") {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
+  // Browsers read "\\" as "/" and drop tabs and newlines, so any of those could turn a path into another site
+  return next && /^\/(?!\/)[^\\\x00-\x20]*$/.test(next) ? next : fallback;
 }

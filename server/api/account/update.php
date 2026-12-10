@@ -7,7 +7,7 @@ $u = require_user();
 $b = body();
 rate_limit('profile:user:' . $u['id'], 30, 3600);
 
-$name = str_in($b, 'name', 120);
+$name = clean_name(str_in($b, 'name', 120));
 $phone = clean_phone(str_in($b, 'phone', 30));
 if (mb_strlen($name) < 2) fail('Please enter your full name.', 422, 'name');
 

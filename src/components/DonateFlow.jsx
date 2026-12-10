@@ -1,14 +1,15 @@
-import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../lib/auth.jsx";
 import { apiUrl, post } from "../lib/api.js";
 import { useAntiSpam } from "./AntiSpam.jsx";
 import { DownloadIcon } from "../pages/Account.jsx";
-import { donateCauses, paymentMethods, site } from "../data/content.js";
+import { donateCauses, site } from "../data/content.js";
+import { DEMO } from "../lib/demo.js";
+import Steps from "./Steps.jsx";
+import { CardBrands, LockIcon, Processing } from "./PaymentParts.jsx";
 import CopyButton from "./CopyButton.jsx";
 import { mailtoLink } from "../lib/contact.js";
-
-const steps = ["Cause & Amount", "Your Details", "Payment", "Summary"];
 
 export default function DonateFlow() {
   const [params] = useSearchParams();
@@ -39,10 +40,30 @@ export default function DonateFlow() {
     anonymous: false,
     message: "",
   });
-  const [payMethod, setPayMethod] = useState(paymentMethods[0].id);
 
   // Saved pledge from the server (null until saved, or when the site has no API)
-  const { user, status } = useAuth();
+  const { user, status, config } = useAuth();
+  const navigate = useNavigate();
+  const online = status === "ready" && config.payments; // the bank is connected
+  const preview = status === "offline" && DEMO;
+  const [phase, setPhase] = useState(""); // "", "saving" or "redirect" while the payment page opens
+  const panel = useRef(null);
+
+  // Each new step starts at the top of the form, also on a phone where the buttons are far below it
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const top = panel.current?.getBoundingClientRect().top;
+    if (top < 80) window.scrollBy({ top: top - 150, behavior: "smooth" });
+    panel.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  // Coming back with the browser's Back button restores the page as it was: unlock it again
+  useEffect(() => {
+    const unlock = (e) => e.persisted && (setSending(false), setPhase(""));
+    window.addEventListener("pageshow", unlock);
+    return () => window.removeEventListener("pageshow", unlock);
+  }, []);
   const spam = useAntiSpam();
   const [saved, setSaved] = useState(null);
   const [sending, setSending] = useState(false);
@@ -54,29 +75,47 @@ export default function DonateFlow() {
   }, [user]);
 
   const submitPledge = async () => {
+    if (preview) {
+      // Preview copy: walk through the same screens. Nothing is sent anywhere.
+      try {
+        sessionStorage.setItem("akt:demo", JSON.stringify({ cause: cause.name, gift: chosen?.label || "", amount: effective }));
+      } catch {}
+      setSending(true);
+      setPhase("redirect");
+      setTimeout(() => navigate("/donate/confirm?demo=1"), 1800);
+      return;
+    }
     if (status !== "ready") return setStep(4); // no server here: fall back to the email summary
     if (!spam.ready) return setSendError("Please complete the security check.");
     setSending(true);
+    setPhase("saving");
     setSendError("");
     try {
-      const { donation } = await post("donations/create.php", {
+      const { donation, payment } = await post("donations/create.php", {
         causeId: cause.id,
         cause: cause.name,
         gift: chosen?.label || "",
         amount: effective,
-        method: payMethod,
+        method: "card",
         ...details,
         ...spam.payload(),
       });
-      setSaved(donation);
+      if (payment?.url) {
+        setPhase("redirect");
+        window.location.assign(payment.url);
+        return; // stay locked while the bank's page loads
+      }
+      setSaved({ ...donation, bankFailed: !!payment });
       setStep(4);
     } catch (e) {
-      if (e.offline) return setStep(4);
-      setSendError(e.message);
-      spam.reset();
-    } finally {
-      setSending(false);
+      if (e.offline) setStep(4);
+      else {
+        setSendError(e.message);
+        spam.reset();
+      }
     }
+    setSending(false);
+    setPhase("");
   };
   const startOver = () => {
     setSaved(null);
@@ -99,15 +138,13 @@ export default function DonateFlow() {
       ? effective > 0
       : step === 2
       ? details.name.trim() && /\S+@\S+\.\S+/.test(details.email)
-      : step === 3
-      ? !!payMethod
       : true;
 
   const pledge = [
     `Cause: ${cause.name}`,
     chosen?.label && `Gift: ${chosen.label}`,
     `Amount: PKR ${effective.toLocaleString()}`,
-    `Preferred method: ${paymentMethods.find((m) => m.id === payMethod).label}`,
+    "Preferred method: Debit / Credit Card",
     `Name: ${details.name}${details.anonymous ? " (please keep anonymous)" : ""}`,
     `Email: ${details.email}`,
     details.phone && `Phone: ${details.phone}`,
@@ -118,20 +155,9 @@ export default function DonateFlow() {
   return (
     <div className="donate-layout">
       <div>
-        <div className="steps">
-          {steps.map((s, i) => (
-            <div
-              key={s}
-              className={`step ${step === i + 1 ? "is-active" : ""} ${
-                step > i + 1 ? "is-done" : ""
-              }`}
-            >
-              {s}
-            </div>
-          ))}
-        </div>
+        <Steps step={step} onGo={step < 4 && !sending ? setStep : undefined} />
 
-        <div className="panel">
+        <div className="panel" ref={panel} tabIndex={-1}>
           {step === 1 && (
             <div>
               <h2 style={{ fontSize: "1.5rem", marginBottom: 6 }}>Choose your gift</h2>
@@ -289,41 +315,77 @@ export default function DonateFlow() {
                   style={{ opacity: canNext ? 1 : 0.5 }}
                   onClick={() => setStep(3)}
                 >
-                  Continue to payment
+                  Review and pay
                 </button>
               </div>
             </div>
           )}
 
-          {step === 3 && (
+          {step === 3 && phase && <Processing phase={phase} amount={effective} preview={preview} />}
+
+          {step === 3 && !phase && (
             <div>
-              <h2 style={{ fontSize: "1.5rem", marginBottom: 6 }}>Payment method</h2>
-              <p className="muted" style={{ marginBottom: 22 }}>
-                Tell us how you would like to pay. Online payment is not connected yet, so nothing is charged.
+              <h2 style={{ fontSize: "1.5rem", marginBottom: 6 }}>Review and pay</h2>
+              <p className="muted" style={{ marginBottom: 18 }}>
+                Check your donation, then pay by debit or credit card.
               </p>
-              <fieldset className="pay-list">
-                <legend className="sr-only">Preferred payment method</legend>
-              {paymentMethods.map((m) => (
-                <label key={m.id} className={`pay-opt ${payMethod === m.id ? "is-active" : ""}`}>
-                  <input type="radio" name="pay" className="sr-only" checked={payMethod === m.id} onChange={() => setPayMethod(m.id)} />
-                  <span className="radio" aria-hidden="true" />
-                  <span>
-                    <b>{m.label}</b>
-                    <span>{m.note}</span>
-                  </span>
-                </label>
-              ))}
-              </fieldset>
+
+              <dl className="review">
+                <div>
+                  <dt>Donation</dt>
+                  <dd>
+                    <b>PKR {effective.toLocaleString()}</b> · {cause.name}
+                    {chosen?.label && <span>{chosen.label}</span>}
+                  </dd>
+                  <dd><button type="button" className="text-link" onClick={() => setStep(1)}>Edit<span className="sr-only"> donation</span></button></dd>
+                </div>
+                <div>
+                  <dt>From</dt>
+                  <dd>
+                    <b>{details.name}</b>
+                    <span>{[details.email, details.phone].filter(Boolean).join(" · ")}</span>
+                    {details.anonymous && <span>Please keep my name private</span>}
+                    {details.message && <span>“{details.message}”</span>}
+                  </dd>
+                  <dd><button type="button" className="text-link" onClick={() => setStep(2)}>Edit<span className="sr-only"> your details</span></button></dd>
+                </div>
+              </dl>
+
+              <div className="card-only">
+                <div className="card-only__head">
+                  <span className="card-only__ic"><LockIcon /></span>
+                  <div>
+                    <b>Pay with credit or debit card</b>
+                    <span>
+                      {online
+                        ? "You will enter your card on Meezan Bank's secure page. This website never sees or stores your card number."
+                        : "Card payment through Meezan Bank is being connected. Your card will be entered on the bank's secure page, never on this website."}
+                    </span>
+                  </div>
+                </div>
+                <CardBrands />
+              </div>
+
+              {!online && (
+                <p className="preview-tag">
+                  <b>{preview ? "Preview" : "Please note"}</b>{" "}
+                  {preview ? "This walks through the payment screens. No card is asked for and no money is taken." : "No money is taken yet. Confirming records your pledge and our team will contact you."}
+                </p>
+              )}
 
               {status === "ready" && <div className="mt-16">{spam.fields}</div>}
               {sendError && <div className="form-error mt-16" role="alert">{sendError}</div>}
 
               <div className="flex-wrap-gap" style={{ marginTop: 24 }}>
-                <button className="btn btn--ghost" onClick={() => setStep(2)}>
+                <button className="btn btn--ghost" onClick={() => setStep(2)} disabled={sending}>
                   ← Back
                 </button>
-                <button className="btn btn--primary btn--lg" onClick={submitPledge} disabled={sending}>
-                  {sending ? "Saving your pledge…" : status === "ready" ? "Confirm pledge" : "Review pledge"}
+                <button className="btn btn--primary btn--lg" onClick={submitPledge} disabled={sending || status === "loading"}>
+                  {online ? (
+                    <>
+                      <LockIcon /> Pay PKR {effective.toLocaleString()}
+                    </>
+                  ) : preview ? "Preview card payment" : status === "ready" ? "Confirm pledge" : "Review pledge"}
                 </button>
               </div>
             </div>
@@ -374,18 +436,13 @@ export default function DonateFlow() {
             PKR {effective.toLocaleString()}
           </span>
         </div>
-        <p className="summary-card__note">Zakat-eligible · No payment is taken on this site yet.</p>
+        <p className="summary-card__note">
+          Zakat-eligible · {online ? "Card payment through Meezan Bank." : "No payment is taken on this site yet."}
+        </p>
       </aside>
     </div>
   );
 }
-
-const payNext = {
-  bank: "Transfer the amount to any of our bank accounts (listed below), quoting your reference, then send us the transfer slip.",
-  jazzcash: "Our team will call you with the JazzCash account to send it to. You can also call the helpline any time.",
-  easypaisa: "Our team will call you with the EasyPaisa account to send it to. You can also call the helpline any time.",
-  card: "Card payments online are coming soon. Our team will contact you to arrange your gift, or you can use a bank transfer.",
-};
 
 function PledgeSaved({ saved, user, email, onAgain }) {
   return (
@@ -406,16 +463,11 @@ function PledgeSaved({ saved, user, email, onAgain }) {
 
       <div className="pledge-done__next">
         <h3>To complete your gift of PKR {saved.amount.toLocaleString()}</h3>
-        <p>{payNext[saved.method]}</p>
-        {saved.method === "bank" && (
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => document.getElementById("bank-accounts")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          >
-            Show bank accounts ↓
-          </button>
-        )}
+        <p>
+          {saved.bankFailed
+            ? "We could not open the bank's payment page just now. Our team will contact you, or you can try again later."
+            : "Card payment on the website is being connected. Our team will contact you to arrange your card payment."}
+        </p>
         <p className="muted">
           Questions? Call {site.phone} or email {site.email} and quote {saved.ref}.
         </p>

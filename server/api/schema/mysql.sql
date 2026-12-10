@@ -201,3 +201,20 @@ CREATE TABLE IF NOT EXISTS posts (
 INSERT IGNORE INTO post_categories (slug, name, sort) VALUES
   ('relief', 'Relief', 1), ('impact', 'Impact', 2), ('health', 'Health', 3), ('education', 'Education', 4),
   ('wash', 'WASH', 5), ('aghosh', 'Aghosh', 6), ('events', 'Events', 7), ('press-releases', 'Press releases', 8);
+-- Card payment attempts (one donation may be tried more than once)
+CREATE TABLE IF NOT EXISTS payments (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  donation_id INT UNSIGNED NOT NULL,
+  order_no VARCHAR(32) NOT NULL,
+  gateway_id VARCHAR(80) NULL,
+  token_hash CHAR(64) NOT NULL,
+  amount BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'created',
+  auth_ref VARCHAR(80) NULL,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  UNIQUE KEY uq_payments_order (order_no),
+  UNIQUE KEY uq_payments_token (token_hash),
+  KEY ix_payments_donation (donation_id),
+  CONSTRAINT fk_payments_donation FOREIGN KEY (donation_id) REFERENCES donations (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

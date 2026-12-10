@@ -6,7 +6,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
 `https://github.com/umerwebrons-lab/alkhidmat-khawateen` (public).
 
 ## Stack & commands
-- **Vite + React** (react-router-dom, BrowserRouter). NOT Next.js. NO Tailwind — all styling is
+- **Vite + React** (react-router-dom 7, BrowserRouter). NOT Next.js. NO Tailwind — all styling is
   hand-crafted CSS in `src/styles/global.css` (this is a client requirement; don't introduce utility frameworks).
 - `npm install` → `npm run dev` (port 5173)
 - `npm run build` → `node scripts/inline-images.mjs` → produces **`dist/index.html`**: one fully
@@ -73,9 +73,37 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   with filters/search/year, PDF downloads, profile & password). Header: Log in / Register, or the account menu once
   signed in.
 - **Dev:** `npm run dev:api` (PHP on :8787; Vite proxies `/api`; emails go to `server/api/_data/mail.log`; Turnstile
-  uses Cloudflare's always-pass test keys). `npm run test:api` = 77 API tests (donor accounts + CMS) on a
+  uses Cloudflare's always-pass test keys). `npm run test:api` = 86 API tests (donor accounts, CMS, card payments, hardening) on a
   throwaway server. Windows PHP from winget has no php.ini or CA certificates: `scripts/php-args.mjs` passes the
   extensions and writes Node's root certificates to a temp file for curl.
+- **Preview flag:** `__DEMO__` (vite define, `src/lib/demo.js`) is true in every build except Hostinger (`CMS_BUILD=1`).
+  Preview copies show login/register forms (nothing sent), a stand-in Google button, and clearly marked **sample**
+  payment results at `/donate/confirm?demo=1`. The real site never shows sample screens.
+
+## Card payments (added 2026-12-11)
+- The website takes **debit/credit card only** (client request). Cash/cheque/transfer remain in the CMS for office records.
+  The bank accounts list on /donate is still shown.
+- **Not connected yet.** With `payments.provider` empty, the form records a pledge and says nothing was charged.
+- **Hosted page only:** no card number is ever entered or stored here (keeps PCI scope small). Flow:
+  `donations/create.php` → `lib/payments.php` registers the order → bank page → `/donate/confirm?ref=&t=` →
+  `donations/payment.php` asks the bank. "Paid" requires matching order number, amount and currency; the receipt is
+  issued once. CMS → Donations → **Check with bank** covers donors who close the page before returning.
+- **To connect Meezan:** fill `payments` in `api/config.php` (see `config.sample.php`). `gateway_register()` /
+  `gateway_status()` follow the register-order / order-status shape used by public integrations, **not verified against
+  the bank's own document**: confirm field names, amount unit (`amount_multiplier`) and status codes in the sandbox.
+  There is no server-to-server callback or cron; add one if the bank offers it.
+- **Local testing:** `AKT_PAY=test npm run dev:api` = pretend gateway (amounts ending 001 decline, 002 stay pending).
+
+## Security (reviewed 2026-12-11)
+- Headers: CSP (meta in split builds, from `vite.config.js`; add any new outside script/frame/API there or the browser
+  blocks it), HSTS, forced HTTPS, Permissions-Policy, COOP, nosniff, frame-ancestors (Hostinger `.htaccess`). GitHub
+  Pages cannot send headers, so the preview only has the meta CSP.
+- Password change/reset signs out other devices; cross-site POSTs refused; Google sign-in checks a session nonce and
+  only auto-links Gmail/Workspace addresses to existing confirmed accounts; names with links are refused.
+- Known and accepted: register says when an email already exists; donor sessions last 30 days; rate limits are
+  per-IP/database, so DDoS protection must come from the host or Cloudflare. No site is "unhackable": before go-live
+  enable Turnstile, two-step sign-in for admins, database backups, and get an outside penetration test before taking money.
+
 - **Hostinger setup (once):**
   1. hPanel → Databases → MySQL: create a database + user. Tables are created on the first request; importing
      `api/schema/mysql.sql` in phpMyAdmin does the same up front.
@@ -105,7 +133,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
 - **CLI** (SSH or local): `php api/cms/cli.php list | create <user> <admin|editor> ["Name"] | reset <user>
   [--clear-2fa] | unlock <user>` (create/reset print a one-time password).
 - **What it edits:** every section of `src/data/content.js` (mega menu, footer, socials, hero slides, home sections,
-  donation causes and prices, bank accounts, payment methods, programmes and their pages, appeals, events,
+  donation causes and prices, bank accounts, programmes and their pages, appeals, events,
   gallery, values, timeline, FAQs; blog posts have their own editor, see "Blog") through forms defined in `src/cms/collections.js`, with a live preview frame.
   Overrides are stored in the `content` table; the site reads them from `api/content/site.php`
   (`src/lib/siteContent.js`) and falls back to the built-in content when the API is absent (Pages, single file).
@@ -223,6 +251,8 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 "Deploy to GitHub Pages" run in the Actions tab.
 
 ## Work log
+- **2026-12-11:** card-only donation flow with confirmation page (successful / confirming / declined), Meezan gateway
+  hook, Google button on login/register (live once `google_client_id` is set), security hardening, dependency upgrades.
 - **2026-12-09:** client posters on cause, programme and appeal cards; UI QC at 1440/1024/768/390/320 fixed the
   Community Services copy, hero thumbnails clipping around 1024, drawer dash overlap, clipped menu descriptions,
   320px overflow and uneven last rows.
@@ -294,8 +324,7 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 - **Donor accounts + CMS go-live:** needs the Hostinger setup above (MySQL database, `api/config.php` with
   `cms_bootstrap`, a sending email address). Umer changes the CMS password after launch. Google sign-in and Turnstile stay hidden until their keys are added. Accounts do not work
   on GitHub Pages (no PHP); there the site explains this and falls back to email.
-- **Payment gateway:** Donate flow is UI only (bank / JazzCash / EasyPaisa states). Needs gateway
-  credentials before it can take real payments.
+- **Payment gateway:** card flow is built; needs Meezan's merchant credentials, API document and sandbox test.
 - **Bank details:** the 9 real accounts (5 Karachi, 1 each in Islamabad, Lahore, Faisalabad, Peshawar; NTN
   4336457-8) were copied from the client's causes-to-donate page and confirmed by Umer on 2026-12-06; he is
   cross-checking them. `npm test` validates every IBAN (mod-97) against its account number; never edit one without it.
@@ -314,8 +343,7 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 - **Imagery:** gallery and some cards use alkhidmat.org (Alkhidmat Foundation) campaign posters, including a
   QR code and unrelated campaigns. Needs the client's own photos or permission.
 - **Appeal progress** (19 / 63 / 81 %) needs confirmed figures from the client.
-- **Dependencies:** npm audit reports react-router (high) and vite/esbuild (moderate) advisories;
-  fixes need major upgrades.
+- **Dependencies:** react-router 7.18 and Vite 6 since 2026-12-11; `npm audit` was clean on that date.
 - **Blog / Events / Gallery** are samples from alkhidmatkhawateen.org; the client can now replace them in the CMS
   (Blog → "Add the samples as posts" turns the 4 sample stories into editable posts).
 - **Urdu version:** needs translations; plan an `ur` locale toggle (RTL).

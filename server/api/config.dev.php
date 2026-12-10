@@ -26,6 +26,8 @@ return [
         'website' => 'alkhidmatkhawateen.org',
         'bank'    => 'Meezan Bank · A/C 10270107921348 · IBAN PK23MEZN0010270107921348',
     ],
+    // AKT_PAY=test switches on the pretend card gateway (local development and tests only)
+    'payments' => ['provider' => getenv('AKT_PAY') === 'test' ? 'test' : ''],
     'debug' => true,
     // Tests need tighter or looser limits than the live site
     'rate_scale' => (int) (getenv('AKT_RATE_SCALE') ?: 1),

@@ -6,6 +6,8 @@ const vite = await createServer({
   server: { middlewareMode: true },
   appType: "custom",
   logLevel: "error",
+  // react-router ships both module styles: use the ES one here, as the browser build does
+  ssr: { noExternal: ["react-router", "react-router-dom"], resolve: { conditions: ["module-sync", "import", "module"] } },
 });
 
 try {
@@ -32,7 +34,7 @@ try {
   );
   console.log("OK  ", `all ${all.length} block types`, "→", html.length, "chars");
 
-  const pages = ["NotFound", "Login", "Register", "Account"];
+  const pages = ["NotFound", "Login", "Register", "Account", "DonateConfirm"];
   for (const p of pages) {
     const mod = await vite.ssrLoadModule(`/src/pages/${p}.jsx`);
     const Comp = mod.default;

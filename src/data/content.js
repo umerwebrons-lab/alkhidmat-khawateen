@@ -383,13 +383,6 @@ withPresets(donateCauses);
 
 export const causeGroups = ["Programmes", "Appeals", "Giving"];
 
-export const paymentMethods = [
-  { id: "card", label: "Debit / Credit Card", note: "Visa, Mastercard" },
-  { id: "bank", label: "Bank Transfer", note: "Direct to our accounts" },
-  { id: "jazzcash", label: "JazzCash", note: "Mobile account" },
-  { id: "easypaisa", label: "EasyPaisa", note: "Mobile account" },
-];
-
 // Copied verbatim from alkhidmatkhawateen.org/causes-to-donate (read 2026-12-05), confirmed by the client
 // 2026-12-06. Account titles are kept exactly as listed there (they differ slightly between banks).
 // `npm test` checks every IBAN (mod-97) and that it contains its account number.
@@ -540,7 +533,7 @@ export const getInvolved = [
 ];
 
 export const faqs = [
-  { q: "Can I pay online?", a: "Online payment is not connected yet. The donation form prepares a pledge summary you can email to us, or you can arrange doorstep collection." },
+  { q: "Can I pay online?", a: "Card payment through Meezan Bank is being connected to this website. Until then the donation form records your pledge and our team contacts you, or you can transfer to any of our bank accounts or arrange doorstep collection." },
   { q: "How do I give Zakat?", a: "Use the Zakat Calculator to work out what is due, then choose Zakat as the cause in the donation form." },
   { q: "Can someone collect my donation?", a: "Yes. Call the helpline on 0800-77778 and a representative will collect a cheque or bank draft from your door." },
   { q: "How do I volunteer?", a: "Fill in the form on the Volunteer page and send us the prepared email." },

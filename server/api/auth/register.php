@@ -5,7 +5,7 @@ require_csrf();
 $b = body();
 spam_guard($b, 'register', 10);
 
-$name = str_in($b, 'name', 120);
+$name = clean_name(str_in($b, 'name', 120));
 $email = strtolower(str_in($b, 'email', 190));
 $phone = clean_phone(str_in($b, 'phone', 30));
 $password = (string) ($b['password'] ?? '');

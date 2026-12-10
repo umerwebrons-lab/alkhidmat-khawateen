@@ -4,6 +4,7 @@ declare(strict_types=1);
 /** Plain-text email via PHP mail(). In development it is written to a log file instead. */
 function send_mail(string $to, string $subject, string $text, ?string $replyTo = null): bool
 {
+    $subject = trim(preg_replace('/[\r\n\t]+/', ' ', $subject) ?? ''); // one line: no extra headers
     $log = cfg('mail_log');
     if ($log) {
         $entry = "----- " . now() . "\nTo: $to\nSubject: $subject\n\n$text\n";

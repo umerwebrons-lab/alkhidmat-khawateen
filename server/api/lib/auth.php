@@ -8,6 +8,7 @@ function start_session(): void
     // Sessions live in a private folder so the host's cleanup can't log donors out early.
     $dir = cfg('data_dir', AKT_ROOT . '/_data') . '/sessions';
     if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    protect_private_dir(dirname($dir));
     if (is_dir($dir) && is_writable($dir)) session_save_path($dir);
 
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
@@ -27,6 +28,25 @@ function start_session(): void
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
 
+/** A second lock on the data folder, in case the main .htaccess rules are ever switched off. */
+function protect_private_dir(string $dir): void
+{
+    if (is_dir($dir) && !is_file($dir . '/.htaccess')) @file_put_contents($dir . '/.htaccess', "Require all denied\n");
+}
+
+/** Ties a session to the current password, so changing or resetting it signs out every other device. */
+function password_mark(array $u): string
+{
+    return substr(hash('sha256', 'pw|' . ($u['password_hash'] ?? '')), 0, 32);
+}
+
+/** Google must echo this back inside its sign-in token, so a token lifted from elsewhere is refused. */
+function google_nonce(): string
+{
+    if (empty($_SESSION['gnonce'])) $_SESSION['gnonce'] = bin2hex(random_bytes(16));
+    return (string) $_SESSION['gnonce'];
+}
+
 function csrf_token(): string
 {
     return (string) $_SESSION['csrf'];
@@ -35,6 +55,7 @@ function csrf_token(): string
 /** Every state-changing request must echo the session's CSRF token in a header. */
 function require_csrf(): void
 {
+    refuse_cross_site();
     $sent = (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
     if ($sent === '' || !hash_equals(csrf_token(), $sent)) {
         fail('Your session has expired. Please reload the page and try again.', 419);
@@ -47,7 +68,8 @@ function current_user(): ?array
     if ($user !== false) return $user;
     $uid = (int) ($_SESSION['uid'] ?? 0);
     $user = $uid ? one('SELECT * FROM users WHERE id = ?', [$uid]) : null;
-    if ($uid && !$user) unset($_SESSION['uid']);
+    if ($user && !hash_equals(password_mark($user), (string) ($_SESSION['pw'] ?? ''))) $user = null;
+    if ($uid && !$user) unset($_SESSION['uid'], $_SESSION['pw']);
     return $user;
 }
 
@@ -79,7 +101,9 @@ function login_user(int $uid): array
     $_SESSION['uid'] = $uid;
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
     q('UPDATE users SET last_login_at = ? WHERE id = ?', [now(), $uid]);
-    return one('SELECT * FROM users WHERE id = ?', [$uid]);
+    $u = one('SELECT * FROM users WHERE id = ?', [$uid]);
+    $_SESSION['pw'] = password_mark($u);
+    return $u;
 }
 
 /** Once an email is proven, donations recorded under it (as a guest or by the office) join the account. */

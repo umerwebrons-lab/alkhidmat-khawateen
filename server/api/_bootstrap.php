@@ -23,6 +23,7 @@ require __DIR__ . '/lib/guard.php';
 require __DIR__ . '/lib/mail.php';
 require __DIR__ . '/lib/tokens.php';
 require __DIR__ . '/lib/donations.php';
+require __DIR__ . '/lib/payments.php';
 
 date_default_timezone_set('UTC');
 header('X-Content-Type-Options: nosniff');

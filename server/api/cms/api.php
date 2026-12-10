@@ -62,6 +62,7 @@ $routes = [
     'donations.update' => ['POST', 'act_donations_update'],
     'donations.create' => ['POST', 'act_donations_create'],
     'donations.pdf' => ['GET', 'act_donations_pdf'],
+    'donations.check' => ['POST', 'act_donations_check'],
     'messages.list' => ['GET', 'act_messages_list'],
 
     'users.list' => ['GET', 'act_users_list'],
