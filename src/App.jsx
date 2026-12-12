@@ -10,6 +10,7 @@ import { cmsPage } from "./lib/siteContent.js";
 import ProgramDetail from "./pages/ProgramDetail.jsx";
 import { programPage } from "./data/programPages.js";
 import BackToTop from "./components/BackToTop.jsx";
+import Preloader from "./components/Preloader.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Account from "./pages/Account.jsx";
@@ -51,6 +52,7 @@ export default function App() {
   const { pathname } = useLocation();
   return (
     <>
+      <Preloader />
       <a
         className="skip-link"
         href="#main"
