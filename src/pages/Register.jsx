@@ -1,13 +1,12 @@
 import { useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import AuthShell, { Divider, Field, FormError, PasswordField, safeNext } from "../components/AuthShell.jsx";
-import GoogleButton, { hasGoogleButton } from "../components/GoogleButton.jsx";
+import AuthShell, { Field, FormError, PasswordField, safeNext } from "../components/AuthShell.jsx";
 import { useAntiSpam } from "../components/AntiSpam.jsx";
 import { useAuth } from "../lib/auth.jsx";
 import { post } from "../lib/api.js";
 
 export default function Register() {
-  const { user, setUser, config, status } = useAuth();
+  const { user, setUser, status } = useAuth();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));
   const navigate = useNavigate();
@@ -48,13 +47,6 @@ export default function Register() {
       title="Create your donor account"
       intro="Free, and takes a minute. Donations you have already made with the same email will appear once you confirm it."
     >
-      <GoogleButton text="signup_with" onSuccess={() => navigate(next, { replace: true })} onError={(m) => setError({ text: m })} />
-      {hasGoogleButton(config) && (
-        <>
-          <p className="auth__consent">Signing up with Google means you agree that we keep your name and email to record your donations and send receipts.</p>
-          <Divider>or register with email</Divider>
-        </>
-      )}
       <form onSubmit={submit} noValidate className="auth__form">
         <FormError>{!["name", "email", "password", "acceptTerms"].includes(error.field) && error.text}</FormError>
         <Field label="Full name" autoComplete="name" required value={form.name} onChange={set("name")} error={fieldError("name")} />

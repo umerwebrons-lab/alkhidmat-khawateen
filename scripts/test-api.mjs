@@ -777,12 +777,3 @@ try {
 } finally {
   server.kill();
 }
-
-// Google token rules (no network needed)
-try {
-  const out = execFileSync("php", [...phpArgs(), "scripts/test-google.php"]).toString();
-  console.log("\nGoogle sign-in\n" + out.trimEnd());
-} catch (e) {
-  console.log(e.stdout?.toString() || e.message);
-  process.exitCode = 1;
-}

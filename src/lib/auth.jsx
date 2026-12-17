@@ -5,7 +5,7 @@ import { api, post } from "./api.js";
 const fallback = {
   status: "offline",
   user: null,
-  config: { googleClientId: "", googleNonce: "", turnstileSiteKey: "", payments: false },
+  config: { turnstileSiteKey: "", payments: false },
   setUser: () => {},
   refresh: async () => {},
   logout: async () => {},
@@ -42,7 +42,6 @@ export function AuthProvider({ children }) {
       await post("auth/logout.php");
     } finally {
       setUser(null);
-      window.google?.accounts?.id?.disableAutoSelect?.();
       await refresh(); // a new session: new CSRF token and sign-in settings
     }
   }, [refresh]);
@@ -54,7 +53,7 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-/** Loads a third-party script once (Turnstile, Google). Only called when the feature is configured. */
+/** Loads a third-party script once (Turnstile). Only called when the feature is configured. */
 const scripts = {};
 export function loadScript(src) {
   if (!scripts[src]) {

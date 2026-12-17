@@ -1,5 +1,5 @@
 <?php
-// POST { current, password }. Google-only accounts may add a password without a current one.
+// POST { current, password }. Accounts without a password yet may add one without a current one.
 require dirname(__DIR__) . '/_bootstrap.php';
 require_method('POST');
 require_csrf();

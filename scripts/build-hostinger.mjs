@@ -79,7 +79,7 @@ Options -MultiViews -Indexes
   Header always set X-Frame-Options "SAMEORIGIN"
   # Remember for a year that this site is HTTPS only
   Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
-  # No camera, microphone or location; Google's sign-in popup may talk back to the page
+  # No camera, microphone or location
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=(), browsing-topics=()"
   Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
   Header always set X-Permitted-Cross-Domain-Policies "none"

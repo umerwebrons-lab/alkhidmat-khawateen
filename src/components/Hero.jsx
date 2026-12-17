@@ -115,6 +115,7 @@ export default function Hero() {
                     draggable="false"
                     tabIndex={n === i ? 0 : -1}
                     aria-hidden={n !== i}
+                    style={{ "--bg": `url(${s.image})` }}
                     onClick={(e) => swiped.current && e.preventDefault()}
                   >
                     <img src={s.image} alt={s.alt} draggable="false" />

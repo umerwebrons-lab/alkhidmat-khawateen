@@ -57,10 +57,9 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
 - **Anti-spam** on register, pledge, contact, volunteer and forgot-password: hidden honeypot field `website`, form
   timing (`elapsedMs`, minimum `min_form_ms`), per-IP rate limits, and Cloudflare Turnstile when keys are configured.
   Login: honeypot + Turnstile + lockout (20 failures per IP or 8 per email in 15 min).
-- **Accounts:** email + password (min 8 chars, not digits only) or Google (ID token checked with Google's tokeninfo:
-  aud, iss, exp, email_verified). Email verification links last 3 days, reset links 1 hour (stored hashed).
-  Guest pledges and office donations join an account only after its email is verified. Linking Google to an
-  account whose email was never verified removes that account's password (someone else may have registered it).
+- **Accounts:** email + password (min 8 chars, not digits only) (Google sign-in was removed on 2026-12-18 to keep go-live simple;
+  the unused `users.google_sub` column stays). Email verification links last 3 days, reset links 1 hour (stored hashed).
+  Guest pledges and office donations join an account only after its email is verified.
 - **Donations:** status `pledged` → `received` (staff confirm in the CMS → Donations; a receipt number `AKT-R-YYYY-00001` is
   issued once and kept) or `cancelled`. Pledge references look like `AKT-261206-7KQ3`. PDFs (`donations/pdf.php`):
   "DONATION RECEIPT" once received, "PLEDGE SUMMARY" (clearly not a receipt, with bank details) before; drawn by the
@@ -68,7 +67,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   donor accounts have no admin rights and the public site has no admin pages.
 - **Frontend:** `src/lib/api.js` (fetch + CSRF; `ApiError.offline` when there is no PHP), `src/lib/auth.jsx`
   (`AuthProvider`/`useAuth`; works without a provider for ssr-check, and loads third-party scripts only when
-  configured), `components/AntiSpam.jsx` (`useAntiSpam`), `GoogleButton.jsx`, `AuthShell.jsx` (layout + fields).
+  configured), `components/AntiSpam.jsx` (`useAntiSpam`), `AuthShell.jsx` (layout + fields).
   Pages: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/account` (stats, history
   with filters/search/year, PDF downloads, profile & password). Header: Log in / Register, or the account menu once
   signed in.
@@ -77,7 +76,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   throwaway server. Windows PHP from winget has no php.ini or CA certificates: `scripts/php-args.mjs` passes the
   extensions and writes Node's root certificates to a temp file for curl.
 - **Preview flag:** `__DEMO__` (vite define, `src/lib/demo.js`) is true in every build except Hostinger (`CMS_BUILD=1`).
-  Preview copies show login/register forms (nothing sent), a stand-in Google button, and clearly marked **sample**
+  Preview copies show login/register forms (nothing sent) and clearly marked **sample**
   payment results at `/donate/confirm?demo=1`. The real site never shows sample screens.
 
 ## Card payments (added 2026-12-11)
@@ -98,8 +97,7 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
 - Headers: CSP (meta in split builds, from `vite.config.js`; add any new outside script/frame/API there or the browser
   blocks it), HSTS, forced HTTPS, Permissions-Policy, COOP, nosniff, frame-ancestors (Hostinger `.htaccess`). GitHub
   Pages cannot send headers, so the preview only has the meta CSP.
-- Password change/reset signs out other devices; cross-site POSTs refused; Google sign-in checks a session nonce and
-  only auto-links Gmail/Workspace addresses to existing confirmed accounts; names with links are refused.
+- Password change/reset signs out other devices; cross-site POSTs refused; names with links are refused.
 - Known and accepted: register says when an email already exists; donor sessions last 30 days; rate limits are
   per-IP/database, so DDoS protection must come from the host or Cloudflare. No site is "unhackable": before go-live
   enable Turnstile, two-step sign-in for admins, database backups, and get an outside penetration test before taking money.
@@ -110,11 +108,10 @@ alkhidmatkhawateen.org, design language modeled on alkhidmat.org). Repo:
   2. Upload `release/alkhidmat-hostinger.zip` to public_html and extract (it contains `api/` but no `config.php`).
   3. File Manager: copy `api/config.sample.php` to `api/config.php` and fill in db, `app_url`, `mail_from` (an address
      created in hPanel → Emails), `mail_to`, `cms_bootstrap` (see CMS below), and optionally
-     `google_client_id` and `turnstile` keys.
-  4. Google sign-in: Google Cloud console → Credentials → OAuth client ID (Web), Authorised JavaScript origin = the site.
-  5. Turnstile: Cloudflare dashboard → Turnstile → add the domain → site key + secret.
-  6. Open `https://<site>/admin` and sign in with the bootstrap account; change its password under My account.
-  If Turnstile or Google calls fail, the PHP error log shows `[akt-api] ...` lines with the reason.
+     the `turnstile` keys.
+  4. Turnstile: Cloudflare dashboard → Turnstile → add the domain → site key + secret.
+  5. Open `https://<site>/admin` and sign in with the bootstrap account; change its password under My account.
+  If Turnstile calls fail, the PHP error log shows `[akt-api] ...` lines with the reason.
   **Re-uploading a release:** never delete `api/config.php` or `uploads/` (CMS photos) on the server; the zip
   contains neither, so extracting over the old files is safe.
 
@@ -364,3 +361,4 @@ Built from the bank's pack (EPG 1.32 API spec, WooCommerce plugin, `https://acqu
 - Cron (every 10 min): `php api/cms/cli.php reconcile` confirms payments where the donor paid but closed the tab.
 - GitHub Pages / the single-file build have no PHP, so they cannot take payments; only the Hostinger build does.
 - Tests: `npm run test:meezan` (local mock bank, 13 checks) and `npm run test:api`. Neither replaces a run in the bank's sandbox.
+- **2026-12-18:** Google sign-in removed; auth pages enriched; calm preloader; headings capitalized site-wide; hero slider fills its column.

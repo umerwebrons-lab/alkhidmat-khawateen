@@ -20,7 +20,7 @@ check_turnstile($b);
 
 $user = one('SELECT * FROM users WHERE email = ?', [$email]);
 if ($user && empty($user['password_hash'])) {
-    fail('This account signs in with Google. Use "Continue with Google", or reset your password to add one.', 422, 'password');
+    fail('This account has no password yet. Use "Forgot password?" to set one.', 422, 'password');
 }
 if (!$user || !password_verify($password, $user['password_hash'])) {
     rate_hit($ipBucket);

@@ -40,13 +40,6 @@ function password_mark(array $u): string
     return substr(hash('sha256', 'pw|' . ($u['password_hash'] ?? '')), 0, 32);
 }
 
-/** Google must echo this back inside its sign-in token, so a token lifted from elsewhere is refused. */
-function google_nonce(): string
-{
-    if (empty($_SESSION['gnonce'])) $_SESSION['gnonce'] = bin2hex(random_bytes(16));
-    return (string) $_SESSION['gnonce'];
-}
-
 function csrf_token(): string
 {
     return (string) $_SESSION['csrf'];
@@ -80,7 +73,7 @@ function require_user(): array
     return $u;
 }
 
-/** Shape sent to the browser: never includes hashes or Google IDs. */
+/** Shape sent to the browser: never includes hashes. */
 function public_user(array $u): array
 {
     return [
@@ -90,7 +83,6 @@ function public_user(array $u): array
         'phone' => $u['phone'] ?? '',
         'verified' => !empty($u['email_verified_at']),
         'hasPassword' => !empty($u['password_hash']),
-        'google' => !empty($u['google_sub']),
         'createdAt' => $u['created_at'],
     ];
 }

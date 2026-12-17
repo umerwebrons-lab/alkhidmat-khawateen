@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
-import { site } from "../data/content.js";
+import { reachStats, site } from "../data/content.js";
 import { useAuth } from "../lib/auth.jsx";
 import { DEMO } from "../lib/demo.js";
 
@@ -10,27 +10,63 @@ const perks = [
   "Your details filled in for you next time you give",
 ];
 
+const stats = reachStats.slice(0, 3);
+
+const trust = [
+  { label: "Private & secure", d: "M12 3 5 6v5.5c0 4.2 2.9 7.6 7 9.5 4.1-1.9 7-5.3 7-9.5V6l-7-3Zm-1.2 11.4-2.6-2.6 1.1-1.1 1.5 1.5 3.6-3.6 1.1 1.1-4.7 4.7Z" },
+  { label: "Official receipts", d: "M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1Zm2 5v1.6h6V8H9Zm0 3.5v1.6h6v-1.6H9Z" },
+  { label: "Meezan Bank payments", d: "M3 9.5 12 4l9 5.5V11H3V9.5ZM5 12h2v6H5v-6Zm4 0h2v6H9v-6Zm4 0h2v6h-2v-6Zm4 0h2v6h-2v-6ZM3 19h18v2H3v-2Z" },
+];
+
 /** Two-panel page for login, register and password pages. */
 export default function AuthShell({ title, intro, children, aside = true }) {
   return (
     <section className="auth">
+      <div className="auth__deco" aria-hidden="true">
+        <span className="auth__deco-star auth__deco-star--tl" />
+        <span className="auth__deco-star auth__deco-star--br" />
+        <span className="auth__deco-ring auth__deco-ring--bl" />
+        <span className="auth__deco-ring auth__deco-ring--tr" />
+      </div>
       <div className="container auth__inner">
         {aside && (
           <div className="auth__aside">
             <img className="auth__photo" src="/images/work/education/g2.jpg" alt="" />
+            <span className="auth__pattern" aria-hidden="true" />
             <div className="auth__aside-body">
-              <span className="eyebrow">Donor account</span>
-              <h2>
-                Your giving, <em>all in one place</em>
-              </h2>
-              <ul className="auth__perks">
-                {perks.map((p) => (
-                  <li key={p}>
-                    <Tick />
-                    {p}
-                  </li>
+              <Link to="/" className="auth__brand" aria-label="Alkhidmat Khawateen home">
+                <img src="/images/logo-mark.png" alt="" width="40" height="40" />
+                <span>
+                  <b>Alkhidmat <em>Khawateen</em></b>
+                  <small>Trust Pakistan</small>
+                </span>
+              </Link>
+              <div className="auth__aside-main">
+                <span className="eyebrow">Donor account</span>
+                <h2>
+                  Your giving, <em>all in one place</em>
+                </h2>
+                <ul className="auth__perks">
+                  {perks.map((p) => (
+                    <li key={p}>
+                      <Tick />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <dl className="auth__stats">
+                {stats.map((s) => (
+                  <div key={s.label}>
+                    <dt>{s.value}</dt>
+                    <dd>{s.label}</dd>
+                  </div>
                 ))}
-              </ul>
+              </dl>
+              <figure className="auth__quote">
+                <blockquote>Women helping women, with dignity, transparency and care.</blockquote>
+                <figcaption>Our promise to every donor</figcaption>
+              </figure>
               <p className="auth__help">
                 Need help? Call <a href={`tel:${site.phone.replace(/\D/g, "")}`}>{site.phone}</a>
               </p>
@@ -38,9 +74,27 @@ export default function AuthShell({ title, intro, children, aside = true }) {
           </div>
         )}
         <div className="auth__card">
+          <div className="auth__card-top">
+            <span className="auth__badge" aria-hidden="true">
+              <img src="/images/logo-mark.png" alt="" width="28" height="28" />
+            </span>
+            <Link to="/" className="auth__back">
+              ← Back to website
+            </Link>
+          </div>
           <h1 className="auth__title">{title}</h1>
           {intro && <p className="auth__intro">{intro}</p>}
           <Unavailable>{children}</Unavailable>
+          <ul className="auth__trust">
+            {trust.map((x) => (
+              <li key={x.label}>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d={x.d} />
+                </svg>
+                {x.label}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

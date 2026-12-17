@@ -27,10 +27,6 @@ return [
         'password_hash' => '',
     ],
 
-    // Google sign-in: console.cloud.google.com → APIs & Services → Credentials →
-    // OAuth client ID (Web application). Add your site under "Authorised JavaScript origins".
-    'google_client_id' => '',
-
     // Card payments: Meezan Bank e-commerce gateway (MBL EPG 1.32), hosted payment page.
     // Leave 'provider' empty until the bank has given you the merchant username and password; the site then
     // records pledges and charges nothing. To switch on: provider => 'meezan'.

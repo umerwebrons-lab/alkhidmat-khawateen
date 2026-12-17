@@ -28,15 +28,15 @@ const devCms = {
 };
 
 // What the pages may load. Anything not listed is blocked by the browser, so injected script cannot run.
-// Google (sign-in) and Cloudflare (Turnstile) are the only outside scripts; YouTube is for video blocks.
+// Cloudflare (Turnstile) is the only outside script; YouTube is for video blocks.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' https://accounts.google.com/gsi/client https://challenges.cloudflare.com",
-  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+  "script-src 'self' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://accounts.google.com/gsi/",
-  "frame-src 'self' https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://www.youtube-nocookie.com",
+  "connect-src 'self'",
+  "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

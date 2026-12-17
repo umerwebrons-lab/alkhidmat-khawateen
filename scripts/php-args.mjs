@@ -5,7 +5,7 @@ import path from "node:path";
 import tls from "node:tls";
 
 // Windows PHP from winget ships without a php.ini, so switch on the extensions the API needs.
-// It has no CA certificates either, so HTTPS calls (Turnstile, Google) would fail: hand it Node's
+// It has no CA certificates either, so HTTPS calls (Turnstile) would fail: hand it Node's
 // bundled Mozilla root certificates. Hosting providers (Hostinger) configure both already.
 export function phpArgs() {
   if (process.platform !== "win32") return [];
