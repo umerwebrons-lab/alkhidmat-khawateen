@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { inPreviewFrame } from "../lib/siteContent.js";
 
 // Branded preloader: a full-screen intro on first load, then a short light veil on every page change.
 // The intro reacts to the pointer (the logo tile tilts, the glow follows), a click on the logo sends out a ripple,
@@ -8,11 +9,13 @@ import { useLocation } from "react-router-dom";
 const MIN_MS = 1700;
 const MIN_REDUCED_MS = 500;
 const ROUTE_MS = 520;
+// The app remounts when CMS content changes: the intro belongs to the page load, so it must not play again.
+let introDone = false;
 const messages = ["Empowering women", "Uplifting communities", "Serving with dignity"];
 
 export default function Preloader() {
   const { pathname } = useLocation();
-  const [phase, setPhase] = useState("on"); // on → leaving → off
+  const [phase, setPhase] = useState(() => (introDone || inPreviewFrame() ? "off" : "on")); // on → leaving → off
   const [pct, setPct] = useState(0);
   const [route, setRoute] = useState(false);
   const [msg, setMsg] = useState(0);
@@ -24,6 +27,7 @@ export default function Preloader() {
   // the intro: eased progress, finishes when the page and fonts are ready and the minimum time has passed
   useEffect(() => {
     document.getElementById("boot")?.remove();
+    if (introDone || inPreviewFrame()) return undefined;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const min = reduced ? MIN_REDUCED_MS : MIN_MS;
     const start = performance.now();
@@ -43,7 +47,7 @@ export default function Preloader() {
       value += (target - value) * (skip.current ? 0.4 : 0.1);
       if (target === 100 && value > 99.4) value = 100;
       setPct(value);
-      if (value >= 100) { setPhase("leaving"); return; }
+      if (value >= 100) { introDone = true; setPhase("leaving"); return; }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -125,7 +129,7 @@ export default function Preloader() {
               </span>
             </button>
 
-            <h1 className="pl__name">Alkhidmat <em>Khawateen</em></h1>
+            <p className="pl__name">Alkhidmat <em>Khawateen</em></p>
             <p className="pl__line" key={msg}>{messages[msg]}</p>
 
             <div className="pl__meter" aria-hidden="true">

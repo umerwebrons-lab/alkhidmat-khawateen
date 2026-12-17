@@ -27,7 +27,7 @@ export default function Contact() {
   const submit = async (e) => {
     e.preventDefault();
     if (status !== "ready") return setSent("mail");
-    if (!spam.ready) return setError("Please complete the security check.");
+    if (!spam.check()) return;
     setBusy(true);
     setError("");
     try {

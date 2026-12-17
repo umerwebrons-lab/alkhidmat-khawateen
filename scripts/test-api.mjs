@@ -690,12 +690,12 @@ try {
   console.log("\nCard payments (pretend gateway)");
   const donor = new Client(); await donor.boot();
   const give = (amount) => donor.post("/donations/create.php", form({ ...pledge, amount, name: "Card Donor", email: "card@example.com" }));
-  const tokenOf = (url) => new URL(url).searchParams.get("t");
+  const tokenOf = (url) => new URL(url).pathname.split("/").pop();
   let paid;
   await t("a card donation gets a bank page address with a private token", async () => {
     const r = await give(5000);
     assert.equal(r.status, 201);
-    assert.match(r.payment.url, /\/donate\/confirm\?ref=AKT-/);
+    assert.match(r.payment.url, /\/donate\/confirm\/AKT-[A-Z0-9-]+\/[a-f0-9]{48}$/);
     assert.match(r.payment.token, /^[a-f0-9]{48}$/);
     assert.equal(r.donation.status, "pledged", "nothing is received until the bank says so");
     paid = r;
@@ -733,6 +733,17 @@ try {
     const s = await donor.post("/donations/payment.php", { ref: r.donation.ref, t: tokenOf(r.payment.url), action: "status" });
     assert.equal(s.state, "pending");
     assert.equal(s.receiptNo, null);
+  });
+
+  await t("the CMS shows every bank attempt with what the bank reported", async () => {
+    await admin.login("admin", "dev-admin-pass-1");
+    const list = await admin.get(`donations.list&q=${paid.donation.ref}`);
+    const row = list.donations.find((d) => d.ref === paid.donation.ref);
+    assert.equal(row.payments.length, 1);
+    assert.equal(row.payments[0].orderNo, `${paid.donation.ref}-1`);
+    assert.equal(row.payments[0].status, "paid");
+    assert.equal(row.payments[0].bankStatus, 2);
+    assert.equal(row.payments[0].card, "400001**0050");
   });
 
   console.log("\nHardening");

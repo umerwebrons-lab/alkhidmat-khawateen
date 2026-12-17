@@ -1535,7 +1535,7 @@ h1 em, h2 em {
 .seg button.is-active { background: #fff; color: var(--brand-700); box-shadow: 0 2px 8px -3px rgba(0,42,77,0.25); }
 .seg button.is-active span { background: var(--brand-50); }
 .dtable { display: grid; font-size: 0.92rem; }
-.dtable__head, .dtable__row { display: grid; grid-template-columns: 104px minmax(0, 1.5fr) minmax(176px, 1.1fr) minmax(0, 0.9fr) 124px 150px auto; gap: 14px; align-items: center; padding: 14px 12px; }
+.dtable__head, .dtable__row { display: grid; grid-template-columns: 104px minmax(0, 1.5fr) minmax(176px, 1.1fr) minmax(0, 0.9fr) 124px 150px 232px; gap: 14px; align-items: center; padding: 14px 12px; }
 .dtable--admin .dtable__head, .dtable--admin .dtable__row { grid-template-columns: 100px minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(176px, 1.1fr) 120px 150px auto; }
 .dtable__head { font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; padding-block: 10px; border-bottom: 1px solid var(--line); }
 .dtable__row { border-bottom: 1px solid #eef3f8; transition: background 0.15s; }
@@ -1550,6 +1550,8 @@ h1 em, h2 em {
 .dtable__amt { font-weight: 800; font-family: var(--font-display); }
 .dtable__actions { display: flex; gap: 6px; justify-content: flex-end; }
 .dtable__actions .btn { white-space: nowrap; }
+/* an unpaid card gift has a third button: its actions get a line of their own */
+.dtable__row.is-payable .dtable__actions { grid-column: 1 / -1; }
 .dtable__row.is-cancelled { color: var(--muted); }
 .dtable__row.is-cancelled .dtable__amt { text-decoration: line-through; }
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
@@ -1593,6 +1595,8 @@ h1 em, h2 em {
   .dtable__ref b, .dtable__ref small { white-space: normal; overflow-wrap: anywhere; }
   .dtable__actions { grid-column: 1 / -1; justify-content: stretch; padding-top: 10px; border-top: 1px dashed var(--line); }
   .dtable__actions .btn { flex: 1; }
+  .dtable__row.is-payable .dtable__actions { flex-wrap: wrap; }
+  .dtable__row.is-payable .dtable__actions .btn--primary { flex-basis: 100%; }
   .acct-toolbar .seg { width: 100%; }
 }
 @media (max-width: 520px) {

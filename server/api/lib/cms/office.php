@@ -25,8 +25,22 @@ function act_donations_list(): void
     foreach (all('SELECT status, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total FROM donations GROUP BY status') as $r) {
         $sums[$r['status']] = ['count' => (int) $r['n'], 'total' => (int) $r['total']];
     }
+    // Every bank attempt for the donations on this page: order, what the bank said, masked card
+    $attempts = [];
+    if ($rows) {
+        ensure_schema();
+        $ids = array_map(fn($d) => (int) $d['id'], $rows);
+        foreach (all('SELECT * FROM payments WHERE donation_id IN (' . implode(',', $ids) . ') ORDER BY id') as $p) {
+            $attempts[(int) $p['donation_id']][] = [
+                'orderNo' => $p['order_no'], 'bankOrderId' => $p['gateway_id'], 'status' => $p['status'],
+                'bankStatus' => $p['bank_status'] === null ? null : (int) $p['bank_status'],
+                'bankStatusLabel' => $p['bank_status'] === null ? null : (BANK_STATUS_LABELS[(int) $p['bank_status']] ?? null),
+                'card' => $p['card_mask'], 'authRef' => $p['auth_ref'], 'message' => $p['bank_message'], 'at' => $p['created_at'],
+            ];
+        }
+    }
     json_out([
-        'donations' => array_map(fn($d) => public_donation($d, true), $rows),
+        'donations' => array_map(fn($d) => public_donation($d, true) + ['payments' => $attempts[(int) $d['id']] ?? []], $rows),
         'page' => $page, 'pages' => max(1, (int) ceil($total / $per)), 'total' => $total, 'summary' => $sums ?: new stdClass(),
     ]);
 }

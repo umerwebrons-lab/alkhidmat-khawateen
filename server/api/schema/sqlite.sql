@@ -177,6 +177,9 @@ CREATE TABLE IF NOT EXISTS payments (
   amount INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'created',
   auth_ref TEXT,
+  bank_status INTEGER,
+  card_mask TEXT,
+  bank_message TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

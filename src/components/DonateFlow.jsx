@@ -86,7 +86,7 @@ export default function DonateFlow() {
       return;
     }
     if (status !== "ready") return setStep(4); // no server here: fall back to the email summary
-    if (!spam.ready) return setSendError("Please complete the security check.");
+    if (!spam.check()) return;
     setSending(true);
     setPhase("saving");
     setSendError("");

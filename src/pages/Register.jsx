@@ -27,7 +27,7 @@ export default function Register() {
     e.preventDefault();
     if (status === "offline") return setError({ text: "This is a preview copy, so registering is switched off. Nothing was sent or saved.", field: null });
     if (!form.acceptTerms) return setError({ text: "Please agree to the terms to create your account.", field: "acceptTerms" });
-    if (!spam.ready) return setError({ text: "Please complete the security check.", field: null });
+    if (!spam.check()) return;
     setBusy(true);
     setError({ text: "", field: null });
     try {

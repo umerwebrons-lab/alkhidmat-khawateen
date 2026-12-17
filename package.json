@@ -10,6 +10,7 @@
     "dev:api": "node scripts/dev-api.mjs",
     "test": "node scripts/test-zakat.mjs && node scripts/test-banks.mjs",
     "test:api": "node scripts/test-api.mjs",
+    "test:meezan": "node scripts/test-meezan.mjs",
     "preview": "vite preview --host"
   },
   "dependencies": {

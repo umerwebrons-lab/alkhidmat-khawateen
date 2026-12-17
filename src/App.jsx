@@ -29,7 +29,7 @@ const titles = {
 function ScrollToTop() {
   const { pathname, search, hash } = useLocation();
   useEffect(() => {
-    const path = pathname.replace(/(.)\/$/, "$1");
+    const path = pathname.replace(/(.)\/$/, "$1").replace(/^(\/donate\/confirm)\/.+$/, "$1");
     const title =
       titles[path] || programPage(path.replace(/^\/programs\//, ""))?.title ||
       posts.find((p) => path === `/latest-activity/${p.slug}`)?.title || cmsPage(path.slice(1))?.title || "Page not found";
@@ -73,6 +73,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<CorePage slug="home" />} />
           <Route path="/donate/confirm" element={<DonateConfirm />} />
+          <Route path="/donate/confirm/:ref/:t" element={<DonateConfirm />} />
           <Route path="/about" element={<CorePage slug="about" />} />
           <Route path="/programs" element={<CorePage slug="programs" />} />
           <Route path="/programs/:slug" element={<ProgramDetail />} />

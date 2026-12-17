@@ -4,6 +4,7 @@
 //   php api/cms/cli.php create <username> <admin|editor> ["Full Name"]   prints a one-time password
 //   php api/cms/cli.php reset <username> [--clear-2fa]                     prints a one-time password
 //   php api/cms/cli.php unlock <username>
+//   php api/cms/cli.php reconcile                                         asks the bank about unpaid card payments (run from cron)
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 define('AKT_NO_SESSION', true);
@@ -49,6 +50,18 @@ switch ($cmd) {
         q('DELETE FROM rate_limits WHERE bucket = ?', ['cms-fail:user:' . $user]);
         out("Unlocked $user.");
         break;
+    case 'reconcile':
+        // Donors who paid but never came back to the site (closed the tab) are confirmed here.
+        if (!payments_enabled()) stop('Online card payment is not connected.');
+        $n = 0; $paid = 0;
+        $cut = gmdate('Y-m-d H:i:s', time() - 120);
+        $old = gmdate('Y-m-d H:i:s', time() - 3 * 86400);
+        foreach (all("SELECT * FROM payments WHERE status IN ('created', 'declined') AND gateway_id IS NOT NULL AND created_at < ? AND created_at > ? ORDER BY id DESC LIMIT 200", [$cut, $old]) as $p) {
+            $n++;
+            if (payment_check($p) === 'paid') $paid++;
+        }
+        out("Checked $n unpaid payment(s); $paid confirmed as paid.");
+        break;
     default:
-        out("Usage: php api/cms/cli.php list | create <user> <admin|editor> [\"Name\"] | reset <user> [--clear-2fa] | unlock <user>");
+        out("Usage: php api/cms/cli.php list | create <user> <admin|editor> [\"Name\"] | reset <user> [--clear-2fa] | unlock <user> | reconcile");
 }

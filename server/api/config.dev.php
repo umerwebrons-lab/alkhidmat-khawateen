@@ -27,7 +27,10 @@ return [
         'bank'    => 'Meezan Bank · A/C 10270107921348 · IBAN PK23MEZN0010270107921348',
     ],
     // AKT_PAY=test switches on the pretend card gateway (local development and tests only)
-    'payments' => ['provider' => getenv('AKT_PAY') === 'test' ? 'test' : ''],
+    // AKT_PAY=meezan + AKT_PAY_BASE=http://127.0.0.1:<port>/payment/rest talks to a local mock of the bank (npm run test:meezan)
+    'payments' => getenv('AKT_PAY') === 'meezan'
+        ? ['provider' => 'meezan', 'base_url' => (string) getenv('AKT_PAY_BASE'), 'username' => 'mock-user', 'password' => 'mock-pass', 'currency' => '586', 'amount_multiplier' => 100]
+        : ['provider' => getenv('AKT_PAY') === 'test' ? 'test' : ''],
     'debug' => true,
     // Tests need tighter or looser limits than the live site
     'rate_scale' => (int) (getenv('AKT_RATE_SCALE') ?: 1),

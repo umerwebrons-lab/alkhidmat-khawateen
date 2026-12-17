@@ -225,6 +225,17 @@ function DonationDetails({ d, onNote }) {
         {d.message && <div><dt>Donor’s message</dt><dd>{d.message}</dd></div>}
         {d.paymentRef && <div><dt>Payment reference</dt><dd>{d.paymentRef}</dd></div>}
         {d.receivedAt && <div><dt>Received on</dt><dd>{d.receivedAt}</dd></div>}
+        {d.payments?.length > 0 && (
+          <div><dt>Bank attempts (Meezan)</dt><dd>
+            {d.payments.map((p) => (
+              <div key={p.orderNo}>
+                <b>{p.orderNo}</b> · {p.bankStatusLabel || p.status}
+                {p.card ? ` · card ${p.card}` : ""}{p.authRef ? ` · approval ${p.authRef}` : ""}{p.message ? ` · ${p.message}` : ""}
+                <small className="c-block muted">Bank order {p.bankOrderId || "not registered"} · {p.at}</small>
+              </div>
+            ))}
+          </dd></div>
+        )}
         <div><dt>Anonymous on the site</dt><dd>{d.anonymous ? "Yes" : "No"}</dd></div>
         <div><dt>Linked to a donor account</dt><dd>{d.userId ? "Yes" : "No (joins when they register with this email)"}</dd></div>
       </dl>

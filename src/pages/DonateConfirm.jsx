@@ -1,7 +1,7 @@
 // Where the bank sends the donor back to. The result always comes from our server, which asks the bank;
 // nothing in the address bar is believed. Preview copies show clearly marked sample results instead.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import Steps from "../components/Steps.jsx";
 import CopyButton from "../components/CopyButton.jsx";
 import { useAuth } from "../lib/auth.jsx";
@@ -15,8 +15,9 @@ const SAMPLES = [["paid", "Successful"], ["pending", "Still confirming"], ["decl
 export default function DonateConfirm() {
   const [params] = useSearchParams();
   const demo = DEMO && params.get("demo") === "1";
-  const ref = params.get("ref") || "";
-  const [token, setToken] = useState(params.get("t") || "");
+  const path = useParams(); // /donate/confirm/<ref>/<token> (what the bank returns to); the old ?ref=&t= form still works
+  const ref = path.ref || params.get("ref") || "";
+  const [token, setToken] = useState(path.t || params.get("t") || "");
   const { status } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");

@@ -42,6 +42,27 @@ function is_mysql(): bool
  */
 function ensure_schema(): void
 {
+    static $done = false;
+    if ($done) return;
+    ensure_tables();
+    migrate_payments();
+    $done = true;
+}
+
+/** Columns added to payments after the first release (what the bank reported); safe to run on every request. */
+function migrate_payments(): void
+{
+    try {
+        db()->query('SELECT bank_status, card_mask, bank_message FROM payments LIMIT 1');
+    } catch (PDOException $e) {
+        foreach (['bank_status SMALLINT NULL', 'card_mask VARCHAR(24) NULL', 'bank_message VARCHAR(190) NULL'] as $col) {
+            try { db()->exec('ALTER TABLE payments ADD COLUMN ' . $col); } catch (PDOException $e2) { /* already there */ }
+        }
+    }
+}
+
+function ensure_tables(): void
+{
     if (!is_mysql()) { db(); return; }
     try {
         db()->query('SELECT 1 FROM staff LIMIT 1');

@@ -264,9 +264,24 @@ function Stat({ label, value, note, accent }) {
 }
 
 function DonationRow({ d }) {
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState("");
+  // Finish the card payment of an unpaid donation on the bank's page (the bank is asked first, so nobody pays twice)
+  const complete = async () => {
+    setPaying(true);
+    setPayError("");
+    try {
+      const r = await post("donations/pay.php", { ref: d.ref });
+      if (r.payUrl) return window.location.assign(r.payUrl);
+      window.location.reload(); // the earlier attempt had gone through: show it as received
+    } catch (e) {
+      setPayError(e.message);
+      setPaying(false);
+    }
+  };
   const again = donateCauses.some((c) => c.id === d.causeId) ? `/donate?cause=${d.causeId}&amount=${d.amount}` : "/donate";
   return (
-    <div className={`dtable__row is-${d.status}`} role="row">
+    <div className={`dtable__row is-${d.status}${d.payable ? " is-payable" : ""}`} role="row">
       <span role="cell" className="dtable__date" data-label="Date">{shortDate(donationDate(d))}</span>
       <span role="cell" className="dtable__cause" data-label="Cause">
         <b>{d.cause}</b>
@@ -286,8 +301,15 @@ function DonationRow({ d }) {
       <span role="cell" className="num dtable__amt" data-label="Amount">{pkr(d.amount)}</span>
       <span role="cell" data-label="Status">
         <span className={`status status--${d.status}`}>{statusLabel[d.status]}</span>
+        {d.payable && d.paymentState === "declined" && <small className="muted" style={{ display: "block" }}>{d.paymentNote ? `Bank: ${d.paymentNote}` : "The last card attempt did not go through"}</small>}
+        {payError && <small className="fld__error" role="alert" style={{ display: "block" }}>{payError}</small>}
       </span>
       <span role="cell" className="dtable__actions">
+        {d.payable && (
+          <button type="button" className="btn btn--sm btn--primary" disabled={paying} onClick={complete}>
+            {paying ? "Opening…" : "Complete payment"}
+          </button>
+        )}
         {d.status !== "cancelled" && (
           <a className="btn btn--sm btn--outline dl-btn" href={apiUrl(`donations/pdf.php?id=${d.id}`)} download>
             <DownloadIcon />

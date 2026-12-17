@@ -350,3 +350,17 @@ Before pushing: `npm run build && node scripts/inline-images.mjs && node scripts
 - **Custom domain:** optional; if added, set it in Settings → Pages. The workflow reads the base path
   from `configure-pages`, so routing adapts automatically.
 - Optional: per-page OG/meta images.
+
+## Meezan Bank card payments (added 2026-12-12)
+Built from the bank's pack (EPG 1.32 API spec, WooCommerce plugin, `https://acquiring.meezanbank.com/payment/rest`).
+- Flow (`server/api/lib/payments.php`): `register.do` (amount in paisa, currency 586, orderNumber `<ref>-<n>`) → donor on the bank's
+  hosted page → bank returns to `/donate/confirm/<ref>/<token>` (path, no query: the bank appends `?orderId=`) →
+  `getOrderStatusExtended.do`; OrderStatus 2 = paid, 3/4/6 = declined. Paid only counts when order number, amount and currency match.
+- Config: `payments` in `api/config.php` (see config.sample.php): provider `meezan`, `base_url`, merchant `username`/`password`.
+  Credentials come from the bank and are never committed. Provider stays empty = pledges only, nothing charged.
+- Every attempt is a row in `payments` (bank order id, bank status, masked card, approval code, bank message); the CMS donation
+  detail lists them, "Check with bank" re-asks. Donors see all gifts at /account; unpaid card gifts have **Complete payment**
+  (`donations/pay.php`) and received ones **Give again**.
+- Cron (every 10 min): `php api/cms/cli.php reconcile` confirms payments where the donor paid but closed the tab.
+- GitHub Pages / the single-file build have no PHP, so they cannot take payments; only the Hostinger build does.
+- Tests: `npm run test:meezan` (local mock bank, 13 checks) and `npm run test:api`. Neither replaces a run in the bank's sandbox.

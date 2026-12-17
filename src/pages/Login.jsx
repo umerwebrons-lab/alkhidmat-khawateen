@@ -22,7 +22,7 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault();
     if (status === "offline") return setError({ text: "This is a preview copy, so logging in is switched off. Nothing was sent.", field: null });
-    if (!spam.ready) return setError({ text: "Please complete the security check.", field: null });
+    if (!spam.check()) return;
     setBusy(true);
     setError({ text: "", field: null });
     try {

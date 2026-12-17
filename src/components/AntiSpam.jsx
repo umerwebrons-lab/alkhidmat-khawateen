@@ -9,6 +9,8 @@ const TURNSTILE = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=
  *  - how long the form was open (`elapsedMs`), since bots submit instantly,
  *  - a Cloudflare Turnstile token, when the site has Turnstile keys.
  * Usage: const spam = useAntiSpam(); ... {spam.fields} ... post(url, { ...data, ...spam.payload() });
+ * Start a submit with `if (!spam.check()) return;`: if Turnstile is still working it shows a notice, which goes
+ * away by itself the moment the check passes.
  * Call spam.reset() after a failed submit: a Turnstile token works only once.
  */
 export function useAntiSpam() {
@@ -18,6 +20,12 @@ export function useAntiSpam() {
   const honeypot = useRef(null);
   const [token, setToken] = useState("");
   const [round, setRound] = useState(0);
+  const [asked, setAsked] = useState(false);
+  const ready = !siteKey || !!token;
+  const check = () => {
+    setAsked(!ready);
+    return ready;
+  };
 
   const payload = useCallback(
     () => ({
@@ -42,10 +50,11 @@ export function useAntiSpam() {
         </label>
       </div>
       {siteKey && <Turnstile key={`${siteKey}-${round}`} siteKey={siteKey} onToken={setToken} />}
+      {asked && !ready && <p className="form-error mt-16" role="alert">Please complete the security check.</p>}
     </>
   );
 
-  return { payload, reset, fields, ready: !siteKey || !!token };
+  return { payload, reset, fields, ready, check };
 }
 
 function Turnstile({ siteKey, onToken }) {

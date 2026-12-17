@@ -15,7 +15,7 @@ export function ForgotPassword() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!spam.ready) return setError("Please complete the security check.");
+    if (!spam.check()) return;
     setBusy(true);
     setError("");
     try {
